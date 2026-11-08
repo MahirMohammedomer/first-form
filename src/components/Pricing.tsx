@@ -128,7 +128,7 @@ export function Pricing() {
 
         <OfferStrip />
 
-        <div className={cn("no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pt-5 pb-4 sm:-mx-8 sm:gap-5 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:items-stretch lg:snap-none lg:overflow-visible lg:p-0", offer ? "mt-2 sm:mt-4" : "mt-8 sm:mt-10")}>
+        <div className={cn("no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pt-5 pb-4 sm:-mx-8 sm:gap-5 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:items-stretch lg:snap-none lg:overflow-visible lg:p-0", offer ? "mt-6 sm:mt-8" : "mt-14 sm:mt-16")}>
           {t.pricing.plans.map((plan, i) => {
             const popular = i === 0;
             const custom = i === 2;
