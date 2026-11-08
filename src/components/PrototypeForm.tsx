@@ -10,12 +10,7 @@ import { cn } from "../utils/cn";
 const inputCls =
   "h-12 w-full rounded-2xl border border-ink-200 bg-white px-4 text-[15px] text-ink-900 placeholder:text-ink-400 transition-all duration-300 hover:border-ink-300 focus:border-ink-950 focus:ring-4 focus:ring-ink-950/8 focus:outline-none";
 
-const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
-const SUPABASE_URL = env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = env.VITE_SUPABASE_ANON_KEY;
-
-type Channel = "form" | "whatsapp" | "telegram";
-type SubmitStatus = "idle" | "sending" | "success" | "fallback";
+type SubmitStatus = "idle" | "pending";
 
 export function PrototypeForm() {
   const { t, lang } = useLang();
@@ -29,7 +24,6 @@ export function PrototypeForm() {
   const [city, setCity] = useState("");
   const [hasSite, setHasSite] = useState(0);
   const [notes, setNotes] = useState("");
-  const [channel, setChannel] = useState<Channel>("form");
   const [status, setStatus] = useState<SubmitStatus>("idle");
 
   const message = useMemo(() => {
@@ -52,56 +46,16 @@ export function PrototypeForm() {
   const encoded = encodeURIComponent(message);
   const waHref = `${CONTACT.whatsapp}?text=${encoded}`;
   const tgHref = `${CONTACT.telegram}?text=${encoded}`;
-  const mailtoHref = `mailto:${CONTACT.email}?subject=${encodeURIComponent(f.mailSubject)}&body=${encoded}`;
 
   useEffect(() => {
     setStatus("idle");
-  }, [channel, businessName, senderName, phone, email, type, city, hasSite, notes]);
+  }, [businessName, senderName, phone, email, type, city, hasSite, notes]);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  // No external delivery is wired yet. The form validates and holds the
+  // request locally until the database connection is added later.
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-
-    if (channel === "whatsapp") {
-      window.open(waHref, "_blank", "noopener,noreferrer");
-      return;
-    }
-    if (channel === "telegram") {
-      window.open(tgHref, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    setStatus("sending");
-    const payload = {
-      name: senderName.trim() || f.msgNone,
-      business: businessName.trim() || f.msgNone,
-      business_type: type || f.msgNone,
-      city: city.trim() || f.msgNone,
-      message,
-    };
-
-    try {
-      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
-        const res = await fetch(`${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/inquiries`, {
-          method: "POST",
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            "Content-Type": "application/json",
-            Accept: "application/json",
-            Prefer: "return=minimal",
-          },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) throw new Error(`Submission failed with status ${res.status}`);
-        setStatus("success");
-        return;
-      }
-      setStatus("fallback");
-      window.location.href = mailtoHref;
-    } catch {
-      setStatus("fallback");
-      window.location.href = mailtoHref;
-    }
+    setStatus("pending");
   }
 
   const perks = [
@@ -109,14 +63,6 @@ export function PrototypeForm() {
     { icon: Clock, en: "Reply within 24–48h", am: "በ24–48 ሰዓት ውስጥ መልስ" },
     { icon: Shield, en: "No obligation", am: "ምንም ግዴታ የለም" },
   ];
-
-  const cardCls = (active: boolean) =>
-    cn(
-      "relative flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-3 text-[14px] font-medium transition-all duration-300",
-      active
-        ? "border-ink-950 bg-ink-950 text-white shadow-soft"
-        : "border-ink-200 bg-white text-ink-700 hover:border-ink-400",
-    );
 
   return (
     <section id="prototype" className="scroll-mt-24 py-20 sm:py-28">
@@ -262,89 +208,44 @@ export function PrototypeForm() {
                     placeholder={f.notesPh}
                   />
                 </label>
-
-                <fieldset className="sm:col-span-2">
-                  <legend className="mb-1.5 block text-[13px] font-medium text-ink-700">{f.channelLabel}</legend>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <label data-channel="form" className={cn(cardCls(channel === "form"), "h-13 justify-start px-4 sm:col-span-2")}>
-                      <input
-                        type="radio"
-                        name="submit-channel"
-                        value="form"
-                        checked={channel === "form"}
-                        onChange={() => setChannel("form")}
-                        className="sr-only"
-                      />
-                      <Sparkle width={16} height={16} />
-                      <span>{f.channelForm}</span>
-                      <span
-                        className={cn(
-                          "ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                          channel === "form" ? "bg-white/15 text-white/90" : "bg-ink-100 text-ink-500",
-                        )}
-                      >
-                        {f.defaultBadge}
-                      </span>
-                    </label>
-                    <label data-channel="whatsapp" className={cardCls(channel === "whatsapp")}>
-                      <input
-                        type="radio"
-                        name="submit-channel"
-                        value="whatsapp"
-                        checked={channel === "whatsapp"}
-                        onChange={() => setChannel("whatsapp")}
-                        className="sr-only"
-                      />
-                      <WhatsAppIcon width={16} height={16} />
-                      <span>{f.channelWa}</span>
-                    </label>
-                    <label data-channel="telegram" className={cardCls(channel === "telegram")}>
-                      <input
-                        type="radio"
-                        name="submit-channel"
-                        value="telegram"
-                        checked={channel === "telegram"}
-                        onChange={() => setChannel("telegram")}
-                        className="sr-only"
-                      />
-                      <TelegramIcon width={16} height={16} />
-                      <span>{f.channelTg}</span>
-                    </label>
-                  </div>
-                </fieldset>
               </div>
 
-              <div className="relative mt-6">
+              <div className="relative mt-6 space-y-2.5">
                 <button
                   type="submit"
-                  disabled={status === "sending"}
-                  className={cn(
-                    "inline-flex h-13 w-full items-center justify-center gap-2.5 rounded-full px-6 text-[15px] font-medium text-white shadow-soft transition-all duration-300 hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70",
-                    channel === "form" ? "bg-ink-950" : channel === "whatsapp" ? "bg-[#25d366]" : "bg-[#2aabee]",
-                  )}
+                  className="inline-flex h-13 w-full items-center justify-center gap-2.5 rounded-full bg-ink-950 px-6 text-[15px] font-medium text-white shadow-soft transition-all duration-300 hover:bg-ink-800 active:scale-[0.98]"
                 >
-                  {status === "sending"
-                    ? f.sending
-                    : channel === "form"
-                      ? f.sendForm
-                      : channel === "whatsapp"
-                        ? f.sendWa
-                        : f.sendTg}
+                  {f.send}
                   <ArrowRight width={16} height={16} />
                 </button>
-                {status !== "idle" && (
-                  <p
-                    role="status"
-                    aria-live="polite"
-                    className={cn(
-                      "relative mt-3 text-center text-[13px] leading-relaxed",
-                      status === "success" ? "text-emerald-700" : "text-ink-600",
-                    )}
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <a
+                    href={tgHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 text-[13px] font-medium text-ink-700 transition-all duration-300 hover:border-ink-400 hover:bg-ink-50 active:scale-[0.98]"
                   >
-                    {status === "sending" ? f.sending : status === "success" ? f.success : f.fallback}
+                    <TelegramIcon width={15} height={15} className="text-[#2aabee]" />
+                    <span className="truncate">{f.sendTg}</span>
+                  </a>
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 text-[13px] font-medium text-ink-700 transition-all duration-300 hover:border-ink-400 hover:bg-ink-50 active:scale-[0.98]"
+                  >
+                    <WhatsAppIcon width={15} height={15} className="text-[#25d366]" />
+                    <span className="truncate">{f.sendWa}</span>
+                  </a>
+                </div>
+
+                {status === "pending" && (
+                  <p role="status" aria-live="polite" className="relative text-center text-[13px] leading-relaxed text-ink-600">
+                    {f.formPending}
                   </p>
                 )}
-                <p className="relative mt-4 text-center text-[12px] leading-relaxed text-ink-400">{f.privacy}</p>
+                <p className="relative mt-1.5 text-center text-[12px] leading-relaxed text-ink-400">{f.privacy}</p>
               </div>
             </form>
           </Reveal>

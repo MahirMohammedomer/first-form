@@ -6,7 +6,6 @@ export const CONTACT = {
   whatsapp: "https://wa.me/251953850002",
   telegram: "https://t.me/mahir_7219",
   telegramHandle: "@mahir_7219",
-  email: "imadmohammed7219@gmail.com",
 };
 
 export const waLink = (lang: Lang, code?: string | null) => {
@@ -42,6 +41,18 @@ export const PROJECTS = [
     url: "https://dazzling-kataifi-e1bc50.netlify.app/",
     name: "Dream Furniture PLC",
     accent: "from-stone-200 via-stone-100 to-white",
+  },
+  {
+    id: "galaxy",
+    url: "https://galaxyskate.pro.et/",
+    name: "Galaxy Skate House",
+    accent: "from-fuchsia-100 via-violet-50 to-white",
+  },
+  {
+    id: "truth",
+    url: "https://truth-language-school.vercel.app/",
+    name: "Truth Language School",
+    accent: "from-indigo-100 via-sky-50 to-white",
   },
   {
     id: "yegar",
@@ -157,6 +168,7 @@ const en = {
     previewNote: "Live",
     liveNote: "These previews are taken directly from the live websites — none of it is staged.",
     openPhone: "Tap any project to open it on your phone.",
+    scrollHint: "Swipe sideways to explore the work.",
     projects: [
       {
         category: "Furniture showroom",
@@ -167,6 +179,16 @@ const en = {
         category: "Furniture store · Addis Ababa",
         desc: "Bilingual site with a catalog, Google Maps and local search setup.",
         tags: ["Amharic + English", "Google Maps", "Local search"],
+      },
+      {
+        category: "Indoor skate park",
+        desc: "A playful, high-energy site for an indoor skating, gaming and snack spot in Addis Ababa.",
+        tags: ["Skate & play", "Local business", "One-tap contact"],
+      },
+      {
+        category: "Language school",
+        desc: "A clean bilingual site with courses, a placement test and direct enrollment links.",
+        tags: ["English courses", "Placement test", "Direct enrollment"],
       },
       {
         category: "Home furnishing store",
@@ -229,20 +251,12 @@ const en = {
     hasSiteOptions: ["No, not yet", "Yes, but it needs work"],
     notes: "Anything else? (optional)",
     notesPh: "Tell us what you need, or leave this blank",
-    channelLabel: "How would you like to send it?",
-    channelForm: "Send with the form",
-    channelWa: "WhatsApp",
-    channelTg: "Telegram",
-    defaultBadge: "Default",
-    sendForm: "Send request with the form",
+    send: "Send",
     sendWa: "Send via WhatsApp",
     sendTg: "Send via Telegram",
-    sending: "Sending…",
-    success: "Thanks! Your request was sent. We'll reply within 24–48 hours.",
-    fallback: "Your email app is opening with the request ready to send.",
-    mailSubject: "New free prototype request",
-    privacy:
-      "No account, no spam. The form is selected by default; you can also send the same details with WhatsApp or Telegram.",
+    formPending:
+      "Your request is ready. Form delivery will be connected soon — use WhatsApp or Telegram to send it now.",
+    privacy: "No account, no spam. Send with the form, or use WhatsApp or Telegram.",
     msgIntro: "Hi Firstform! I'd like a free website prototype.",
     msgName: "Business",
     msgSender: "From",
@@ -602,6 +616,7 @@ const am: typeof en = {
     previewNote: "ቀጥታ",
     liveNote: "እነዚህ ቅድመ-እይታዎች ከቀጥታ ድረ-ገጾቹ በቀጥታ የተወሰዱ ናቸው።",
     openPhone: "ፕሮጀክቱን በስልክዎ ላይ ለመመልከት ይንኩት።",
+    scrollHint: "ስራዎቹን ለማየት ወደ ጎን ያንሸራትቱ።",
     projects: [
       {
         category: "የፈርኒቸር ሾውሩም",
@@ -612,6 +627,16 @@ const am: typeof en = {
         category: "የፈርኒቸር መደብር · አዲስ አበባ",
         desc: "ካታሎግ፣ ጉግል ማፕስ እና የአካባቢ ፍለጋ ያለው ባለሁለት ቋንቋ ድረ-ገጽ።",
         tags: ["አማርኛ + እንግሊዝኛ", "ጉግል ማፕስ", "የአካባቢ ፍለጋ"],
+      },
+      {
+        category: "የቤት ውስጥ ስኬት ፓርክ",
+        desc: "በአዲስ አበባ ለሚገኝ የስኬት፣ የጨዋታ እና የመክሰስ ስፍራ የተሠራ ደማቅ ድረ-ገጽ።",
+        tags: ["ስኬት እና ጨዋታ", "የአካባቢ ንግድ", "ቀጥተኛ ግንኙነት"],
+      },
+      {
+        category: "የቋንቋ ትምህርት ቤት",
+        desc: "ኮርሶች፣ የደረጃ ፈተና እና ቀጥተኛ የምዝገባ ሊንኮች ያሉት ግልጽ ባለሁለት ቋንቋ ድረ-ገጽ።",
+        tags: ["የእንግሊዝኛ ኮርሶች", "የደረጃ ፈተና", "ቀጥተኛ ምዝገባ"],
       },
       {
         category: "የቤት ዕቃ መደብር",
@@ -674,20 +699,12 @@ const am: typeof en = {
     hasSiteOptions: ["የለም፣ ገና", "አዎ፣ ግን መሻሻል ያስፈልገዋል"],
     notes: "ሌላ ነገር? (አማራጭ)",
     notesPh: "የሚፈልጉትን ይንገሩን፤ ወይም ባዶ ይተዉት",
-    channelLabel: "እንዴት መላክ ይፈልጋሉ?",
-    channelForm: "በቅጹ ይላኩ",
-    channelWa: "ዋትስአፕ",
-    channelTg: "ቴሌግራም",
-    defaultBadge: "ነባሪ",
-    sendForm: "ጥያቄውን በቅጹ ይላኩ",
+    send: "ላክ",
     sendWa: "በዋትስአፕ ይላኩ",
     sendTg: "በቴሌግራም ይላኩ",
-    sending: "በመላክ ላይ…",
-    success: "አመሰግናለን! ጥያቄዎ ተልኳል። በ24–48 ሰዓት ውስጥ እንመልሳለን።",
-    fallback: "ጥያቄው ተዘጋጅቶ የኢሜይል መተግበሪያዎ ይከፈታል፤ እባክዎ ይላኩት።",
-    mailSubject: "አዲስ የነጻ ናሙና ጥያቄ",
-    privacy:
-      "መለያ አይፈለግም፤ ስፓም የለም። ቅጹ በነባሪ ተመርጧል፤ ተመሳሳይ መረጃ በዋትስአፕ ወይም በቴሌግራምም መላክ ይችላሉ።",
+    formPending:
+      "ጥያቄዎ ተዘጋጅቷል። የቅጹ ማስተላለፍ በቅርቡ ይገናኛል — አሁን ለመላክ ዋትስአፕ ወይም ቴሌግራም ይጠቀሙ።",
+    privacy: "መለያ አይፈለግም፤ ስፓም የለም። በቅጹ ይላኩ፤ ወይም ዋትስአፕና ቴሌግራም ይጠቀሙ።",
     msgIntro: "ሰላም ፈርስትፎርም! ለንግዴ ነጻ የድረ-ገጽ ናሙና እፈልጋለሁ።",
     msgName: "ንግድ",
     msgSender: "ላኪ",

@@ -18,7 +18,7 @@ export function Compare() {
         {/* Same table on every screen size; narrow screens scroll horizontally. */}
         <Reveal delay={120} dir="scale" className="mt-10 md:mt-16">
           <div className="overflow-hidden rounded-[28px] border border-ink-900/8 bg-white shadow-soft">
-            <div className="overflow-x-auto">
+            <div className="no-scrollbar overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-ink-100">
