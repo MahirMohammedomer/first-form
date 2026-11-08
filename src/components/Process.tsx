@@ -1,7 +1,6 @@
 import { useLang } from "../context/LanguageContext";
 import { Reveal } from "./Reveal";
 import { SectionHeader, WhatsAppButton, TelegramButton } from "./ui";
-import { ProcessScene } from "./MiniScenes";
 import { MessageCircle, Eye, Check, Zap } from "./Icons";
 import { cn } from "../utils/cn";
 
@@ -23,23 +22,30 @@ export function Process() {
         </Reveal>
 
         <ol className="relative mt-14 space-y-10 sm:mt-20 sm:space-y-14">
-          <div className="pointer-events-none absolute top-3 bottom-3 left-1/2 hidden w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-white/15 to-transparent lg:block" aria-hidden />
+          <div
+            className="pointer-events-none absolute top-3 bottom-3 left-1/2 hidden w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-white/15 to-transparent lg:block"
+            aria-hidden
+          />
 
           {t.process.steps.map((s, i) => {
             const Icon = icons[i];
-            const sceneFirst = i % 2 === 0;
+            const textOnLeft = i % 2 === 0;
 
             return (
-              <Reveal as="li" key={s.title} dir={sceneFirst ? "left" : "right"} delay={i * 90} className="relative">
-                <span className="absolute left-1/2 top-1/2 hidden h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-500 ring-4 ring-ink-950 lg:block" aria-hidden />
+              <Reveal as="li" key={s.title} dir={textOnLeft ? "left" : "right"} delay={i * 90} className="relative">
+                <span
+                  className="absolute left-1/2 top-1/2 hidden h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-500 ring-4 ring-ink-950 lg:block"
+                  aria-hidden
+                />
 
                 <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-                  <div className={cn(sceneFirst ? "lg:order-1" : "lg:order-2")}>
-                    <ProcessScene index={i} />
-                  </div>
-
-                  <div className={cn("max-w-lg", sceneFirst ? "lg:order-2" : "lg:order-1 lg:ml-auto lg:text-right")}>
-                    <div className={cn("flex items-center gap-3", !sceneFirst && "lg:justify-end")}>
+                  <div
+                    className={cn(
+                      "max-w-lg",
+                      textOnLeft ? "lg:order-1 lg:ml-auto lg:text-right" : "lg:order-2",
+                    )}
+                  >
+                    <div className={cn("flex items-center gap-3", textOnLeft && "lg:justify-end")}>
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white">
                         <Icon width={18} height={18} />
                       </span>
@@ -51,6 +57,8 @@ export function Process() {
                     <h3 className="mt-5 text-[24px] font-semibold tracking-tight sm:text-[28px]">{s.title}</h3>
                     <p className="mt-3 text-[15px] leading-relaxed text-white/60">{s.desc}</p>
                   </div>
+
+                  <div className={cn("hidden lg:block", textOnLeft ? "lg:order-2" : "lg:order-1")} aria-hidden />
                 </div>
               </Reveal>
             );

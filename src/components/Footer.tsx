@@ -154,7 +154,7 @@ const columnLinkStyle: CSSProperties = {
 
 const artBandStyle: CSSProperties = {
   position: "relative",
-  height: "clamp(240px, 28vw, 320px)",
+  height: "clamp(280px, 30vw, 360px)",
   marginTop: 56,
   overflow: "hidden",
 };
@@ -163,17 +163,29 @@ const bandGlowStyle: CSSProperties = {
   position: "absolute",
   inset: 0,
   pointerEvents: "none",
-  background: "linear-gradient(to top, rgba(219, 234, 254, 0.55), rgba(248, 247, 241, 0) 62%)",
+  background:
+    "linear-gradient(to top, rgba(255, 205, 225, 0.75) 0%, rgba(205, 224, 255, 0.45) 35%, rgba(248, 247, 241, 0) 75%)",
+  zIndex: 0,
 };
 
-const cloudImageStyle: CSSProperties = {
+const artFadeStyle: CSSProperties = {
   position: "absolute",
-  left: "50%",
-  bottom: 0,
-  transform: "translateX(-50%)",
-  width: "min(920px, 92%)",
-  height: "auto",
-  opacity: 0.95,
+  inset: 0,
+  pointerEvents: "none",
+  background:
+    "linear-gradient(to bottom, #f8f7f1 0%, rgba(248, 247, 241, 0.35) 38%, rgba(248, 247, 241, 0) 70%)",
+  zIndex: 0,
+};
+
+const watercolorImageStyle: CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  width: "100%",
+  height: "100%",
+  objectFit: "cover",
+  objectPosition: "center bottom",
+  opacity: 0.8,
+  mixBlendMode: "multiply",
   pointerEvents: "none",
   zIndex: 0,
 };
@@ -341,8 +353,9 @@ export function Footer() {
       </div>
 
       <div style={artBandStyle}>
+        <img src="/footer-watercolor.jpg" alt="" aria-hidden style={watercolorImageStyle} />
+        <div style={artFadeStyle} aria-hidden />
         <div style={bandGlowStyle} aria-hidden />
-        <img src="/footer-clouds.svg" alt="" aria-hidden style={cloudImageStyle} />
         <div style={wordmarkStyle} aria-hidden>
           Firstform
         </div>
