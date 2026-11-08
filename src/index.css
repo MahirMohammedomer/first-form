@@ -326,3 +326,184 @@ body {
     transform: none;
   }
 }
+
+/* ---------- Coded mini scenes ---------- */
+.scene-anim {
+  animation-duration: var(--scene-duration, 7.5s);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-fill-mode: both;
+  animation-delay: calc(var(--scene-delay, 0s) + var(--local-delay, 0s));
+  transform-origin: center;
+  will-change: transform, opacity, width, clip-path, background-position;
+}
+
+.scene-float { animation-name: scene-float; }
+.scene-drift { animation-name: scene-drift; }
+.scene-gradient { animation-name: scene-gradient; }
+.scene-cursor { animation-name: scene-cursor; }
+.scene-phone { animation-name: scene-phone; }
+.scene-bubble { animation-name: scene-bubble; }
+.scene-send { animation-name: scene-send; }
+.scene-check-pop { animation-name: scene-check-pop; }
+.scene-pin { animation-name: scene-pin; }
+.scene-type { animation-name: scene-type; }
+.scene-progress { animation-name: scene-progress; }
+.scene-lang-en { animation-name: scene-lang-en; }
+.scene-lang-am { animation-name: scene-lang-am; }
+.scene-toggle { animation-name: scene-toggle; }
+.scene-stamp { animation-name: scene-stamp; }
+.scene-rise { animation-name: scene-rise; }
+.scene-pulse { animation-name: scene-pulse; }
+.scene-old { animation-name: scene-old; }
+.scene-new { animation-name: scene-new; }
+.scene-check-row { animation-name: scene-check-row; }
+.scene-url { animation-name: scene-url; }
+
+@keyframes scene-float {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-7px) scale(1.02); }
+}
+@keyframes scene-drift {
+  from { transform: translate3d(-8px, 2px, 0) rotate(-2deg); }
+  to { transform: translate3d(10px, -4px, 0) rotate(2deg); }
+}
+@keyframes scene-gradient {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+@keyframes scene-cursor {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-38px, 16px); }
+}
+@keyframes scene-phone {
+  from { transform: translateY(6px) rotate(-3deg) scale(0.96); }
+  to { transform: translateY(-4px) rotate(2deg) scale(1.02); }
+}
+@keyframes scene-bubble {
+  from { transform: translateX(-14px) translateY(4px); opacity: 0.72; }
+  to { transform: translateX(8px) translateY(-2px); opacity: 1; }
+}
+@keyframes scene-send {
+  from { transform: translateX(-18px) translateY(6px) rotate(-8deg); opacity: 0.35; }
+  to { transform: translateX(12px) translateY(-8px) rotate(6deg); opacity: 1; }
+}
+@keyframes scene-check-pop {
+  from { transform: scale(0.7); opacity: 0.25; }
+  to { transform: scale(1.08); opacity: 1; }
+}
+@keyframes scene-pin {
+  from { transform: translateY(-8px) scale(0.9); }
+  to { transform: translateY(2px) scale(1.12); }
+}
+@keyframes scene-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes scene-progress {
+  from { width: 8%; }
+  to { width: 100%; }
+}
+@keyframes scene-lang-en {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes scene-lang-am {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scene-toggle {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes scene-stamp {
+  from { transform: scale(0.7) rotate(-10deg); opacity: 0.2; }
+  to { transform: scale(1) rotate(4deg); opacity: 1; }
+}
+@keyframes scene-rise {
+  from { transform: translateY(14px) scale(0.97); opacity: 0.45; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes scene-pulse {
+  from { transform: scale(0.85); opacity: 0.5; }
+  to { transform: scale(1.25); opacity: 1; }
+}
+@keyframes scene-old {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes scene-new {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scene-check-row {
+  from { opacity: 0.35; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes scene-url {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Stable, readable final frames when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+  .scene-anim {
+    animation: none !important;
+  }
+  .scene-lang-en,
+  .scene-lang-am {
+    transform: none !important;
+  }
+  .scene-lang-en {
+    opacity: 1 !important;
+  }
+  .scene-lang-am {
+    opacity: 0 !important;
+  }
+  :lang(am) .scene-lang-en {
+    opacity: 0 !important;
+  }
+  :lang(am) .scene-lang-am {
+    opacity: 1 !important;
+  }
+  .scene-toggle {
+    transform: translateX(0) !important;
+  }
+  :lang(am) .scene-toggle {
+    transform: translateX(100%) !important;
+  }
+  .scene-old {
+    opacity: 0 !important;
+    transform: none !important;
+  }
+  .scene-new {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .scene-check-pop,
+  .scene-check-row,
+  .scene-stamp,
+  .scene-rise,
+  .scene-bubble,
+  .scene-send,
+  .scene-float,
+  .scene-drift,
+  .scene-phone,
+  .scene-pin,
+  .scene-pulse,
+  .scene-cursor {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .scene-progress {
+    width: 100% !important;
+  }
+  .scene-type,
+  .scene-url {
+    clip-path: none !important;
+  }
+  .scene-gradient {
+    background-position: 50% 50% !important;
+  }
+}
