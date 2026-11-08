@@ -128,7 +128,7 @@ export function Pricing() {
 
         <OfferStrip />
 
-        <div className={cn("grid gap-5 lg:grid-cols-3 lg:items-stretch", offer ? "mt-8 sm:mt-10" : "mt-14 sm:mt-16")}>
+        <div className={cn("no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pt-5 pb-4 sm:-mx-8 sm:gap-5 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:items-stretch lg:snap-none lg:overflow-visible lg:p-0", offer ? "mt-2 sm:mt-4" : "mt-8 sm:mt-10")}>
           {t.pricing.plans.map((plan, i) => {
             const popular = i === 0;
             const custom = i === 2;
@@ -136,7 +136,7 @@ export function Pricing() {
             const saved = offer && plan.amount > 0 ? saving(plan.amount) : 0;
             const bonuses = offer ? t.offer.bonuses[i] : [];
             return (
-              <Reveal key={plan.name} delay={i * 110} dir="scale" className="h-full">
+              <Reveal key={plan.name} delay={i * 110} dir="scale" className="h-full w-[84vw] max-w-[360px] shrink-0 snap-center sm:w-[56vw] md:w-[42vw] lg:w-auto lg:max-w-none lg:shrink">
                 <article
                   className={cn(
                     "relative flex h-full flex-col rounded-[28px] p-7 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:p-8",

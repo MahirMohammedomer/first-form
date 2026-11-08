@@ -1,27 +1,29 @@
 /* -------------------------------------------------------------------------
- * Holiday engine for Firstform
- * Computes Ethiopian public holidays (fixed + movable) and the major Islamic
- * holidays for any year, so the holiday offer switches on automatically.
+ * Holiday offer engine for Firstform
  *
- *  • Ethiopian fixed-date holidays: converted from the Ethiopian calendar.
- *  • Fasika / Siklet: Julian (Orthodox) Easter computus.
- *  • Islamic holidays: tabular (arithmetic) Hijri calendar. Real dates depend
- *    on moon sighting and may differ by ±1 day — well inside the 6-day window.
+ * The automatic 20% price reduction is ACTIVE ONLY on three days:
+ *   1. Day one of Ramadan
+ *   2. Eid al-Fitr
+ *   3. Eid al-Adha
+ *
+ * All other days — including Ethiopian holidays, Mawlid, and the days
+ * around these three holidays — are charged at normal prices.
+ *
+ * Dates use the tabular (arithmetic) Hijri calendar. Actual dates depend on
+ * moon sighting and may differ by ±1 day. If you want to widen the offer
+ * window around these days, change OFFER_DAYS_BEFORE / OFFER_DAYS_AFTER.
  * ---------------------------------------------------------------------- */
-
-export type HolidayKind = "ethiopian" | "islamic";
 
 export interface Holiday {
   id: string;
-  kind: HolidayKind;
   /** Local midnight of the holiday */
   date: Date;
   name: { en: string; am: string };
   greeting: { en: string; am: string };
 }
 
-export const OFFER_DAYS_BEFORE = 3;
-export const OFFER_DAYS_AFTER = 2;
+export const OFFER_DAYS_BEFORE = 0;
+export const OFFER_DAYS_AFTER = 0;
 export const OFFER_DISCOUNT = 0.2;
 
 /* ------------------------- calendar arithmetic ------------------------- */
@@ -50,32 +52,6 @@ function jdnToGregorian(jdn: number): [number, number, number] {
   return [year, month, day];
 }
 
-/** Ethiopian calendar date → JDN (epoch verified: Meskerem 1, 2016 = 12 Sep 2023) */
-const ETHIOPIC_EPOCH = 1724221;
-function ethiopicToJdn(y: number, m: number, d: number) {
-  return ETHIOPIC_EPOCH + 365 * (y - 1) + floor(y / 4) + 30 * (m - 1) + d - 1;
-}
-
-/** Julian calendar date → JDN */
-function julianToJdn(y: number, m: number, d: number) {
-  const a = floor((14 - m) / 12);
-  const yy = y + 4800 - a;
-  const mm = m + 12 * a - 3;
-  return d + floor((153 * mm + 2) / 5) + 365 * yy + floor(yy / 4) - 32083;
-}
-
-/** Orthodox (Julian) Easter for a Gregorian year → JDN (Meeus' Julian algorithm) */
-function orthodoxEasterJdn(year: number) {
-  const a = year % 4;
-  const b = year % 7;
-  const c = year % 19;
-  const d = (19 * c + 15) % 30;
-  const e = (2 * a + 4 * b - d + 34) % 7;
-  const month = floor((d + e + 114) / 31);
-  const day = ((d + e + 114) % 31) + 1;
-  return julianToJdn(year, month, day);
-}
-
 /** Tabular Islamic (Hijri) date → JDN (Kuwaiti algorithm) */
 function hijriToJdn(y: number, m: number, d: number) {
   return floor((11 * y + 3) / 30) + 354 * y + 30 * m - floor((m - 1) / 2) + d + 1948440 - 385;
@@ -88,27 +64,27 @@ function jdnToLocalDate(jdn: number) {
 
 /* ------------------------------ holidays -------------------------------- */
 
-type Meta = Omit<Holiday, "date">;
-
-const META: Record<string, Meta> = {
-  enkutatash: { id: "enkutatash", kind: "ethiopian", name: { en: "Enkutatash (Ethiopian New Year)", am: "እንቁጣጣሽ" }, greeting: { en: "Melkam Addis Amet!", am: "መልካም አዲስ ዓመት!" } },
-  meskel: { id: "meskel", kind: "ethiopian", name: { en: "Meskel", am: "መስቀል" }, greeting: { en: "Melkam Meskel!", am: "መልካም መስቀል!" } },
-  genna: { id: "genna", kind: "ethiopian", name: { en: "Genna (Ethiopian Christmas)", am: "ገና" }, greeting: { en: "Melkam Genna!", am: "መልካም ገና!" } },
-  timket: { id: "timket", kind: "ethiopian", name: { en: "Timket", am: "ጥምቀት" }, greeting: { en: "Melkam Timket!", am: "መልካም ጥምቀት!" } },
-  adwa: { id: "adwa", kind: "ethiopian", name: { en: "Adwa Victory Day", am: "የአድዋ ድል በዓል" }, greeting: { en: "Happy Adwa Victory Day!", am: "መልካም የአድዋ ድል በዓል!" } },
-  siklet: { id: "siklet", kind: "ethiopian", name: { en: "Siklet (Good Friday)", am: "ስቅለት" }, greeting: { en: "Blessed Siklet", am: "መልካም ስቅለት" } },
-  fasika: { id: "fasika", kind: "ethiopian", name: { en: "Fasika (Ethiopian Easter)", am: "ፋሲካ" }, greeting: { en: "Melkam Fasika!", am: "መልካም ፋሲካ!" } },
-  labour: { id: "labour", kind: "ethiopian", name: { en: "Labour Day", am: "የላብ አደሮች ቀን" }, greeting: { en: "Happy Labour Day!", am: "መልካም የላብ አደሮች ቀን!" } },
-  patriots: { id: "patriots", kind: "ethiopian", name: { en: "Patriots' Victory Day", am: "የአርበኞች ድል ቀን" }, greeting: { en: "Happy Patriots' Day!", am: "መልካም የአርበኞች ቀን!" } },
-  ginbot20: { id: "ginbot20", kind: "ethiopian", name: { en: "Ginbot 20", am: "ግንቦት 20" }, greeting: { en: "Happy Ginbot 20!", am: "መልካም ግንቦት 20!" } },
-  eidfitr: { id: "eidfitr", kind: "islamic", name: { en: "Eid al-Fitr", am: "ኢድ አል ፈጥር" }, greeting: { en: "Eid Mubarak!", am: "ኢድ ሙባረክ!" } },
-  eidadha: { id: "eidadha", kind: "islamic", name: { en: "Eid al-Adha (Arefa)", am: "ኢድ አል አድሃ (አረፋ)" }, greeting: { en: "Eid Mubarak!", am: "ኢድ ሙባረክ!" } },
-  mawlid: { id: "mawlid", kind: "islamic", name: { en: "Mawlid", am: "መውሊድ" }, greeting: { en: "Happy Mawlid!", am: "መልካም መውሊድ!" } },
+const META: Record<string, Omit<Holiday, "date">> = {
+  ramadan1: {
+    id: "ramadan1",
+    name: { en: "Day 1 of Ramadan", am: "የረመዳን የመጀመሪያ ቀን" },
+    greeting: { en: "Ramadan Mubarak!", am: "ረመዳን ሙባረክ!" },
+  },
+  eidfitr: {
+    id: "eidfitr",
+    name: { en: "Eid al-Fitr", am: "የኢድ አል ፈጥር በዓል" },
+    greeting: { en: "Eid Mubarak!", am: "ኢድ ሙባረክ!" },
+  },
+  eidadha: {
+    id: "eidadha",
+    name: { en: "Eid al-Adha", am: "የአረፋ በዓል" },
+    greeting: { en: "Eid Mubarak!", am: "ኢድ ሙባረክ!" },
+  },
 };
 
 const make = (id: string, jdn: number): Holiday => ({ ...META[id], date: jdnToLocalDate(jdn) });
 
-/** All tracked holidays whose Gregorian date falls within [fromYear, toYear]. */
+/** The only three days the automatic discount is active, within [fromYear, toYear]. */
 export function holidaysForYears(fromYear: number, toYear: number): Holiday[] {
   const list: Holiday[] = [];
   const minJdn = gregorianToJdn(fromYear, 1, 1);
@@ -117,30 +93,11 @@ export function holidaysForYears(fromYear: number, toYear: number): Holiday[] {
     if (jdn >= minJdn && jdn <= maxJdn) list.push(make(id, jdn));
   };
 
-  // Ethiopian-calendar fixed dates (Ethiopian year E begins in Gregorian E+7)
-  for (let e = fromYear - 8; e <= toYear - 7; e++) {
-    push("enkutatash", ethiopicToJdn(e, 1, 1));
-    push("meskel", ethiopicToJdn(e, 1, 17));
-    push("timket", ethiopicToJdn(e, 5, 11));
-    push("adwa", ethiopicToJdn(e, 6, 23));
-    push("patriots", ethiopicToJdn(e, 8, 27));
-    push("ginbot20", ethiopicToJdn(e, 9, 20));
-  }
-
-  for (let g = fromYear; g <= toYear; g++) {
-    // Genna is always 7 January (Tahsas 29, or 28 after an Ethiopian leap year)
-    push("genna", gregorianToJdn(g, 1, 7));
-    push("labour", gregorianToJdn(g, 5, 1));
-    const easter = orthodoxEasterJdn(g);
-    push("siklet", easter - 2);
-    push("fasika", easter);
-  }
-
-  // Islamic holidays
+  // Islamic holidays (Ramadan = month 9, Shawwal = month 10, Dhul-Hijjah = month 12)
   const hFrom = floor(((fromYear - 622) * 33) / 32) - 1;
   const hTo = floor(((toYear - 622) * 33) / 32) + 1;
   for (let h = hFrom; h <= hTo; h++) {
-    push("mawlid", hijriToJdn(h, 3, 12));
+    push("ramadan1", hijriToJdn(h, 9, 1));
     push("eidfitr", hijriToJdn(h, 10, 1));
     push("eidadha", hijriToJdn(h, 12, 10));
   }
@@ -154,9 +111,9 @@ export interface ActiveOffer {
   holiday: Holiday;
   /** ms — first moment of the offer */
   start: number;
-  /** ms — first moment AFTER the offer (end of holiday + 2 days) */
+  /** ms — first moment AFTER the offer */
   end: number;
-  /** "pre" = before the holiday itself, "during" = holiday day or after */
+  /** "during" = the holiday day itself (only phase with a 0-day window) */
   phase: "pre" | "during";
   code: string;
 }
@@ -168,9 +125,8 @@ export function offerWindow(h: Holiday) {
 }
 
 /**
- * Returns the active holiday offer at `nowMs`, or null.
- * Overlapping windows (e.g. Siklet + Fasika) are merged: the headline holiday
- * is the latest one, and the offer runs until the latest window closes.
+ * Returns the active offer at `nowMs`, or null.
+ * Only Day 1 of Ramadan, Eid al-Fitr and Eid al-Adha can return an offer.
  */
 export function getActiveOffer(nowMs: number): ActiveOffer | null {
   const y = new Date(nowMs).getFullYear();
@@ -184,10 +140,4 @@ export function getActiveOffer(nowMs: number): ActiveOffer | null {
   const end = Math.max(...candidates.map((c) => c.end));
   const phase: ActiveOffer["phase"] = nowMs < headline.h.date.getTime() ? "pre" : "during";
   return { holiday: headline.h, start, end, phase, code: `${headline.h.id.toUpperCase()}20` };
-}
-
-/** Next upcoming holiday after nowMs (used for internal previews). */
-export function getNextHoliday(nowMs: number): Holiday | null {
-  const y = new Date(nowMs).getFullYear();
-  return holidaysForYears(y, y + 1).find((h) => h.date.getTime() > nowMs) ?? null;
 }
