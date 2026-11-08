@@ -16,7 +16,7 @@ export function Logo({ className, light }: { className?: string; light?: boolean
         viewBox="0 0 269.365 72"
         role="img"
         aria-label="Firstform"
-        className="h-9 w-auto transition-transform duration-500 ease-out group-hover:scale-[1.03] sm:h-10"
+        className="h-8 w-auto transition-transform duration-500 ease-out group-hover:scale-[1.03] sm:h-10"
       >
         <title>Firstform</title>
         <defs>
@@ -47,7 +47,7 @@ export function Logo({ className, light }: { className?: string; light?: boolean
   );
 }
 
-export function LangToggle({ className, light }: { className?: string; light?: boolean }) {
+export function LangToggle({ className, light, compact }: { className?: string; light?: boolean; compact?: boolean }) {
   const { lang, setLang, t } = useLang();
   return (
     <div
@@ -55,6 +55,7 @@ export function LangToggle({ className, light }: { className?: string; light?: b
       aria-label={t.nav.langLabel}
       className={cn(
         "relative inline-flex h-9 items-center rounded-full p-1 text-[13px] font-medium",
+        compact && "h-8 text-[11px] sm:h-9 sm:text-[13px]",
         light ? "bg-white/10 text-white/70" : "bg-ink-100 text-ink-500",
         className,
       )}
@@ -72,7 +73,11 @@ export function LangToggle({ className, light }: { className?: string; light?: b
         type="button"
         onClick={() => setLang("en")}
         aria-pressed={lang === "en"}
-        className={cn("relative z-10 h-7 w-12 rounded-full transition-colors", lang === "en" && "text-ink-950")}
+        className={cn(
+          "relative z-10 h-7 w-12 rounded-full transition-colors",
+          compact && "h-6 w-9 sm:h-7 sm:w-12",
+          lang === "en" && "text-ink-950",
+        )}
       >
         EN
       </button>
@@ -81,7 +86,11 @@ export function LangToggle({ className, light }: { className?: string; light?: b
         onClick={() => setLang("am")}
         aria-pressed={lang === "am"}
         lang="am"
-        className={cn("relative z-10 h-7 w-12 rounded-full font-ethiopic transition-colors", lang === "am" && "text-ink-950")}
+        className={cn(
+          "relative z-10 h-7 w-12 rounded-full font-ethiopic transition-colors",
+          compact && "h-6 w-9 sm:h-7 sm:w-12",
+          lang === "am" && "text-ink-950",
+        )}
       >
         አማ
       </button>
@@ -170,7 +179,7 @@ export function Navbar() {
           <nav
             aria-label="Primary"
             className={cn(
-              "flex h-14 items-center justify-between rounded-full px-3 pl-5 transition-all duration-500 sm:px-4 sm:pl-6",
+              "flex h-14 items-center justify-between rounded-full px-2 pl-3 transition-all duration-500 sm:px-4 sm:pl-6",
               scrolled ? "glass border border-ink-900/8 shadow-soft" : "border border-transparent",
             )}
           >
@@ -196,8 +205,8 @@ export function Navbar() {
               })}
             </ul>
 
-            <div className="flex items-center gap-2">
-              <LangToggle className="hidden sm:inline-flex" />
+            <div className="flex items-center gap-1 sm:gap-2">
+              <LangToggle compact className="shrink-0" />
               <Button
                 href={waLink(lang, offer?.code)}
                 target="_blank"
@@ -276,9 +285,6 @@ export function Navbar() {
           <div className="mt-6 flex flex-col gap-2.5 border-t border-ink-100 pt-5">
             <WhatsAppButton size="lg" className="w-full" />
             <TelegramButton size="lg" className="w-full" />
-            <div className="mt-2 flex justify-center">
-              <LangToggle />
-            </div>
           </div>
         </div>
       </div>
