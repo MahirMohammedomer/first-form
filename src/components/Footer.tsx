@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useLang } from "../context/LanguageContext";
 import { CONTACT } from "../i18n";
 import { LangToggle, Logo } from "./Navbar";
@@ -11,18 +11,228 @@ type FooterItem = {
   icon?: ReactNode;
 };
 
+const containerStyle: CSSProperties = {
+  width: "100%",
+  maxWidth: 1280,
+  marginLeft: "auto",
+  marginRight: "auto",
+  paddingLeft: "clamp(20px, 4vw, 48px)",
+  paddingRight: "clamp(20px, 4vw, 48px)",
+};
+
+const footerStyle: CSSProperties = {
+  position: "relative",
+  isolation: "isolate",
+  overflow: "hidden",
+  borderTop: "1px solid rgba(10, 10, 11, 0.08)",
+  background: "#f8f7f1",
+  color: "#141416",
+};
+
+const glowStyle: CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  pointerEvents: "none",
+  background:
+    "radial-gradient(circle at 82% 0%, rgba(219, 230, 255, 0.5), transparent 42%), radial-gradient(circle at 0% 100%, rgba(255, 214, 165, 0.35), transparent 45%)",
+};
+
+const topRowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 16,
+};
+
+const topLinksStyle: CSSProperties = {
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "12px 28px",
+  marginTop: 40,
+};
+
+const topLinkStyle: CSSProperties = {
+  fontSize: 13,
+  fontWeight: 600,
+  color: "#4b4b55",
+  textDecoration: "none",
+};
+
+const brandStyle: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  textAlign: "center",
+  marginTop: 56,
+};
+
+const eyebrowStyle: CSSProperties = {
+  margin: 0,
+  fontSize: 11,
+  fontWeight: 700,
+  textTransform: "uppercase",
+  letterSpacing: "0.2em",
+  color: "#2f56d6",
+};
+
+const headlineStyle: CSSProperties = {
+  margin: "12px 0 0",
+  maxWidth: 680,
+  fontSize: "clamp(26px, 4vw, 34px)",
+  fontWeight: 600,
+  lineHeight: 1.15,
+  letterSpacing: "-0.03em",
+  color: "#0a0a0b",
+};
+
+const taglineStyle: CSSProperties = {
+  margin: "12px 0 0",
+  maxWidth: 560,
+  fontSize: 14,
+  lineHeight: 1.7,
+  color: "#4b4b55",
+};
+
+const ctaStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 8,
+  height: 44,
+  marginTop: 24,
+  padding: "0 20px",
+  borderRadius: 9999,
+  background: "#0a0a0b",
+  color: "#ffffff",
+  fontSize: 14,
+  fontWeight: 600,
+  textDecoration: "none",
+  boxShadow: "0 8px 24px -12px rgba(10, 10, 11, 0.35)",
+};
+
+const dividerStyle: CSSProperties = {
+  height: 1,
+  marginTop: 56,
+  background: "rgba(10, 10, 11, 0.10)",
+};
+
+const columnsStyle: CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+  gap: 32,
+  paddingTop: 40,
+};
+
+const columnTitleStyle: CSSProperties = {
+  margin: 0,
+  fontSize: 11,
+  fontWeight: 700,
+  textTransform: "uppercase",
+  letterSpacing: "0.18em",
+  color: "#6b6b76",
+};
+
+const columnListStyle: CSSProperties = {
+  display: "grid",
+  gap: 10,
+  margin: "16px 0 0",
+  padding: 0,
+  listStyle: "none",
+};
+
+const columnLinkStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
+  fontSize: 14,
+  fontWeight: 600,
+  color: "#0a0a0b",
+  textDecoration: "none",
+};
+
+const artBandStyle: CSSProperties = {
+  position: "relative",
+  height: "clamp(240px, 28vw, 320px)",
+  marginTop: 56,
+  overflow: "hidden",
+};
+
+const bandGlowStyle: CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  pointerEvents: "none",
+  background: "linear-gradient(to top, rgba(219, 234, 254, 0.55), rgba(248, 247, 241, 0) 62%)",
+};
+
+const cloudImageStyle: CSSProperties = {
+  position: "absolute",
+  left: "50%",
+  bottom: 0,
+  transform: "translateX(-50%)",
+  width: "min(920px, 92%)",
+  height: "auto",
+  opacity: 0.95,
+  pointerEvents: "none",
+  zIndex: 0,
+};
+
+const wordmarkStyle: CSSProperties = {
+  position: "absolute",
+  left: 0,
+  right: 0,
+  bottom: "-0.02em",
+  textAlign: "center",
+  fontSize: "clamp(64px, 13vw, 190px)",
+  lineHeight: 0.8,
+  fontWeight: 600,
+  letterSpacing: "-0.045em",
+  color: "rgba(10, 10, 11, 0.90)",
+  whiteSpace: "nowrap",
+  pointerEvents: "none",
+  userSelect: "none",
+  zIndex: 1,
+};
+
+const legalRowStyle: CSSProperties = {
+  ...containerStyle,
+  position: "relative",
+  zIndex: 2,
+  display: "flex",
+  alignItems: "flex-end",
+  justifyContent: "space-between",
+  gap: 16,
+  height: "100%",
+  paddingBottom: 16,
+};
+
+const legalTextStyle: CSSProperties = {
+  margin: 0,
+  fontSize: 11,
+  fontWeight: 600,
+  color: "#4b4b55",
+};
+
+const madeStyle: CSSProperties = {
+  ...legalTextStyle,
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 8,
+};
+
 function FooterColumn({ title, items }: { title: string; items: FooterItem[] }) {
   return (
-    <nav aria-label={title}>
-      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink-500">{title}</p>
-      <ul className="mt-4 space-y-2.5">
+    <nav aria-label={title} style={{ minWidth: 0 }}>
+      <p style={columnTitleStyle}>{title}</p>
+      <ul style={columnListStyle}>
         {items.map((item) => (
           <li key={`${item.href}-${item.label}`}>
             <a
               href={item.href}
               target={item.external ? "_blank" : undefined}
               rel={item.external ? "noopener noreferrer" : undefined}
-              className="link-underline inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-950 transition-colors hover:text-accent-600"
+              style={columnLinkStyle}
             >
               {item.icon}
               <span>{item.label}</span>
@@ -59,18 +269,18 @@ export function Footer() {
       href: CONTACT.whatsapp,
       label: "WhatsApp",
       external: true,
-      icon: <WhatsAppIcon width={14} height={14} className="text-[#25d366]" />,
+      icon: <WhatsAppIcon width={14} height={14} style={{ color: "#25d366" }} />,
     },
     {
       href: CONTACT.telegram,
       label: "Telegram",
       external: true,
-      icon: <TelegramIcon width={14} height={14} className="text-[#2aabee]" />,
+      icon: <TelegramIcon width={14} height={14} style={{ color: "#2aabee" }} />,
     },
     {
       href: `tel:${CONTACT.phoneIntl}`,
       label: CONTACT.phoneDisplay,
-      icon: <PhoneIcon width={14} height={14} className="text-accent-600" />,
+      icon: <PhoneIcon width={14} height={14} style={{ color: "#2f56d6" }} />,
     },
   ];
 
@@ -78,117 +288,84 @@ export function Footer() {
     {
       href: "#contact",
       label: t.nav.contact,
-      icon: <MapPin width={14} height={14} className="text-accent-600" />,
+      icon: <MapPin width={14} height={14} style={{ color: "#2f56d6" }} />,
     },
     {
       href: "#contact",
       label: t.footer.location,
-      icon: <MapPin width={14} height={14} className="text-accent-600" />,
+      icon: <MapPin width={14} height={14} style={{ color: "#2f56d6" }} />,
     },
     {
       href: "#prototype",
       label: t.footer.cta,
-      icon: <Sparkle width={14} height={14} className="text-amber-500" />,
+      icon: <Sparkle width={14} height={14} style={{ color: "#d97706" }} />,
     },
   ];
 
   return (
-    <footer className="relative isolate overflow-hidden border-t border-ink-900/8 bg-[#f8f7f1]">
-      {/* Soft light, faint arcs and a calm image/glow band. */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="absolute -top-40 right-[-8%] h-[420px] w-[420px] rounded-full bg-accent-100/50 blur-[120px]" />
-        <div className="absolute -bottom-52 left-[-8%] h-[420px] w-[420px] rounded-full bg-amber-100/45 blur-[120px]" />
-        <div className="absolute -top-28 left-[10%] h-[520px] w-[520px] rounded-full border border-accent-500/8" />
-        <div className="absolute -top-16 right-[8%] h-[420px] w-[420px] rounded-full border border-accent-500/8" />
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-ink-900/8" aria-hidden />
+    <footer style={footerStyle}>
+      <div style={glowStyle} aria-hidden />
 
-      <div className="relative z-10 container-x pt-14 sm:pt-16">
-        <div className="flex items-center justify-between gap-4">
+      <div style={{ ...containerStyle, position: "relative", zIndex: 2, paddingTop: 56, paddingBottom: 0 }}>
+        <div style={topRowStyle}>
           <Logo className="max-w-[150px]" />
           <LangToggle compact />
         </div>
 
-        <nav aria-label="Footer" className="mt-10 flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
+        <nav aria-label="Footer" style={topLinksStyle}>
           {topLinks.map((link) => (
-            <a
-              key={`${link.href}-${link.label}`}
-              href={link.href}
-              className="link-underline text-[13px] font-semibold text-ink-700 transition-colors hover:text-ink-950"
-            >
+            <a key={`${link.href}-${link.label}`} href={link.href} style={topLinkStyle}>
               {link.label}
             </a>
           ))}
         </nav>
 
-        <div className="mt-14 flex flex-col items-center text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent-600">{t.footer.eyebrow}</p>
-          <p className="mt-3 max-w-2xl text-[26px] font-semibold leading-tight tracking-tight text-ink-950 sm:text-[34px]">
-            {t.footer.headline}
-          </p>
-          <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-700">{t.footer.tagline}</p>
-          <a
-            href="#prototype"
-            className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink-950 px-5 text-[14px] font-semibold text-white shadow-soft transition-all duration-300 hover:bg-ink-800 hover:shadow-lift active:scale-[0.98]"
-          >
-            <Sparkle width={15} height={15} className="text-amber-300" />
+        <div style={brandStyle}>
+          <p style={eyebrowStyle}>{t.footer.eyebrow}</p>
+          <p style={headlineStyle}>{t.footer.headline}</p>
+          <p style={taglineStyle}>{t.footer.tagline}</p>
+          <a href="#prototype" style={ctaStyle}>
+            <Sparkle width={15} height={15} style={{ color: "#fcd34d" }} />
             {t.footer.cta}
             <ArrowRight width={15} height={15} />
           </a>
         </div>
 
-        <div className="mt-14 h-px bg-ink-900/10" />
+        <div style={dividerStyle} />
 
-        <div className="grid gap-10 pt-10 sm:grid-cols-3 sm:gap-8">
+        <div style={columnsStyle}>
           <FooterColumn title={t.footer.explore} items={menuItems} />
           <FooterColumn title={t.footer.connect} items={connectItems} />
           <FooterColumn title={t.footer.contact} items={contactItems} />
         </div>
       </div>
 
-      <div className="relative mt-14 h-[300px] overflow-hidden sm:h-[360px]">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-80 mix-blend-multiply"
-          style={{
-            backgroundImage: "url('/footer-watercolor.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center bottom",
-          }}
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage: "linear-gradient(to bottom, #f8f7f1 0%, rgba(248,247,241,0.35) 38%, transparent 70%)",
-          }}
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3"
-          style={{
-            backgroundImage:
-              "linear-gradient(to top, rgba(255,205,225,0.8) 0%, rgba(205,224,255,0.55) 35%, transparent 75%)",
-          }}
-          aria-hidden
-        />
-
-        <div
-          className="pointer-events-none absolute inset-x-0 -bottom-[2vw] z-0 select-none text-center text-[19vw] leading-none font-semibold tracking-tightest whitespace-nowrap text-ink-950/90 sm:text-[16vw] lg:text-[15vw]"
-          aria-hidden
-        >
+      <div style={artBandStyle}>
+        <div style={bandGlowStyle} aria-hidden />
+        <img src="/footer-clouds.svg" alt="" aria-hidden style={cloudImageStyle} />
+        <div style={wordmarkStyle} aria-hidden>
           Firstform
         </div>
 
-        <div className="relative z-10 container-x flex h-full flex-col justify-end pb-4">
-          <div className="flex items-end justify-between gap-4 text-[11px] font-semibold text-ink-700">
-            <p>{t.footer.rights}</p>
-            <p className="inline-flex items-center gap-2">
-              <span className="grid h-5 w-5 place-items-center rounded-full bg-ink-950 text-white" aria-hidden>
-                <Sparkle width={10} height={10} className="text-amber-300" />
-              </span>
-              {t.footer.made}
-            </p>
-          </div>
+        <div style={legalRowStyle}>
+          <p style={legalTextStyle}>{t.footer.rights}</p>
+          <p style={madeStyle}>
+            <span
+              style={{
+                display: "grid",
+                width: 20,
+                height: 20,
+                placeItems: "center",
+                borderRadius: 9999,
+                background: "#0a0a0b",
+                color: "#ffffff",
+              }}
+              aria-hidden
+            >
+              <Sparkle width={10} height={10} style={{ color: "#fcd34d" }} />
+            </span>
+            {t.footer.made}
+          </p>
         </div>
       </div>
     </footer>

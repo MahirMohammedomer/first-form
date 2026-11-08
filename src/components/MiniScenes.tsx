@@ -39,39 +39,72 @@ function localDelay(delay: string): CSSProperties {
   return { ["--local-delay" as string]: `-${delay}` } as CSSProperties;
 }
 
-function SceneCanvas({ children, className }: { children: ReactNode; className?: string }) {
+function SceneCanvas({ children, height }: { children: ReactNode; height: number }) {
   return (
     <div
-      className={cn(
-        "relative w-full overflow-hidden rounded-[26px] border border-accent-500/15 bg-[#fffdf7] shadow-[0_22px_50px_-32px_rgba(59,108,246,0.55)]",
-        className,
-      )}
-      style={stageStyle}
+      className="relative w-full overflow-hidden rounded-[26px] border border-accent-500/15 bg-[#fffdf7] shadow-[0_22px_50px_-32px_rgba(59,108,246,0.55)]"
+      style={{ ...stageStyle, height }}
     >
       {children}
     </div>
   );
 }
+
+const sceneCardStyle: CSSProperties = {
+  position: "absolute",
+  left: 20,
+  right: 20,
+  top: 20,
+  bottom: 56,
+  overflow: "hidden",
+  borderRadius: 20,
+  border: "1px solid rgba(59, 108, 246, 0.15)",
+  background: "#fffdf8",
+  padding: 12,
+  boxShadow: "0 16px 36px -26px rgba(59, 108, 246, 0.45)",
+};
 
 function SceneCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div
-      className={cn(
-        "absolute inset-x-5 top-5 bottom-14 overflow-hidden rounded-[20px] border border-accent-500/15 bg-[#fffdf8] p-3 shadow-[0_16px_36px_-26px_rgba(59,108,246,0.45)]",
-        className,
-      )}
-    >
+    <div className={cn(className)} style={sceneCardStyle}>
       {children}
     </div>
   );
 }
 
+const sceneCaptionWrapStyle: CSSProperties = {
+  position: "absolute",
+  left: 12,
+  right: 12,
+  bottom: 12,
+  display: "flex",
+  justifyContent: "center",
+  pointerEvents: "none",
+};
+
+const sceneCaptionPillStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
+  maxWidth: "92%",
+  borderRadius: 9999,
+  background: "#0a0a0b",
+  color: "#ffffff",
+  padding: "6px 14px",
+  fontSize: 11,
+  fontWeight: 700,
+  lineHeight: 1.2,
+  boxShadow: "0 14px 30px -18px rgba(10, 10, 11, 0.7)",
+  overflow: "hidden",
+  whiteSpace: "nowrap",
+};
+
 function SceneCaption({ children }: { children: ReactNode }) {
   return (
-    <div className="absolute inset-x-3 bottom-3 flex justify-center">
-      <span className="inline-flex max-w-[92%] items-center gap-1.5 rounded-full bg-ink-950 px-3.5 py-1.5 text-[11px] font-bold text-white shadow-[0_14px_30px_-18px_rgba(10,10,11,0.7)] ring-1 ring-white/10 sm:text-[12px]">
-        <Sparkle width={12} height={12} className="shrink-0 text-amber-300" />
-        <span className="truncate">{children}</span>
+    <div style={sceneCaptionWrapStyle}>
+      <span style={sceneCaptionPillStyle}>
+        <Sparkle width={12} height={12} style={{ flexShrink: 0, color: "#fcd34d" }} />
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{children}</span>
       </span>
     </div>
   );
@@ -79,7 +112,7 @@ function SceneCaption({ children }: { children: ReactNode }) {
 
 function DesignScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneCanvas className="h-[220px] sm:h-[236px]">
+    <SceneCanvas height={220}>
       <SceneCard>
         <div
           className="scene-anim scene-gradient h-full w-full rounded-[16px] p-3"
@@ -111,7 +144,7 @@ function DesignScene({ s }: { s: SceneCopy }) {
 
 function PhoneScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneCanvas className="h-[220px] sm:h-[236px]">
+    <SceneCanvas height={220}>
       <div className="absolute inset-x-0 top-4 flex justify-center">
         <div className="scene-anim scene-phone relative h-[128px] w-[78px] rounded-[20px] border-[3px] border-ink-950 bg-[#fff8e8] p-2 shadow-[0_18px_36px_-22px_rgba(59,108,246,0.6)]">
           <div className="mx-auto mb-2 h-1.5 w-8 rounded-full bg-accent-500" />
@@ -131,7 +164,7 @@ function PhoneScene({ s }: { s: SceneCopy }) {
 
 function ChatScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneCanvas className="h-[220px] sm:h-[236px]">
+    <SceneCanvas height={220}>
       <SceneCard className="flex items-center justify-between gap-2">
         <div className="scene-anim scene-bubble inline-flex min-w-0 items-center gap-2 rounded-2xl rounded-bl-sm bg-ink-950 px-3 py-2 text-[12px] font-bold text-white shadow-lift">
           <MessageCircle width={15} height={15} className="shrink-0 text-amber-300" />
@@ -159,7 +192,7 @@ function ChatScene({ s }: { s: SceneCopy }) {
 
 function SearchScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneCanvas className="h-[220px] sm:h-[236px]">
+    <SceneCanvas height={220}>
       <SceneCard>
         <div className="flex h-9 items-center gap-2 rounded-full border border-accent-500/20 bg-accent-50 px-3">
           <Search width={15} height={15} className="shrink-0 text-accent-600" />
@@ -189,7 +222,7 @@ function SearchScene({ s }: { s: SceneCopy }) {
 
 function LanguageScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneCanvas className="h-[220px] sm:h-[236px]">
+    <SceneCanvas height={220}>
       <SceneCard>
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-950">
@@ -229,7 +262,7 @@ function LanguageScene({ s }: { s: SceneCopy }) {
 
 function FastScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneCanvas className="h-[220px] sm:h-[236px]">
+    <SceneCanvas height={220}>
       <SceneCard>
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800">
@@ -259,7 +292,7 @@ function SetupScene({ s }: { s: SceneCopy }) {
   const tones = ["bg-amber-100", "bg-accent-100", "bg-emerald-100"];
 
   return (
-    <SceneCanvas className="h-[220px] sm:h-[236px]">
+    <SceneCanvas height={220}>
       <SceneCard>
         <div className="space-y-2">
           {rows.map((label, i) => (
@@ -286,7 +319,7 @@ function SetupScene({ s }: { s: SceneCopy }) {
 
 function UpdateScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneCanvas className="h-[220px] sm:h-[236px]">
+    <SceneCanvas height={220}>
       <SceneCard>
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-950">
@@ -344,7 +377,7 @@ export function FeatureScene({ index }: { index: number }) {
 
 function HelloScene({ t, p }: { t: Dict; p: ProcessCopy }) {
   return (
-    <SceneCanvas className="h-[256px] sm:h-[276px]">
+    <SceneCanvas height={256}>
       <SceneCard>
         <div className="flex items-center gap-2">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-950 text-white">
@@ -383,7 +416,7 @@ function HelloScene({ t, p }: { t: Dict; p: ProcessCopy }) {
 
 function PrototypeScene({ t, p }: { t: Dict; p: ProcessCopy }) {
   return (
-    <SceneCanvas className="h-[256px] sm:h-[276px]">
+    <SceneCanvas height={256}>
       <div className="absolute inset-x-5 top-5 bottom-14 flex items-center justify-center">
         <div className="scene-anim scene-rise relative w-full max-w-[230px] rounded-2xl border border-accent-500/15 bg-[#fffdf8] p-3 shadow-[0_18px_40px_-26px_rgba(59,108,246,0.55)]">
           <div className="flex items-center justify-between">
@@ -413,7 +446,7 @@ function BuildScene({ t, p }: { t: Dict; p: ProcessCopy }) {
   const tones = ["bg-amber-100", "bg-accent-100", "bg-emerald-100"];
 
   return (
-    <SceneCanvas className="h-[256px] sm:h-[276px]">
+    <SceneCanvas height={256}>
       <SceneCard>
         <div className="scene-anim scene-stamp inline-flex items-center gap-2 rounded-full border-2 border-emerald-500 bg-emerald-50 px-3 py-1.5 text-[12px] font-bold text-emerald-800">
           <Check width={14} height={14} />
@@ -440,7 +473,7 @@ function BuildScene({ t, p }: { t: Dict; p: ProcessCopy }) {
 
 function LiveScene({ t, p }: { t: Dict; p: ProcessCopy }) {
   return (
-    <SceneCanvas className="h-[256px] sm:h-[276px]">
+    <SceneCanvas height={256}>
       <SceneCard>
         <div className="flex h-9 items-center gap-2 rounded-full border border-accent-500/20 bg-accent-50 px-3">
           <Globe width={15} height={15} className="shrink-0 text-accent-600" />
