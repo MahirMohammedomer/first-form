@@ -25,44 +25,39 @@ type ProcessCopy = Dict["process"]["scenes"];
 
 const stageStyle: CSSProperties = {
   backgroundImage:
-    "radial-gradient(circle at 25% 0%, rgba(219,230,255,0.55), transparent 48%), linear-gradient(180deg, #ffffff, #f7f7fb)",
+    "radial-gradient(circle at 18% 12%, rgba(255,214,165,0.55), transparent 42%), radial-gradient(circle at 82% 18%, rgba(187,214,255,0.65), transparent 46%), linear-gradient(160deg, #fffdf7 0%, #fff6e8 48%, #f1f6ff 100%)",
 };
 
-function sceneStyle(index: number, duration = "7.5s"): CSSProperties {
+function sceneStyle(index: number, duration = "8s"): CSSProperties {
   return {
     ["--scene-duration" as string]: duration,
-    ["--scene-delay" as string]: `${index * 0.38}s`,
+    ["--scene-delay" as string]: `${-index * 0.55}s`,
   } as CSSProperties;
 }
 
 function localDelay(delay: string): CSSProperties {
-  return { ["--local-delay" as string]: delay } as CSSProperties;
+  return { ["--local-delay" as string]: `-${delay}` } as CSSProperties;
 }
 
-function SceneFrame({ children, className }: { children: ReactNode; className?: string }) {
+function SceneCanvas({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("relative w-full overflow-hidden rounded-[22px] border border-ink-900/8 bg-white shadow-soft", className)}>
-      <div className="flex h-9 items-center gap-1.5 border-b border-ink-900/8 bg-ink-50/80 px-3">
-        <span className="h-2 w-2 rounded-full bg-ink-300" />
-        <span className="h-2 w-2 rounded-full bg-ink-300" />
-        <span className="h-2 w-2 rounded-full bg-ink-300" />
-        <span className="ml-2 inline-flex h-5 items-center gap-1 rounded-full bg-white px-2 text-[10px] font-bold tracking-[0.12em] text-ink-500 ring-1 ring-ink-900/5">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
-          FIRSTFORM
-        </span>
-      </div>
-      <div className="absolute inset-x-0 top-9 bottom-0 overflow-hidden" style={stageStyle}>
-        {children}
-      </div>
+    <div
+      className={cn(
+        "relative w-full overflow-hidden rounded-[26px] border border-accent-500/15 bg-[#fffdf7] shadow-[0_22px_50px_-32px_rgba(59,108,246,0.55)]",
+        className,
+      )}
+      style={stageStyle}
+    >
+      {children}
     </div>
   );
 }
 
-function SceneSurface({ children, className }: { children: ReactNode; className?: string }) {
+function SceneCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
-        "absolute inset-x-5 top-5 bottom-14 overflow-hidden rounded-2xl border border-ink-900/8 bg-white p-3 shadow-soft",
+        "absolute inset-x-5 top-5 bottom-14 overflow-hidden rounded-[20px] border border-accent-500/15 bg-[#fffdf8] p-3 shadow-[0_16px_36px_-26px_rgba(59,108,246,0.45)]",
         className,
       )}
     >
@@ -74,8 +69,8 @@ function SceneSurface({ children, className }: { children: ReactNode; className?
 function SceneCaption({ children }: { children: ReactNode }) {
   return (
     <div className="absolute inset-x-3 bottom-3 flex justify-center">
-      <span className="inline-flex max-w-[92%] items-center gap-1.5 rounded-full bg-ink-950 px-3 py-1.5 text-[11px] font-bold text-white shadow-lift sm:text-[12px]">
-        <Sparkle width={12} height={12} className="shrink-0 text-accent-400" />
+      <span className="inline-flex max-w-[92%] items-center gap-1.5 rounded-full bg-ink-950 px-3.5 py-1.5 text-[11px] font-bold text-white shadow-[0_14px_30px_-18px_rgba(10,10,11,0.7)] ring-1 ring-white/10 sm:text-[12px]">
+        <Sparkle width={12} height={12} className="shrink-0 text-amber-300" />
         <span className="truncate">{children}</span>
       </span>
     </div>
@@ -84,58 +79,62 @@ function SceneCaption({ children }: { children: ReactNode }) {
 
 function DesignScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneFrame className="h-[208px] sm:h-[224px]">
-      <SceneSurface>
+    <SceneCanvas className="h-[220px] sm:h-[236px]">
+      <SceneCard>
         <div
-          className="scene-anim scene-gradient h-full w-full rounded-xl p-3"
+          className="scene-anim scene-gradient h-full w-full rounded-[16px] p-3"
           style={
             {
               ...localDelay("0s"),
-              backgroundImage: "linear-gradient(110deg, #dbe6ff, #f6f6f8, #f5d0fe, #dbe6ff)",
+              backgroundImage: "linear-gradient(110deg, #dbe6ff, #fff0c9, #f7d6ff, #dbe6ff)",
               backgroundSize: "220% 220%",
             } as CSSProperties
           }
         >
-          <div className="scene-anim scene-drift h-5 w-24 rounded-full bg-ink-950" />
-          <div className="mt-2 h-2.5 w-3/4 rounded-full bg-white/85" />
-          <div className="mt-1.5 h-2.5 w-1/2 rounded-full bg-white/85" />
-          <div className="mt-3 h-7 w-28 rounded-xl bg-accent-500 shadow-soft" />
+          <div className="scene-anim scene-drift flex h-full flex-col justify-between">
+            <span className="inline-flex w-fit rounded-full bg-ink-950 px-2.5 py-1 text-[10px] font-bold text-white">Aa</span>
+            <div className="space-y-1.5">
+              <div className="h-2.5 w-3/4 rounded-full bg-ink-950/85" />
+              <div className="h-2.5 w-1/2 rounded-full bg-ink-950/70" />
+            </div>
+            <div className="h-7 w-28 rounded-xl bg-accent-500 shadow-soft" />
+          </div>
         </div>
-        <div className="scene-anim scene-cursor absolute top-5 right-5 grid h-7 w-7 place-items-center rounded-full bg-white text-ink-950 shadow-lift ring-1 ring-ink-900/10">
-          <Sparkle width={13} height={13} />
+        <div className="scene-anim scene-cursor absolute top-4 right-4 grid h-8 w-8 place-items-center rounded-full bg-white text-ink-950 shadow-lift ring-1 ring-accent-500/20">
+          <Sparkle width={14} height={14} />
         </div>
-      </SceneSurface>
+      </SceneCard>
       <SceneCaption>{s.titles[0]}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
 function PhoneScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneFrame className="h-[208px] sm:h-[224px]">
+    <SceneCanvas className="h-[220px] sm:h-[236px]">
       <div className="absolute inset-x-0 top-4 flex justify-center">
-        <div className="scene-anim scene-phone relative h-[118px] w-[72px] rounded-[18px] border-2 border-ink-950 bg-white p-2 shadow-lift">
-          <div className="mx-auto mb-2 h-1.5 w-8 rounded-full bg-ink-200" />
-          <div className="h-5 w-full rounded-lg bg-accent-500" />
-          <div className="mt-2 h-2 w-3/4 rounded-full bg-ink-100" />
-          <div className="mt-1.5 h-2 w-full rounded-full bg-ink-100" />
+        <div className="scene-anim scene-phone relative h-[128px] w-[78px] rounded-[20px] border-[3px] border-ink-950 bg-[#fff8e8] p-2 shadow-[0_18px_36px_-22px_rgba(59,108,246,0.6)]">
+          <div className="mx-auto mb-2 h-1.5 w-8 rounded-full bg-accent-500" />
+          <div className="h-6 w-full rounded-lg bg-accent-500" />
+          <div className="mt-2 h-2 w-3/4 rounded-full bg-amber-400" />
+          <div className="mt-1.5 h-2 w-full rounded-full bg-amber-300" />
           <div className="mt-3 h-6 w-14 rounded-full bg-ink-950" />
         </div>
       </div>
-      <div className="scene-anim scene-float absolute top-7 right-6 grid h-9 w-9 place-items-center rounded-full bg-accent-100 text-accent-600 shadow-soft">
+      <div className="scene-anim scene-float absolute top-7 right-6 grid h-9 w-9 place-items-center rounded-full bg-accent-500 text-white shadow-soft">
         <Smartphone width={16} height={16} />
       </div>
       <SceneCaption>{s.titles[1]}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
 function ChatScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneFrame className="h-[208px] sm:h-[224px]">
-      <SceneSurface className="flex items-center justify-between gap-2">
+    <SceneCanvas className="h-[220px] sm:h-[236px]">
+      <SceneCard className="flex items-center justify-between gap-2">
         <div className="scene-anim scene-bubble inline-flex min-w-0 items-center gap-2 rounded-2xl rounded-bl-sm bg-ink-950 px-3 py-2 text-[12px] font-bold text-white shadow-lift">
-          <MessageCircle width={15} height={15} className="shrink-0 text-accent-400" />
+          <MessageCircle width={15} height={15} className="shrink-0 text-amber-300" />
           <span className="truncate">{s.chatHi}</span>
         </div>
         <div className="scene-anim scene-send grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-500 text-white shadow-lift">
@@ -149,46 +148,55 @@ function ChatScene({ s }: { s: SceneCopy }) {
             <TelegramIcon width={16} height={16} />
           </span>
         </div>
-      </SceneSurface>
-      <span className="scene-anim scene-check-pop absolute top-5 right-5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700 shadow-soft">
+      </SceneCard>
+      <span className="scene-anim scene-check-pop absolute top-5 right-5 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800 shadow-soft">
         <Check width={11} height={11} /> {s.chatSent}
       </span>
       <SceneCaption>{s.titles[2]}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
 function SearchScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneFrame className="h-[208px] sm:h-[224px]">
-      <SceneSurface>
-        <div className="flex h-9 items-center gap-2 rounded-full border border-ink-200 bg-ink-50 px-3">
-          <Search width={15} height={15} className="shrink-0 text-ink-400" />
-          <span className="scene-anim scene-type truncate text-[12px] font-bold text-ink-900">{s.search}</span>
+    <SceneCanvas className="h-[220px] sm:h-[236px]">
+      <SceneCard>
+        <div className="flex h-9 items-center gap-2 rounded-full border border-accent-500/20 bg-accent-50 px-3">
+          <Search width={15} height={15} className="shrink-0 text-accent-600" />
+          <span className="scene-anim scene-type truncate text-[12px] font-bold text-ink-950">{s.search}</span>
         </div>
-        <div className="scene-anim scene-rise mt-3 flex items-center gap-2 rounded-xl border border-ink-100 bg-white p-2 shadow-soft" style={localDelay("0.55s")}>
-          <span className="scene-anim scene-pin grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-100 text-accent-600" style={localDelay("0.7s")}>
+        <div
+          className="scene-anim scene-rise mt-3 flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-50 p-2 shadow-soft"
+          style={localDelay("0.55s")}
+        >
+          <span
+            className="scene-anim scene-pin grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-500 text-white"
+            style={localDelay("0.7s")}
+          >
             <MapPin width={16} height={16} />
           </span>
           <div className="min-w-0">
             <p className="truncate text-[12px] font-bold text-ink-950">{s.result}</p>
-            <p className="text-[10px] font-semibold text-emerald-600">{s.openNow}</p>
+            <p className="text-[10px] font-bold text-emerald-700">{s.openNow}</p>
           </div>
           <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
         </div>
-      </SceneSurface>
+      </SceneCard>
       <SceneCaption>{s.titles[3]}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
 function LanguageScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneFrame className="h-[208px] sm:h-[224px]">
-      <SceneSurface>
+    <SceneCanvas className="h-[220px] sm:h-[236px]">
+      <SceneCard>
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold text-ink-950">Firstform</span>
-          <div className="relative flex h-7 w-20 items-center rounded-full bg-ink-100 p-1 text-[10px] font-bold text-ink-600">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-950">
+            <span className="h-2.5 w-2.5 rounded-full bg-accent-500" />
+            {s.titles[4]}
+          </span>
+          <div className="relative flex h-7 w-20 items-center rounded-full bg-accent-100 p-1 text-[10px] font-bold text-accent-700">
             <span className="scene-anim scene-toggle absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-white shadow-soft" />
             <span className="relative z-10 flex-1 text-center">{s.language.en}</span>
             <span className="relative z-10 flex-1 text-center" lang="am">
@@ -197,66 +205,70 @@ function LanguageScene({ s }: { s: SceneCopy }) {
           </div>
         </div>
 
-        <div className="relative mt-2 h-[74px]">
-          <div className="scene-anim scene-lang-en absolute inset-0" lang="en">
+        <div className="relative mt-2 h-[78px] overflow-hidden rounded-xl border border-accent-500/15 bg-[#fffdf8]">
+          <div className="scene-anim scene-lang-en absolute inset-0 bg-[#fffdf8] p-2" lang="en">
             <p className="text-[13px] font-bold leading-tight text-ink-950">{s.language.enTitle}</p>
-            <p className="mt-1 text-[10px] font-semibold text-ink-500">{s.language.enSub}</p>
+            <p className="mt-1 text-[10px] font-bold text-ink-700">{s.language.enSub}</p>
             <span className="mt-2 inline-flex h-6 items-center rounded-full bg-accent-500 px-2.5 text-[10px] font-bold text-white">
               {s.language.enCta}
             </span>
           </div>
-          <div className="scene-anim scene-lang-am absolute inset-0 font-ethiopic" lang="am">
+          <div className="scene-anim scene-lang-am absolute inset-0 bg-[#fffdf8] p-2 font-ethiopic" lang="am">
             <p className="text-[13px] font-bold leading-tight text-ink-950">{s.language.amTitle}</p>
-            <p className="mt-1 text-[10px] font-semibold text-ink-500">{s.language.amSub}</p>
+            <p className="mt-1 text-[10px] font-bold text-ink-700">{s.language.amSub}</p>
             <span className="mt-2 inline-flex h-6 items-center rounded-full bg-accent-500 px-2.5 text-[10px] font-bold text-white">
               {s.language.amCta}
             </span>
           </div>
         </div>
-      </SceneSurface>
+      </SceneCard>
       <SceneCaption>{s.titles[4]}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
 function FastScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneFrame className="h-[208px] sm:h-[224px]">
-      <SceneSurface>
+    <SceneCanvas className="h-[220px] sm:h-[236px]">
+      <SceneCard>
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-bold text-ink-700">
-            <Zap width={13} height={13} className="text-amber-500" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800">
+            <Zap width={13} height={13} className="text-amber-600" />
             {s.slow}
           </span>
-          <span className="scene-anim scene-check-pop inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+          <span className="scene-anim scene-check-pop inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-800">
             <Check width={12} height={12} />
             {s.fast}
           </span>
         </div>
-        <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-ink-100">
+        <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-accent-100">
           <div className="scene-anim scene-progress h-full rounded-full bg-accent-500" />
         </div>
         <div className="mt-3 flex gap-2">
-          <div className="scene-anim scene-rise h-8 flex-1 rounded-xl bg-ink-50" style={localDelay("0.4s")} />
-          <div className="scene-anim scene-rise h-8 flex-1 rounded-xl bg-ink-50" style={localDelay("0.7s")} />
+          <div className="scene-anim scene-rise h-8 flex-1 rounded-xl bg-amber-100" style={localDelay("0.4s")} />
+          <div className="scene-anim scene-rise h-8 flex-1 rounded-xl bg-accent-100" style={localDelay("0.7s")} />
         </div>
-      </SceneSurface>
+      </SceneCard>
       <SceneCaption>{s.titles[5]}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
 function SetupScene({ s }: { s: SceneCopy }) {
   const rows = [s.setup.domain, s.setup.hosting, s.setup.ssl];
+  const tones = ["bg-amber-100", "bg-accent-100", "bg-emerald-100"];
 
   return (
-    <SceneFrame className="h-[208px] sm:h-[224px]">
-      <SceneSurface>
+    <SceneCanvas className="h-[220px] sm:h-[236px]">
+      <SceneCard>
         <div className="space-y-2">
           {rows.map((label, i) => (
             <div
               key={label}
-              className="scene-anim scene-check-row flex items-center gap-2 rounded-xl bg-ink-50 px-3 py-2"
+              className={cn(
+                "scene-anim scene-check-row flex items-center gap-2 rounded-xl px-3 py-2",
+                tones[i],
+              )}
               style={localDelay(`${i * 0.32}s`)}
             >
               <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-500 text-white">
@@ -266,37 +278,37 @@ function SetupScene({ s }: { s: SceneCopy }) {
             </div>
           ))}
         </div>
-      </SceneSurface>
+      </SceneCard>
       <SceneCaption>{s.setup.done}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
 function UpdateScene({ s }: { s: SceneCopy }) {
   return (
-    <SceneFrame className="h-[208px] sm:h-[224px]">
-      <SceneSurface>
+    <SceneCanvas className="h-[220px] sm:h-[236px]">
+      <SceneCard>
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-500">
-            <Pen width={12} height={12} />
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-950">
+            <Pen width={12} height={12} className="text-accent-600" />
             {s.update.label}
           </span>
-          <span className="scene-anim scene-check-pop inline-flex items-center gap-1 rounded-full bg-ink-100 px-2 py-1 text-[10px] font-bold text-ink-700">
+          <span className="scene-anim scene-check-pop inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800">
             <RefreshCw width={11} height={11} />
             {s.update.done}
           </span>
         </div>
-        <div className="relative mt-3 h-10 rounded-xl bg-ink-50 px-3">
-          <span className="scene-anim scene-old absolute inset-0 flex items-center text-[15px] font-bold text-ink-400 line-through">
+        <div className="relative mt-3 h-10 overflow-hidden rounded-xl border border-accent-500/15 bg-[#fff1d6] px-3">
+          <span className="scene-anim scene-old absolute inset-0 flex items-center text-[15px] font-bold text-amber-800 line-through">
             {s.update.old}
           </span>
           <span className="scene-anim scene-new absolute inset-0 flex items-center text-[15px] font-bold text-ink-950">
             {s.update.next}
           </span>
         </div>
-      </SceneSurface>
+      </SceneCard>
       <SceneCaption>{s.titles[7]}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
@@ -332,15 +344,15 @@ export function FeatureScene({ index }: { index: number }) {
 
 function HelloScene({ t, p }: { t: Dict; p: ProcessCopy }) {
   return (
-    <SceneFrame className="h-[248px] sm:h-[264px]">
-      <SceneSurface>
+    <SceneCanvas className="h-[256px] sm:h-[276px]">
+      <SceneCard>
         <div className="flex items-center gap-2">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-950 text-white">
-            <Sparkle width={15} height={15} className="text-accent-400" />
+            <Sparkle width={15} height={15} className="text-amber-300" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-bold text-ink-950">Firstform</p>
-            <p className="truncate text-[10px] font-semibold text-ink-400">{p.hello}</p>
+            <p className="truncate text-[11px] font-bold text-ink-950">{p.hello}</p>
+            <p className="truncate text-[10px] font-bold text-accent-700">{p.request}</p>
           </div>
           <div className="ml-auto flex shrink-0 gap-1.5">
             <span className="grid h-7 w-7 place-items-center rounded-full bg-[#25d366] text-white">
@@ -356,37 +368,34 @@ function HelloScene({ t, p }: { t: Dict; p: ProcessCopy }) {
           <MessageCircle width={14} height={14} className="mt-0.5 shrink-0" />
           <span className="line-clamp-2">{t.form.msgIntro}</span>
         </div>
-        <span className="mt-2 inline-flex rounded-full bg-ink-100 px-2.5 py-1 text-[10px] font-bold text-ink-700">
-          {p.request}
-        </span>
 
         <div className="scene-anim scene-send absolute right-4 bottom-4 grid h-9 w-9 place-items-center rounded-full bg-ink-950 text-white shadow-lift">
           <ArrowRight width={16} height={16} />
         </div>
-      </SceneSurface>
-      <span className="scene-anim scene-check-pop absolute top-5 right-5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700 shadow-soft">
+      </SceneCard>
+      <span className="scene-anim scene-check-pop absolute top-5 right-5 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800 shadow-soft">
         <Check width={11} height={11} /> {p.sent}
       </span>
       <SceneCaption>{t.process.steps[0].title}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
 function PrototypeScene({ t, p }: { t: Dict; p: ProcessCopy }) {
   return (
-    <SceneFrame className="h-[248px] sm:h-[264px]">
+    <SceneCanvas className="h-[256px] sm:h-[276px]">
       <div className="absolute inset-x-5 top-5 bottom-14 flex items-center justify-center">
-        <div className="scene-anim scene-rise relative w-full max-w-[230px] rounded-2xl border border-ink-900/8 bg-white p-3 shadow-lift">
+        <div className="scene-anim scene-rise relative w-full max-w-[230px] rounded-2xl border border-accent-500/15 bg-[#fffdf8] p-3 shadow-[0_18px_40px_-26px_rgba(59,108,246,0.55)]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-ink-950">{p.prototype}</span>
-            <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">{p.free}</span>
+            <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800">{p.free}</span>
           </div>
           <div className="mt-3 h-12 rounded-xl bg-gradient-to-r from-accent-100 to-accent-500" />
-          <div className="mt-2 h-2 w-3/4 rounded-full bg-ink-100" />
-          <div className="mt-1.5 h-2 w-1/2 rounded-full bg-ink-100" />
+          <div className="mt-2 h-2 w-3/4 rounded-full bg-amber-300" />
+          <div className="mt-1.5 h-2 w-1/2 rounded-full bg-amber-200" />
           <div className="mt-3 h-6 w-20 rounded-full bg-ink-950" />
         </div>
-        <div className="scene-anim scene-float absolute top-2 right-6 grid h-9 w-9 place-items-center rounded-full bg-accent-100 text-accent-600 shadow-soft">
+        <div className="scene-anim scene-float absolute top-2 right-6 grid h-9 w-9 place-items-center rounded-full bg-accent-500 text-white shadow-soft">
           <Eye width={16} height={16} />
         </div>
         <div className="absolute bottom-2 left-1/2 -translate-x-1/2">
@@ -396,15 +405,17 @@ function PrototypeScene({ t, p }: { t: Dict; p: ProcessCopy }) {
         </div>
       </div>
       <SceneCaption>{t.process.steps[1].title}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
 function BuildScene({ t, p }: { t: Dict; p: ProcessCopy }) {
+  const tones = ["bg-amber-100", "bg-accent-100", "bg-emerald-100"];
+
   return (
-    <SceneFrame className="h-[248px] sm:h-[264px]">
-      <SceneSurface>
-        <div className="scene-anim scene-stamp inline-flex items-center gap-2 rounded-full border-2 border-emerald-500 px-3 py-1.5 text-[12px] font-bold text-emerald-700">
+    <SceneCanvas className="h-[256px] sm:h-[276px]">
+      <SceneCard>
+        <div className="scene-anim scene-stamp inline-flex items-center gap-2 rounded-full border-2 border-emerald-500 bg-emerald-50 px-3 py-1.5 text-[12px] font-bold text-emerald-800">
           <Check width={14} height={14} />
           {p.approved}
         </div>
@@ -412,38 +423,38 @@ function BuildScene({ t, p }: { t: Dict; p: ProcessCopy }) {
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className="scene-anim scene-rise h-12 rounded-xl bg-ink-50"
+              className={cn("scene-anim scene-rise h-12 rounded-xl", tones[i])}
               style={localDelay(`${i * 0.3}s`)}
             />
           ))}
         </div>
-        <div className="mt-3 flex items-center gap-2 text-[11px] font-bold text-ink-700">
-          <Zap width={14} height={14} className="text-amber-500" />
+        <div className="mt-3 flex items-center gap-2 text-[11px] font-bold text-ink-950">
+          <Zap width={14} height={14} className="text-amber-600" />
           {p.building}
         </div>
-      </SceneSurface>
+      </SceneCard>
       <SceneCaption>{t.process.steps[2].title}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
 function LiveScene({ t, p }: { t: Dict; p: ProcessCopy }) {
   return (
-    <SceneFrame className="h-[248px] sm:h-[264px]">
-      <SceneSurface>
-        <div className="flex h-9 items-center gap-2 rounded-full border border-ink-200 bg-ink-50 px-3">
+    <SceneCanvas className="h-[256px] sm:h-[276px]">
+      <SceneCard>
+        <div className="flex h-9 items-center gap-2 rounded-full border border-accent-500/20 bg-accent-50 px-3">
           <Globe width={15} height={15} className="shrink-0 text-accent-600" />
-          <span className="scene-anim scene-url truncate text-[12px] font-bold text-ink-900">{p.url}</span>
-          <ArrowUpRight width={14} height={14} className="ml-auto shrink-0 text-ink-400" />
+          <span className="scene-anim scene-url truncate text-[12px] font-bold text-ink-950">{p.url}</span>
+          <ArrowUpRight width={14} height={14} className="ml-auto shrink-0 text-accent-600" />
         </div>
         <div className="mt-4 flex items-center justify-center gap-3">
           <span className="scene-anim scene-pulse h-3 w-3 rounded-full bg-emerald-500" />
           <p className="scene-anim scene-rise text-[18px] font-bold tracking-tight text-ink-950">{p.live}</p>
         </div>
-        <p className="mt-2 text-center text-[11px] font-semibold text-ink-500">{p.share}</p>
-      </SceneSurface>
+        <p className="mt-2 text-center text-[11px] font-bold text-ink-700">{p.share}</p>
+      </SceneCard>
       <SceneCaption>{t.process.steps[3].title}</SceneCaption>
-    </SceneFrame>
+    </SceneCanvas>
   );
 }
 
@@ -463,7 +474,7 @@ function ProcessSceneBody({ index, t, p }: { index: number; t: Dict; p: ProcessC
 export function ProcessScene({ index }: { index: number }) {
   const { t, lang } = useLang();
   return (
-    <div aria-hidden lang={lang} style={sceneStyle(index, "8.5s")}>
+    <div aria-hidden lang={lang} style={sceneStyle(index, "9s")}>
       <ProcessSceneBody index={index} t={t} p={t.process.scenes} />
     </div>
   );
