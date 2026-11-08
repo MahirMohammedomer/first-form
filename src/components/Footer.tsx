@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { useLang } from "../context/LanguageContext";
-import { CONTACT, PROJECTS } from "../i18n";
+import { CONTACT } from "../i18n";
 import { LangToggle, Logo } from "./Navbar";
-import { ArrowRight, ArrowUpRight, MapPin, PhoneIcon, Sparkle, TelegramIcon, WhatsAppIcon } from "./Icons";
+import { ArrowRight, MapPin, PhoneIcon, Sparkle, TelegramIcon, WhatsAppIcon } from "./Icons";
 
 type FooterItem = {
   label: string;
@@ -22,17 +22,10 @@ function FooterColumn({ title, items }: { title: string; items: FooterItem[] }) 
               href={item.href}
               target={item.external ? "_blank" : undefined}
               rel={item.external ? "noopener noreferrer" : undefined}
-              className="link-underline group inline-flex items-center gap-1.5 text-[15px] text-ink-700 transition-colors hover:text-ink-950"
+              className="link-underline inline-flex items-center gap-1.5 text-[15px] text-ink-700 transition-colors hover:text-ink-950"
             >
               {item.icon}
               <span>{item.label}</span>
-              {item.external && (
-                <ArrowUpRight
-                  width={13}
-                  height={13}
-                  className="text-ink-400 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink-950"
-                />
-              )}
             </a>
           </li>
         ))}
@@ -52,9 +45,7 @@ export function Footer() {
     { href: "#faq", label: t.nav.faq },
   ];
 
-  const navigationItems: FooterItem[] = [
-    { href: "#prototype", label: t.nav.cta },
-    { href: "#contact", label: t.nav.contact },
+  const contactItems: FooterItem[] = [
     {
       href: CONTACT.whatsapp,
       label: "WhatsApp",
@@ -72,35 +63,35 @@ export function Footer() {
       label: CONTACT.phoneDisplay,
       icon: <PhoneIcon width={15} height={15} className="text-ink-400" />,
     },
+    {
+      href: "#contact",
+      label: t.footer.location,
+      icon: <MapPin width={15} height={15} className="text-ink-400" />,
+    },
   ];
 
-  const workItems: FooterItem[] = PROJECTS.filter((p) => p.id !== "yegar").map((p) => ({
-    href: p.url,
-    label: p.name,
-    external: true,
-  }));
-
   return (
-    <footer className="relative isolate min-h-[720px] overflow-hidden bg-[#fbf7ed] text-ink-900 sm:min-h-[740px]">
-      {/* Original, web-studio-themed artwork: browser wireframes, Ethiopian pattern and Addis skyline. */}
-      <div
-        className="pointer-events-none absolute inset-0 z-0 bg-cover bg-bottom bg-no-repeat"
-        style={{ backgroundImage: "url('/footer-studio.jpg')" }}
-        aria-hidden
-      />
-      <div className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-[#fbf7ed]/95 via-[#fbf7ed]/40 to-transparent" aria-hidden />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[190px] bg-gradient-to-t from-ink-950 via-ink-950/70 to-transparent sm:h-[250px] lg:h-[290px]" aria-hidden />
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-px bg-ink-900/10" aria-hidden />
+    <footer className="relative isolate overflow-hidden border-t border-ink-900/8 bg-[#f8f8f6]">
+      {/* Calm, image-free background: soft light, gentle colour, lots of space. */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute -top-44 -right-32 h-[420px] w-[420px] rounded-full bg-accent-100/35 blur-[120px]" />
+        <div className="absolute -bottom-52 -left-28 h-[380px] w-[380px] rounded-full bg-amber-100/30 blur-[120px]" />
+        <div
+          className="absolute inset-0"
+          style={{ backgroundImage: "radial-gradient(ellipse at top left, rgba(255,255,255,0.85), transparent 60%)" }}
+        />
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-ink-900/8" aria-hidden />
 
-      <div className="relative z-10 container-x pt-16 pb-[190px] sm:pt-20 sm:pb-[250px] lg:pb-[290px]">
-        <div className="grid gap-10 sm:grid-cols-3 sm:gap-8 lg:grid-cols-[1.45fr_0.8fr_0.95fr_1fr] lg:gap-10">
+      <div className="relative z-10 container-x pt-16 pb-28 sm:pt-20 sm:pb-32">
+        <div className="grid gap-10 sm:grid-cols-3 sm:gap-8 lg:grid-cols-[1.5fr_0.8fr_0.9fr] lg:gap-12">
           <div className="sm:col-span-3 lg:col-span-1">
             <Logo className="max-w-[150px]" />
-            <p className="mt-8 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-500">
+            <p className="mt-7 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-500">
               <span className="h-1.5 w-1.5 rounded-full bg-accent-500" aria-hidden />
               {t.footer.eyebrow}
             </p>
-            <p className="mt-4 max-w-sm text-[26px] font-semibold leading-[1.12] tracking-tight text-ink-950 sm:text-[30px]">
+            <p className="mt-4 max-w-sm text-[24px] font-semibold leading-[1.15] tracking-tight text-ink-950 sm:text-[28px]">
               {t.footer.headline}
             </p>
             <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-ink-600">{t.footer.tagline}</p>
@@ -114,21 +105,16 @@ export function Footer() {
               <ArrowRight width={15} height={15} />
             </a>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <div className="mt-5">
               <LangToggle />
-              <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-500">
-                <MapPin width={14} height={14} className="text-ink-400" />
-                {t.footer.location}
-              </span>
             </div>
           </div>
 
-          <FooterColumn title={t.footer.menu} items={menuItems} />
-          <FooterColumn title={t.footer.navigation} items={navigationItems} />
-          <FooterColumn title={t.footer.more} items={workItems} />
+          <FooterColumn title={t.footer.explore} items={menuItems} />
+          <FooterColumn title={t.footer.contact} items={contactItems} />
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-ink-900/10 pt-6 text-[13px] text-ink-600 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-3 border-t border-ink-900/8 pt-6 text-[13px] text-ink-500 sm:flex-row sm:items-center sm:justify-between">
           <p>{t.footer.rights}</p>
           <p className="inline-flex items-center gap-2">
             <span className="grid h-6 w-6 place-items-center rounded-full bg-ink-950 text-white" aria-hidden>
@@ -140,7 +126,7 @@ export function Footer() {
       </div>
 
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-[-2vw] z-[2] select-none text-center text-[21vw] leading-[0.8] font-semibold tracking-tightest whitespace-nowrap text-white/90 sm:text-[18vw] lg:text-[16vw]"
+        className="pointer-events-none absolute inset-x-0 -bottom-[4vw] select-none text-center text-[19vw] leading-none font-semibold tracking-tightest whitespace-nowrap text-ink-900/5 sm:text-[16vw] lg:text-[14vw]"
         aria-hidden
       >
         Firstform
