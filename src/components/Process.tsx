@@ -20,7 +20,7 @@ export function Process() {
           <SectionHeader light eyebrow={t.process.eyebrow} title={t.process.title} subtitle={t.process.subtitle} />
         </Reveal>
 
-        <ol className="relative mx-auto mt-14 max-w-2xl list-none space-y-5 p-0 sm:mt-16 sm:space-y-6">
+        <ol className="relative mx-auto mt-16 max-w-2xl list-none space-y-6 p-0 sm:mt-20 sm:space-y-8">
           <div
             className="pointer-events-none absolute top-10 bottom-10 left-5 w-px bg-gradient-to-b from-transparent via-white/20 to-transparent sm:left-6"
             aria-hidden

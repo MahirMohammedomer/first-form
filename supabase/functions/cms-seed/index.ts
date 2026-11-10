@@ -1,5 +1,4 @@
 const token = Deno.env.get("CMS_SEED_TOKEN");
-const seedUrl = Deno.env.get("CMS_SEED_URL");
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
@@ -11,16 +10,14 @@ Deno.serve(async (req) => {
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
     });
 
-  if (!token || !seedUrl || !supabaseUrl || !serviceKey) {
+  if (!token || !supabaseUrl || !serviceKey) {
     return reply(500, { error: "Seed configuration missing" });
   }
-  if (req.method !== "GET") return reply(405, { error: "GET required" });
+  if (req.method !== "POST") return reply(405, { error: "POST required" });
   if (url.searchParams.get("token") !== token) return reply(401, { error: "Unauthorized" });
 
   try {
-    const source = await fetch(seedUrl, { headers: { Accept: "application/json" } });
-    if (!source.ok) return reply(502, { error: `Seed file returned ${source.status}` });
-    const seed = await source.json();
+    const seed = await req.json();
     if (
       !seed || typeof seed !== "object" ||
       !Array.isArray(seed.content) || !Array.isArray(seed.projects) ||

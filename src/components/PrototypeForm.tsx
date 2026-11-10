@@ -10,7 +10,11 @@ import { cn } from "../utils/cn";
 const inputCls =
   "h-12 w-full rounded-2xl border border-ink-200 bg-white px-4 text-[15px] text-ink-900 placeholder:text-ink-400 transition-all duration-300 hover:border-ink-300 focus:border-ink-950 focus:ring-4 focus:ring-ink-950/8 focus:outline-none";
 
-type SubmitStatus = "idle" | "pending";
+const STUDIO_SUBMIT_URL =
+  import.meta.env.VITE_STUDIO_SUBMIT_URL ||
+  "https://skfyemnimbghfmtmkxwe.functions.supabase.co/studio-submit";
+
+type SubmitStatus = "idle" | "pending" | "ok" | "error";
 
 export function PrototypeForm() {
   const { t, lang } = useLang();
@@ -24,7 +28,9 @@ export function PrototypeForm() {
   const [city, setCity] = useState("");
   const [hasSite, setHasSite] = useState(0);
   const [notes, setNotes] = useState("");
+  const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<SubmitStatus>("idle");
+  const [error, setError] = useState<string | null>(null);
 
   const message = useMemo(() => {
     const lines = [
@@ -49,13 +55,60 @@ export function PrototypeForm() {
 
   useEffect(() => {
     setStatus("idle");
-  }, [businessName, senderName, phone, email, type, city, hasSite, notes]);
+    setError(null);
+  }, [businessName, senderName, phone, email, type, city, hasSite, notes, consent]);
 
-  // No external delivery is wired yet. The form validates and holds the
-  // request locally until the database connection is added later.
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  const existingSiteMap = ["none", "needs_update"];
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!consent) {
+      setError(f.privacy);
+      return;
+    }
     setStatus("pending");
+    setError(null);
+
+    try {
+      const response = await fetch(STUDIO_SUBMIT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "inquiry",
+          name: senderName.trim(),
+          business: businessName.trim(),
+          consent: "on",
+          contact_method: "phone",
+          contact_value: phone.trim(),
+          city: city.trim(),
+          business_type: type,
+          existing_site: existingSiteMap[hasSite] ?? "none",
+          package_slug: null,
+          message,
+        }),
+      });
+
+      const data = (await response.json()) as { ok?: boolean; error?: string };
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || "Submission failed");
+      }
+
+      setStatus("ok");
+      // Reset form
+      setBusinessName("");
+      setSenderName("");
+      setPhone("");
+      setEmail("");
+      setType("");
+      setCity("");
+      setHasSite(0);
+      setNotes("");
+      setConsent(false);
+    } catch (err) {
+      setStatus("error");
+      setError(err instanceof Error ? err.message : "Submission failed. Please try again.");
+    }
   }
 
   const perks = [
@@ -63,6 +116,15 @@ export function PrototypeForm() {
     { icon: Clock, en: "Reply within 24–48h", am: "በ24–48 ሰዓት ውስጥ መልስ" },
     { icon: Shield, en: "No obligation", am: "ምንም ግዴታ የለም" },
   ];
+
+  const statusMsg =
+    status === "ok"
+      ? lang === "am"
+        ? "ጥያቄዎ ተላክቷል። ደስታ እንደምንቀርጥን።"
+        : "Your request has been sent. We'll be in touch soon."
+      : status === "error"
+        ? error || "Something went wrong"
+        : null;
 
   return (
     <section id="prototype" className="scroll-mt-24 py-20 sm:py-28">
@@ -94,6 +156,24 @@ export function PrototypeForm() {
               <div className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-accent-100/60 blur-3xl" aria-hidden />
               <p className="relative mb-4 text-[12px] leading-relaxed text-ink-400">{f.requiredHint}</p>
 
+              {statusMsg && (
+                <p
+                  className={`mb-4 text-center text-[13px] leading-relaxed rounded-lg p-3 ${
+                    status === "ok"
+                      ? "bg-green-50 text-green-700 border border-green-100"
+                      : "bg-ink-50 text-ink-700 border border-ink-100"
+                  }`}
+                >
+                  {statusMsg}
+                </p>
+              )}
+
+              {error && (
+                <p className="mb-4 text-center text-[13px] leading-relaxed rounded-lg bg-red-50 text-red-700 border border-red-100 p-3">
+                  {error}
+                </p>
+              )}
+
               <div className="relative grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="mb-1.5 block text-[13px] font-medium text-ink-700">{f.name}</span>
@@ -105,6 +185,7 @@ export function PrototypeForm() {
                     onChange={(e) => setBusinessName(e.target.value)}
                     placeholder={f.namePh}
                     autoComplete="organization"
+                    disabled={status === "pending"}
                   />
                 </label>
                 <label className="block">
@@ -117,6 +198,7 @@ export function PrototypeForm() {
                     onChange={(e) => setSenderName(e.target.value)}
                     placeholder={f.senderNamePh}
                     autoComplete="name"
+                    disabled={status === "pending"}
                   />
                 </label>
                 <label className="block">
@@ -131,6 +213,7 @@ export function PrototypeForm() {
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder={f.phonePh}
                     autoComplete="tel"
+                    disabled={status === "pending"}
                   />
                 </label>
                 <label className="block">
@@ -143,6 +226,7 @@ export function PrototypeForm() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={f.emailPh}
                     autoComplete="email"
+                    disabled={status === "pending"}
                   />
                 </label>
                 <label className="block">
@@ -153,6 +237,7 @@ export function PrototypeForm() {
                       className={cn(inputCls, "appearance-none pr-10", !type && "text-ink-400")}
                       value={type}
                       onChange={(e) => setType(e.target.value)}
+                      disabled={status === "pending"}
                     >
                       <option value="">{f.typePh}</option>
                       {f.types.map((o) => (
@@ -175,6 +260,7 @@ export function PrototypeForm() {
                     onChange={(e) => setCity(e.target.value)}
                     placeholder={f.cityPh}
                     autoComplete="address-level2"
+                    disabled={status === "pending"}
                   />
                 </label>
                 <fieldset className="sm:col-span-2">
@@ -186,6 +272,7 @@ export function PrototypeForm() {
                         key={o}
                         onClick={() => setHasSite(i)}
                         aria-pressed={hasSite === i}
+                        disabled={status === "pending"}
                         className={cn(
                           "flex h-12 items-center justify-center gap-2 rounded-2xl border px-3 text-[14px] font-medium transition-all duration-300",
                           hasSite === i ? "border-ink-950 bg-ink-950 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-ink-400",
@@ -206,16 +293,32 @@ export function PrototypeForm() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder={f.notesPh}
+                    disabled={status === "pending"}
                   />
+                </label>
+                <label className="block sm:col-span-2 flex items-start gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="consent"
+                    required
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    disabled={status === "pending"}
+                    className="mt-1 rounded border-ink-300 text-ink-950 focus:ring-ink-950"
+                  />
+                  <span className="text-[13px] leading-relaxed text-ink-700">
+                    {f.consent}
+                  </span>
                 </label>
               </div>
 
               <div className="relative mt-6 space-y-2.5">
                 <button
                   type="submit"
-                  className="inline-flex h-13 w-full items-center justify-center gap-2.5 rounded-full bg-ink-950 px-6 text-[15px] font-medium text-white shadow-soft transition-all duration-300 hover:bg-ink-800 active:scale-[0.98]"
+                  disabled={status === "pending"}
+                  className="inline-flex h-13 w-full items-center justify-center gap-2.5 rounded-full bg-ink-950 px-6 text-[15px] font-medium text-white shadow-soft transition-all duration-300 hover:bg-ink-800 active:scale-[0.98] opacity-70 cursor-not-allowed"
                 >
-                  {f.send}
+                  {status === "pending" ? "Sending…" : f.send}
                   <ArrowRight width={16} height={16} />
                 </button>
 
@@ -245,7 +348,9 @@ export function PrototypeForm() {
                     {f.formPending}
                   </p>
                 )}
-                <p className="relative mt-1.5 text-center text-[12px] leading-relaxed text-ink-400">{f.privacy}</p>
+                {!status && (
+                  <p className="relative mt-1.5 text-center text-[12px] leading-relaxed text-ink-400">{f.privacy}</p>
+                )}
               </div>
             </form>
           </Reveal>
