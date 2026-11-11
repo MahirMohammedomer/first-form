@@ -154,9 +154,26 @@ export function Reviews() {
             ))}
           </ul>
         ) : (
-          <div className="mt-12 rounded-[24px] border border-dashed border-ink-200 bg-white/60 px-6 py-14 text-center">
-            <p className="text-[17px] font-semibold text-ink-950">{r.emptyTitle}</p>
-            <p className="mt-2 text-[14px] text-ink-500">{r.emptyBody}</p>
+          <div className="mt-12 grid gap-5 rounded-[26px] border border-ink-900/8 bg-white p-6 shadow-soft sm:flex sm:items-center sm:justify-between sm:p-8">
+            <div className="flex items-start gap-4">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ink-950 text-amber-300">
+                <Star width={18} height={18} />
+              </span>
+              <div>
+                <p className="text-[16.5px] font-semibold text-ink-950">{r.emptyTitle}</p>
+                <p className="mt-1.5 max-w-md text-[14px] leading-relaxed text-ink-500">{r.emptyBody}</p>
+              </div>
+            </div>
+            {!open && (
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full border border-ink-900/12 px-4 text-[13.5px] font-medium text-ink-900 transition hover:border-ink-950 hover:bg-ink-950 hover:text-white sm:self-auto"
+              >
+                <Plus width={14} height={14} />
+                {r.cta}
+              </button>
+            )}
           </div>
         )}
 

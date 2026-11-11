@@ -7,7 +7,7 @@ import { ArrowRight } from "./Icons";
 /** Slim announcement bar shown above the navbar while a holiday offer is live. */
 export function OfferBar() {
   const { t } = useSite();
-  const { offer, remaining } = useOffer();
+  const { offer, endsAt } = useOffer();
   if (!offer) return null;
 
   const headline =
@@ -30,7 +30,7 @@ export function OfferBar() {
       </span>
       <span className="hidden h-3 w-px bg-white/20 md:block" aria-hidden />
       <span className="hidden shrink-0 items-center gap-1.5 text-white/70 md:inline-flex">
-        {t.offer.endsIn} <CountdownInline ms={remaining} className="font-semibold text-white" />
+        {t.offer.endsIn} <CountdownInline endsAt={endsAt} className="font-semibold text-white" />
       </span>
       <span className="inline-flex shrink-0 items-center gap-1 text-white/90 transition-transform duration-300 group-hover:translate-x-0.5">
         <span className="hidden sm:inline">{t.offer.claim}</span>

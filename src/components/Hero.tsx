@@ -10,7 +10,7 @@ import { useParallax } from "../lib/parallax";
 
 export function Hero() {
   const { t, images } = useSite();
-  const { offer, remaining } = useOffer();
+  const { offer, endsAt } = useOffer();
   const heroImage = images.hero;
   const glowRef = useParallax<HTMLDivElement>(30);
   const deviceRef = useParallax<HTMLDivElement>(46);
@@ -58,7 +58,7 @@ export function Hero() {
               </span>
               <span className="truncate">{fill(t.offer.heroBadge, { holiday: holidayName(t, offer.holiday.id) })}</span>
               <span className="hidden shrink-0 items-center gap-1 text-ink-500 sm:inline-flex">
-                · <CountdownInline ms={remaining} className="font-semibold text-ink-900" />
+                · <CountdownInline endsAt={endsAt} className="font-semibold text-ink-900" />
               </span>
             </a>
           ) : (

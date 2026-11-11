@@ -14,7 +14,7 @@ import { cn } from "../utils/cn";
  */
 export function FloatingContact() {
   const { t, contact, wa, tg, tel } = useSite();
-  const { offer, remaining } = useOffer();
+  const { offer, endsAt } = useOffer();
   const [visible, setVisible] = useState(false);
   const [editing, setEditing] = useState(false);
 
@@ -86,7 +86,7 @@ export function FloatingContact() {
             href="#pricing"
             className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 to-orange-400 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap text-ink-950 shadow-md sm:left-auto sm:right-4 sm:translate-x-0"
           >
-            {t.offer.dockBadge} · <CountdownInline ms={remaining} />
+            {t.offer.dockBadge} · <CountdownInline endsAt={endsAt} />
           </a>
         )}
         <span className="hidden pr-1 pl-3 text-[13px] font-medium text-ink-700 sm:inline">{t.floating.label}</span>

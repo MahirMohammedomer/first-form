@@ -588,8 +588,8 @@ const en = {
     title: "What clients say.",
     subtitle:
       "Real words from businesses we've worked with. A review appears here only after we approve it.",
-    emptyTitle: "No reviews published yet",
-    emptyBody: "Be the first business to tell others how it went.",
+    emptyTitle: "The first reviews are on the way",
+    emptyBody: "Early clients are finishing their sites right now. Every review appears here, unedited, as soon as they approve it.",
     cta: "Write a review",
     formTitle: "Write a review",
     formSubtitle:
@@ -1137,8 +1137,8 @@ const am: typeof en = {
     eyebrow: "አስተያየቶች",
     title: "ደንበኞች ምን ይላሉ።",
     subtitle: "ከሠራንላቸው ንግዶች የመጡ እውነተኛ ቃላት። አስተያየት የሚታየው ካጸደቅነው በኋላ ብቻ ነው።",
-    emptyTitle: "እስካሁን የታተመ አስተያየት የለም",
-    emptyBody: "ልምድዎን ለሌሎች የሚነግሩ የመጀመሪያው ንግድ ይሁኑ።",
+    emptyTitle: "የመጀመሪያዎቹ አስተያየቶች በመምጣት ላይ ናቸው",
+    emptyBody: "የመጀመሪያዎቹ ደንበኞች ገጾቻቸውን እያጠናቀቁ ነው። ያጸደቁት አስተያየት ሁሉ እዚህ ላይ ይታያል።",
     cta: "አስተያየት ይጻፉ",
     formTitle: "አስተያየትዎን ይጻፉ",
     formSubtitle:

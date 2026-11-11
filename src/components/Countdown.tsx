@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useLang } from "../context/LanguageContext";
 import { cn } from "../utils/cn";
 
@@ -12,9 +13,26 @@ function split(ms: number) {
 }
 const pad = (n: number) => n.toString().padStart(2, "0");
 
+/** Live milliseconds until `endsAt`, ticking locally so parents stay still. */
+function useTicker(endsAt: number | null): number {
+  const [ms, setMs] = useState(() => (endsAt ? Math.max(0, endsAt - Date.now()) : 0));
+  useEffect(() => {
+    if (!endsAt) {
+      setMs(0);
+      return;
+    }
+    const read = () => setMs(Math.max(0, endsAt - Date.now()));
+    read();
+    const id = window.setInterval(read, 1000);
+    return () => window.clearInterval(id);
+  }, [endsAt]);
+  return ms;
+}
+
 /** Compact inline timer, e.g. "2d 04:12:33" */
-export function CountdownInline({ ms, className }: { ms: number; className?: string }) {
-  const { d, h, m, s } = split(ms);
+export function CountdownInline({ endsAt, ms, className }: { endsAt?: number | null; ms?: number; className?: string }) {
+  const live = useTicker(endsAt ?? null);
+  const { d, h, m, s } = split(endsAt ? live : (ms ?? 0));
   return (
     <span className={cn("tabular-nums", className)} aria-live="off">
       {d > 0 && <>{d}d </>}
@@ -24,9 +42,10 @@ export function CountdownInline({ ms, className }: { ms: number; className?: str
 }
 
 /** Large boxed timer for the pricing section */
-export function CountdownBoxes({ ms, light, className }: { ms: number; light?: boolean; className?: string }) {
+export function CountdownBoxes({ endsAt, ms, light, className }: { endsAt?: number | null; ms?: number; light?: boolean; className?: string }) {
   const { t } = useLang();
-  const v = split(ms);
+  const live = useTicker(endsAt ?? null);
+  const v = split(endsAt ? live : (ms ?? 0));
   const cells: Array<[keyof typeof v, string]> = [
     ["d", t.offer.units.d],
     ["h", t.offer.units.h],

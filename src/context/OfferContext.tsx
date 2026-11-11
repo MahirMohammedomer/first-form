@@ -6,8 +6,8 @@ interface OfferCtx {
   offer: ActiveOffer | null;
   /** current time in ms (respects ?date= preview) */
   now: number;
-  /** ms until the offer ends (0 if none) */
-  remaining: number;
+  /** when the live offer ends, or null — countdowns tick themselves */
+  endsAt: number | null;
   discount: number;
   /** apply the discount to a base price (rounded to nearest 100 ETB) */
   price: (base: number) => number;
@@ -34,17 +34,18 @@ export function OfferProvider({ children }: { children: ReactNode }) {
   const offer = useMemo(() => (config.offer?.enabled === false ? null : getActiveOffer(now)), [now, config.offer?.enabled]);
 
   useEffect(() => {
-    // Tick every second while an offer is live (for the countdown), otherwise every minute.
-    const id = window.setInterval(() => setNow(Date.now() + offset), offer ? 1000 : 60_000);
+    // Only re-check which offer is live, once a minute. The visible countdown
+    // ticks inside <Countdown*>, so a second never re-renders the page.
+    const id = window.setInterval(() => setNow(Date.now() + offset), 60_000);
     return () => window.clearInterval(id);
-  }, [offer, offset]);
+  }, [offset]);
 
   const value = useMemo<OfferCtx>(() => {
     const d = offer ? OFFER_DISCOUNT : 0;
     return {
       offer,
       now,
-      remaining: offer ? Math.max(0, offer.end - now) : 0,
+      endsAt: offer ? offer.end : null,
       discount: d,
       price: (base) => Math.round((base * (1 - d)) / 100) * 100,
       saving: (base) => base - Math.round((base * (1 - d)) / 100) * 100,

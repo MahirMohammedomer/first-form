@@ -12,7 +12,7 @@ import { cn } from "../utils/cn";
 
 function OfferStrip() {
   const { t, wa, tg } = useSite();
-  const { offer, remaining } = useOffer();
+  const { offer, endsAt } = useOffer();
   const [copied, setCopied] = useState(false);
   if (!offer) return null;
 
@@ -65,7 +65,7 @@ function OfferStrip() {
 
             <div className="mt-6">
               <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/50">{t.offer.endsIn}</p>
-              <CountdownBoxes ms={remaining} light className="mt-3" />
+              <CountdownBoxes endsAt={endsAt} light className="mt-3" />
             </div>
 
             <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
