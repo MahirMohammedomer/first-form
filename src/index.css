@@ -36,10 +36,16 @@ html {
   overflow-x: clip;
 }
 
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
 body {
   @apply bg-white text-ink-900 antialiased;
   font-feature-settings: "cv11", "ss01", "ss03";
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 :lang(am) body,
@@ -239,6 +245,19 @@ body {
   animation: shimmer 1.6s linear infinite;
 }
 
+/* ---------- Parallax ---------- */
+.ff-parallax {
+  transform: translate3d(var(--ff-px, 0px), var(--ff-py, 0px), 0);
+  will-change: transform;
+}
+
+.media-frame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #eef1e7;
+}
+
 /* ---------- Interactive ---------- */
 .card-lift {
   transition:
@@ -325,5 +344,8 @@ body {
   .rise {
     opacity: 1;
     transform: none;
+  }
+  .ff-parallax {
+    transform: none !important;
   }
 }

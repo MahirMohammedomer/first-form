@@ -98,7 +98,7 @@ export function Reviews() {
   }
 
   return (
-    <section id="reviews" className="scroll-mt-24 py-20 sm:py-28">
+    <section id="reviews" className="scroll-mt-32 py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={r.eyebrow} title={r.title} subtitle={r.subtitle} />

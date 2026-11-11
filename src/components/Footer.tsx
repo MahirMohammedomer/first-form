@@ -1,5 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useSite } from "../lib/useSite";
+import { useParallax } from "../lib/parallax";
 import { LangToggle, Logo } from "./Navbar";
 import { ArrowRight, MapPin, PhoneIcon, Sparkle, TelegramIcon, WhatsAppIcon } from "./Icons";
 
@@ -10,243 +11,21 @@ type FooterItem = {
   icon?: ReactNode;
 };
 
-const containerStyle: CSSProperties = {
-  width: "100%",
-  maxWidth: 1280,
-  marginLeft: "auto",
-  marginRight: "auto",
-  paddingLeft: "clamp(20px, 4vw, 48px)",
-  paddingRight: "clamp(20px, 4vw, 48px)",
-};
-
-const footerStyle: CSSProperties = {
-  position: "relative",
-  isolation: "isolate",
-  overflow: "hidden",
-  borderTop: "1px solid rgba(10, 10, 11, 0.08)",
-  background: "#f8f7f1",
-  color: "#141416",
-};
-
-const glowStyle: CSSProperties = {
-  position: "absolute",
-  inset: 0,
-  pointerEvents: "none",
-  background:
-    "radial-gradient(circle at 82% 0%, rgba(219, 230, 255, 0.5), transparent 42%), radial-gradient(circle at 0% 100%, rgba(255, 214, 165, 0.35), transparent 45%)",
-};
-
-const topRowStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 16,
-};
-
-const topLinksStyle: CSSProperties = {
-  display: "flex",
-  flexWrap: "wrap",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: "12px 28px",
-  marginTop: 40,
-};
-
-const topLinkStyle: CSSProperties = {
-  fontSize: 13,
-  fontWeight: 600,
-  color: "#4b4b55",
-  textDecoration: "none",
-};
-
-const brandStyle: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  textAlign: "center",
-  marginTop: 56,
-};
-
-const eyebrowStyle: CSSProperties = {
-  margin: 0,
-  fontSize: 11,
-  fontWeight: 700,
-  textTransform: "uppercase",
-  letterSpacing: "0.2em",
-  color: "#2f56d6",
-};
-
-const headlineStyle: CSSProperties = {
-  margin: "12px 0 0",
-  maxWidth: 680,
-  fontSize: "clamp(26px, 4vw, 34px)",
-  fontWeight: 600,
-  lineHeight: 1.15,
-  letterSpacing: "-0.03em",
-  color: "#0a0a0b",
-};
-
-const taglineStyle: CSSProperties = {
-  margin: "12px 0 0",
-  maxWidth: 560,
-  fontSize: 14,
-  lineHeight: 1.7,
-  color: "#4b4b55",
-};
-
-const ctaStyle: CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 8,
-  height: 44,
-  marginTop: 24,
-  padding: "0 20px",
-  borderRadius: 9999,
-  background: "#0a0a0b",
-  color: "#ffffff",
-  fontSize: 14,
-  fontWeight: 600,
-  textDecoration: "none",
-  boxShadow: "0 8px 24px -12px rgba(10, 10, 11, 0.35)",
-};
-
-const dividerStyle: CSSProperties = {
-  height: 1,
-  marginTop: 56,
-  background: "rgba(10, 10, 11, 0.10)",
-};
-
-const columnsStyle: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-  gap: 32,
-  paddingTop: 40,
-};
-
-const columnTitleStyle: CSSProperties = {
-  margin: 0,
-  fontSize: 11,
-  fontWeight: 700,
-  textTransform: "uppercase",
-  letterSpacing: "0.18em",
-  color: "#6b6b76",
-};
-
-const columnListStyle: CSSProperties = {
-  display: "grid",
-  gap: 10,
-  margin: "16px 0 0",
-  padding: 0,
-  listStyle: "none",
-};
-
-const columnLinkStyle: CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 6,
-  fontSize: 14,
-  fontWeight: 600,
-  color: "#0a0a0b",
-  textDecoration: "none",
-};
-
-const artBandStyle: CSSProperties = {
-  position: "relative",
-  height: "clamp(280px, 30vw, 360px)",
-  marginTop: 56,
-  overflow: "hidden",
-};
-
-const bandGlowStyle: CSSProperties = {
-  position: "absolute",
-  inset: 0,
-  pointerEvents: "none",
-  background:
-    "linear-gradient(to top, rgba(255, 205, 225, 0.75) 0%, rgba(205, 224, 255, 0.45) 35%, rgba(248, 247, 241, 0) 75%)",
-  zIndex: 0,
-};
-
-const artFadeStyle: CSSProperties = {
-  position: "absolute",
-  inset: 0,
-  pointerEvents: "none",
-  background:
-    "linear-gradient(to bottom, #f8f7f1 0%, rgba(248, 247, 241, 0.35) 38%, rgba(248, 247, 241, 0) 70%)",
-  zIndex: 0,
-};
-
-const watercolorImageStyle: CSSProperties = {
-  position: "absolute",
-  inset: 0,
-  width: "100%",
-  height: "100%",
-  objectFit: "cover",
-  objectPosition: "center bottom",
-  opacity: 0.8,
-  mixBlendMode: "multiply",
-  pointerEvents: "none",
-  zIndex: 0,
-};
-
-const wordmarkStyle: CSSProperties = {
-  position: "absolute",
-  left: 0,
-  right: 0,
-  bottom: "-0.02em",
-  textAlign: "center",
-  fontSize: "clamp(64px, 13vw, 190px)",
-  lineHeight: 0.8,
-  fontWeight: 600,
-  letterSpacing: "-0.045em",
-  color: "rgba(10, 10, 11, 0.90)",
-  whiteSpace: "nowrap",
-  pointerEvents: "none",
-  userSelect: "none",
-  zIndex: 1,
-};
-
-const legalRowStyle: CSSProperties = {
-  ...containerStyle,
-  position: "relative",
-  zIndex: 2,
-  display: "flex",
-  alignItems: "flex-end",
-  justifyContent: "space-between",
-  gap: 16,
-  height: "100%",
-  paddingBottom: 16,
-};
-
-const legalTextStyle: CSSProperties = {
-  margin: 0,
-  fontSize: 11,
-  fontWeight: 600,
-  color: "#4b4b55",
-};
-
-const madeStyle: CSSProperties = {
-  ...legalTextStyle,
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 8,
-};
-
 function FooterColumn({ title, items }: { title: string; items: FooterItem[] }) {
   return (
-    <nav aria-label={title} style={{ minWidth: 0 }}>
-      <p style={columnTitleStyle}>{title}</p>
-      <ul style={columnListStyle}>
+    <nav aria-label={title} className="min-w-0">
+      <p className="text-[11px] font-bold tracking-[0.18em] text-ink-500 uppercase">{title}</p>
+      <ul className="mt-4 grid list-none gap-2.5 p-0">
         {items.map((item) => (
           <li key={`${item.href}-${item.label}`}>
             <a
               href={item.href}
               target={item.external ? "_blank" : undefined}
               rel={item.external ? "noopener noreferrer" : undefined}
-              style={columnLinkStyle}
+              className="inline-flex max-w-full items-center gap-2 text-[14px] font-semibold text-ink-950 transition-colors hover:text-accent-600"
             >
               {item.icon}
-              <span>{item.label}</span>
+              <span className="truncate">{item.label}</span>
             </a>
           </li>
         ))}
@@ -257,6 +36,8 @@ function FooterColumn({ title, items }: { title: string; items: FooterItem[] }) 
 
 export function Footer() {
   const { t, contact, wa, tg, tel, images } = useSite();
+  const artRef = useParallax<HTMLDivElement>(34);
+  const wordmarkRef = useParallax<HTMLParagraphElement>(14);
 
   const topLinks: FooterItem[] = [
     { href: "#work", label: t.nav.work },
@@ -266,15 +47,6 @@ export function Footer() {
     { href: "#faq", label: t.nav.faq },
     { href: "#reviews", label: t.reviews.eyebrow },
     { href: "#contact", label: t.nav.contact },
-  ];
-
-  const menuItems: FooterItem[] = [
-    { href: "#work", label: t.nav.work },
-    { href: "#services", label: t.nav.services },
-    { href: "#pricing", label: t.nav.pricing },
-    { href: "#why", label: t.nav.why },
-    { href: "#faq", label: t.nav.faq },
-    { href: "#reviews", label: t.reviews.eyebrow },
   ];
 
   const connectItems: FooterItem[] = [
@@ -300,11 +72,6 @@ export function Footer() {
   const contactItems: FooterItem[] = [
     {
       href: "#contact",
-      label: t.nav.contact,
-      icon: <MapPin width={14} height={14} style={{ color: "#2f56d6" }} />,
-    },
-    {
-      href: "#contact",
       label: t.footer.location,
       icon: <MapPin width={14} height={14} style={{ color: "#2f56d6" }} />,
     },
@@ -315,67 +82,95 @@ export function Footer() {
     },
   ];
 
-  return (
-    <footer style={footerStyle}>
-      <div style={glowStyle} aria-hidden />
+  const menuItems: FooterItem[] = topLinks.slice(0, 6);
 
-      <div style={{ ...containerStyle, position: "relative", zIndex: 2, paddingTop: 56, paddingBottom: 0 }}>
-        <div style={topRowStyle}>
+  return (
+    <footer className="relative isolate overflow-hidden bg-[#f8f7f1] text-ink-900">
+      {/* soft ambient washes — no borders, nothing to click */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 82% 0%, rgba(219, 230, 255, 0.55), transparent 42%), radial-gradient(circle at 0% 60%, rgba(255, 218, 176, 0.35), transparent 45%)",
+        }}
+      />
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-16 sm:px-8 sm:pt-20 lg:px-12">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <Logo className="max-w-[150px]" />
           <LangToggle compact />
         </div>
 
-        <nav aria-label={t.a11y.footerNav} style={topLinksStyle}>
+        <nav
+          aria-label={t.a11y.footerNav}
+          className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5"
+        >
           {topLinks.map((link) => (
-            <a key={`${link.href}-${link.label}`} href={link.href} style={topLinkStyle}>
+            <a
+              key={`${link.href}-${link.label}`}
+              href={link.href}
+              className="text-[13px] font-semibold text-ink-600 transition-colors hover:text-ink-950"
+            >
               {link.label}
             </a>
           ))}
         </nav>
 
-        <div style={brandStyle}>
-          <p style={eyebrowStyle}>{t.footer.eyebrow}</p>
-          <p style={headlineStyle}>{t.footer.headline}</p>
-          <p style={taglineStyle}>{t.footer.tagline}</p>
-          <a href="#prototype" style={ctaStyle}>
+        <div className="mt-14 flex flex-col items-center text-center">
+          <p className="text-[11px] font-bold tracking-[0.2em] text-accent-600 uppercase">{t.footer.eyebrow}</p>
+          <p className="mt-3 max-w-[680px] text-[clamp(1.6rem,4vw,2.15rem)] leading-[1.15] font-semibold tracking-tight text-balance text-ink-950">
+            {t.footer.headline}
+          </p>
+          <p className="mt-3 max-w-[560px] text-[14px] leading-relaxed text-ink-600">{t.footer.tagline}</p>
+          <a
+            href="#prototype"
+            className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink-950 px-5 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-ink-800"
+          >
             <Sparkle width={15} height={15} style={{ color: "#fcd34d" }} />
             {t.footer.cta}
             <ArrowRight width={15} height={15} />
           </a>
         </div>
 
-        <div style={dividerStyle} />
+        <div className="mt-14 h-px bg-ink-900/10" aria-hidden />
 
-        <div style={columnsStyle}>
+        <div className="grid gap-9 pt-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
           <FooterColumn title={t.footer.explore} items={menuItems} />
           <FooterColumn title={t.footer.connect} items={connectItems} />
           <FooterColumn title={t.footer.contact} items={contactItems} />
         </div>
       </div>
 
-      <div style={artBandStyle}>
-        <img src={images.footer?.url || "/footer-watercolor.jpg"} alt={t.images.footerAlt || ""} aria-hidden={!t.images.footerAlt} style={watercolorImageStyle} />
-        <div style={artFadeStyle} aria-hidden />
-        <div style={bandGlowStyle} aria-hidden />
-        <div style={wordmarkStyle} aria-hidden>
-          {t.footer.wordmark}
+      {/* watercolour band — masked top and bottom so it melts into the footer,
+          with the artwork drifting a little slower than the page */}
+      <div className="relative mt-12 h-[clamp(210px,26vw,330px)] overflow-hidden">
+        <div ref={artRef} aria-hidden className="absolute inset-x-0 -inset-y-[18%]">
+          <img
+            src={images.footer?.url || "/footer-watercolor.jpg"}
+            alt=""
+            className="h-full w-full object-cover object-bottom opacity-90"
+            style={{
+              maskImage: "linear-gradient(to bottom, transparent 0%, #000 26%, #000 86%, transparent 100%)",
+              WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 26%, #000 86%, transparent 100%)",
+            }}
+          />
         </div>
 
-        <div style={legalRowStyle}>
-          <p style={legalTextStyle}>{t.footer.rights}</p>
-          <p style={madeStyle}>
-            <span
-              style={{
-                display: "grid",
-                width: 20,
-                height: 20,
-                placeItems: "center",
-                borderRadius: 9999,
-                background: "#0a0a0b",
-                color: "#ffffff",
-              }}
-              aria-hidden
-            >
+        <p
+          ref={wordmarkRef}
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[clamp(3rem,11.5vw,10rem)] leading-[0.8] font-semibold tracking-[-0.045em] text-ink-950/85 select-none sm:bottom-4"
+        >
+          {t.footer.wordmark}
+        </p>
+      </div>
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-6 pt-2 sm:px-8 lg:px-12">
+        <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:gap-6 sm:text-left">
+          <p className="text-[11px] font-semibold text-ink-600">{t.footer.rights}</p>
+          <p className="inline-flex items-center gap-2 text-[11px] font-semibold text-ink-600">
+            <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-ink-950 text-white">
               <Sparkle width={10} height={10} style={{ color: "#fcd34d" }} />
             </span>
             {t.footer.made}

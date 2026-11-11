@@ -44,7 +44,21 @@ Site sections, in order: hero → proof strip → trust → showcase (projects) 
 → compare table → pricing → reviews → FAQ → offer bar → prototype form → CTA → footer. Every section
 can be switched off in **Settings**, hidden from the nav, and re-ordered copy lives in **Pages**.
 
-## 3. The dashboard
+## 3. Artwork & motion
+
+The eight feature cards each carry a purpose-drawn illustration in
+`public/features/*.webp` (1100 × 600, ~145 kB for all eight, lazy-loaded), in the
+same warm-paper / sage product-render style, with the card action label coming
+from `features.cardCta` (editable in the dashboard like any other copy).
+
+Scroll parallax lives in `src/lib/parallax.ts`: a single passive scroll listener
+feeds one rAF tick that writes `--ff-px` / `--ff-py` on every registered layer
+(`.ff-parallax` in `index.css`). Layers today: hero background wash (30px), hero
+device shot (46px), project row (16px), pricing and process glows, the prototype
+form glow, the CTA panel, the footer watercolour (34px) and its wordmark (14px).
+It is disabled automatically under `prefers-reduced-motion`.
+
+## 4. The dashboard
 
 Sign in at `/admin` with an account that exists in `auth.users` **and** in `public.admins`
 (see §6). Tabs:
@@ -68,7 +82,7 @@ Sign in at `/admin` with an account that exists in `auth.users` **and** in `publ
 Saving writes straight to Postgres; the public site refreshes its content on load and after any
 navigation, so a change in the dashboard is live for the next visitor without a redeploy.
 
-## 4. Database
+## 5. Database
 
 Migrations live in `supabase/migrations/` and are already applied to the project:
 
@@ -103,7 +117,7 @@ supabase functions deploy studio-submit --no-verify-jwt   # after editing it
 node scripts/test/edge.test.mjs                           # 36 checks, no network needed
 ```
 
-## 5. Tests
+## 6. Tests
 
 ```bash
 npm test          # all three suites
@@ -118,7 +132,7 @@ npm test          # all three suites
   hidden rows, approved-only reviews, the custom-quote plan, a switched-off section, the Amharic page
   and the dashboard inbox (32 checks).
 
-## 6. Owner account
+## 7. Owner account
 
 The dashboard trusts `public.admins`, not “any logged-in user”. To add an owner:
 
@@ -131,7 +145,7 @@ The dashboard trusts `public.admins`, not “any logged-in user”. To add an ow
 
 Sign-ups are disabled on the project, so only accounts you create can exist.
 
-## 7. Deploy
+## 8. Deploy
 
 Static build, no server: `npm run build` → publish `dist/`. On Vercel, set `VITE_SUPABASE_URL` and
 `VITE_SUPABASE_ANON_KEY` for Production + Preview. Supabase Auth must list the deployed domain

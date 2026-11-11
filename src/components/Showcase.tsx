@@ -6,6 +6,7 @@ import { Reveal } from "./Reveal";
 import { SectionHeader } from "./ui";
 import { ArrowUpRight, Smartphone } from "./Icons";
 import { cn } from "../utils/cn";
+import { useParallax } from "../lib/parallax";
 
 /* Live screenshots, with a lightweight fallback if the capture service fails. */
 const mshots = (url: string, bust: number) =>
@@ -117,6 +118,7 @@ function LiveShot({ url, name, alt, accent }: { url: string; name: string; alt: 
 export function Showcase() {
   const { t, lang, projects } = useSite();
   const scroller = useRef<HTMLDivElement>(null);
+  const rowRef = useParallax<HTMLDivElement>(16);
   const visible = projects.filter((p) => p.visible).sort((a, b) => a.sort_order - b.sort_order);
 
   // Open on the two centre projects instead of the far-left card.
@@ -151,7 +153,7 @@ export function Showcase() {
   const mid = (visible.length - 1) / 2;
 
   return (
-    <section id="work" className="scroll-mt-24 bg-ink-50/70 py-20 sm:py-28">
+    <section id="work" className="scroll-mt-32 bg-ink-50/70 py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={t.showcase.eyebrow} title={t.showcase.title} subtitle={t.showcase.subtitle} />
@@ -161,10 +163,10 @@ export function Showcase() {
         </Reveal>
 
         <Reveal delay={120} dir="scale" className="mt-10 sm:mt-12">
-          <div className="relative -mx-5 sm:-mx-8">
+          <div ref={rowRef} className="relative -mx-5 sm:-mx-8">
             <div
               ref={scroller}
-              className="no-scrollbar flex snap-x items-end gap-0 overflow-x-auto overscroll-x-contain px-5 pt-10 pb-16 touch-pan-x scroll-px-5 sm:px-8 sm:scroll-px-8"
+              className="no-scrollbar flex snap-x items-end gap-4 overflow-x-auto overscroll-x-contain px-5 pt-10 pb-16 touch-pan-x scroll-px-5 sm:gap-5 sm:px-8 sm:scroll-px-8"
             >
               {visible.map((p, i) => {
                 const name = localized(p, "name", lang);
@@ -172,8 +174,8 @@ export function Showcase() {
                 const desc = localized(p, "description", lang);
                 const host = p.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
                 const offset = i - mid;
-                const angle = offset * 3;
-                const lift = Math.max(0, Math.abs(offset) - 0.5) * 10;
+                const angle = offset * 1.8;
+                const lift = Math.max(0, Math.abs(offset) - 0.5) * 7;
                 const z = Math.round(30 - Math.abs(offset) * 4);
                 const shotAlt = fill(t.showcase.shotAlt, { name }) || name;
 
@@ -194,7 +196,7 @@ export function Showcase() {
                       } as CSSProperties
                     }
                     className={cn(
-                      "group relative z-[var(--z)] block w-[72vw] max-w-[300px] shrink-0 -ml-6 snap-center overflow-hidden rounded-[24px] border border-white/70 bg-white shadow-soft ring-1 ring-ink-900/8 first:ml-0 sm:w-[46vw] sm:max-w-[320px] sm:-ml-8 lg:w-[264px] lg:-ml-7",
+                      "group relative z-[var(--z)] block w-[78vw] max-w-[300px] shrink-0 snap-center overflow-hidden rounded-[24px] border border-white/70 bg-white shadow-soft ring-1 ring-ink-900/8 sm:w-[46vw] sm:max-w-[320px] lg:w-[268px]",
                       "rotate-[var(--angle)] translate-y-[var(--lift)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
                       "hover:z-30 hover:rotate-0 hover:-translate-y-1 hover:shadow-lift",
                     )}

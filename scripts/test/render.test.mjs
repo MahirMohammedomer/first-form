@@ -128,6 +128,14 @@ function expectAbsent(html, text, name) {
   expectAbsent(html, "Hidden Project", "invisible projects stay hidden");
   expectAbsent(html, "Why businesses choose Firstform.", "switched-off section is not rendered");
 
+  // feature cards: artwork, action label, drifting frame
+  expectText(html, "/features/custom-design.webp", "feature artwork is referenced");
+  expectText(html, "/features/easy-updates.webp", "every feature card gets its own picture");
+  expectText(html, "Start your design", "feature card action label renders");
+  check("parallax layers mount", html.includes("ff-parallax"));
+  check("footer artwork band renders", html.includes("footer-watercolor.jpg"));
+  expectText(html, "Firstform", "footer wordmark renders");
+
   // structural sanity
   check("work section renders", html.includes('id="work"'));
   check("reviews section renders", html.includes('id="reviews"'));

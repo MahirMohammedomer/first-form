@@ -5,16 +5,19 @@ import { CallButton, TelegramButton, WhatsAppButton } from "./ui";
 import { useOffer } from "../context/OfferContext";
 import { CountdownInline } from "./Countdown";
 import { cn } from "../utils/cn";
+import { useParallax } from "../lib/parallax";
 
 export function Hero() {
   const { t, images } = useSite();
   const { offer, remaining } = useOffer();
   const heroImage = images.hero;
+  const glowRef = useParallax<HTMLDivElement>(30);
+  const deviceRef = useParallax<HTMLDivElement>(46);
 
   return (
     <section id="top" className={cn("relative overflow-hidden pb-8", offer ? "pt-44 sm:pt-52 lg:pt-56" : "pt-32 sm:pt-40 lg:pt-44")}>
       {/* Ambient background */}
-      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
+      <div ref={glowRef} className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
         <div className="grid-bg absolute inset-0" />
         <div className="drift absolute -top-40 left-1/2 h-[520px] w-[720px] -translate-x-1/2 rounded-full bg-accent-100/70 blur-[120px]" />
         <div className="drift-slow absolute top-40 -left-40 h-[420px] w-[420px] rounded-full bg-emerald-100/60 blur-[110px]" />
@@ -77,16 +80,18 @@ export function Hero() {
 
         {/* Hero image: devices showing the Firstform website */}
         <div className="rise mx-auto mt-14 w-full max-w-5xl sm:mt-20" style={{ ["--d" as string]: "700ms" }}>
-          <img
-            src={heroImage?.url || "/hero-devices.png"}
-            alt={t.images.heroAlt || heroImage?.alt_en || ""}
-            width={2880}
-            height={1920}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className="mx-auto w-full max-w-4xl select-none"
-          />
+          <div ref={deviceRef} className="mx-auto w-full max-w-4xl">
+            <img
+              src={heroImage?.url || "/hero-devices.png"}
+              alt={heroImage?.alt_en || t.images.heroAlt || ""}
+              width={2880}
+              height={1920}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="mx-auto block h-auto w-full max-w-full select-none"
+            />
+          </div>
         </div>
 
         {/* Stats */}

@@ -2,15 +2,17 @@ import { useLang } from "../context/LanguageContext";
 import { Reveal } from "./Reveal";
 import { SectionHeader, WhatsAppButton, TelegramButton } from "./ui";
 import { MessageCircle, Eye, Check, Zap } from "./Icons";
+import { useParallax } from "../lib/parallax";
 
 const icons = [MessageCircle, Eye, Check, Zap];
 
 export function Process() {
   const { t } = useLang();
+  const glowRef = useParallax<HTMLDivElement>(30);
 
   return (
-    <section id="process" className="relative scroll-mt-24 overflow-hidden bg-ink-950 py-20 text-white sm:py-28">
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
+    <section id="process" className="relative scroll-mt-32 overflow-hidden bg-ink-950 py-20 text-white sm:py-28">
+      <div ref={glowRef} className="pointer-events-none absolute inset-0" aria-hidden>
         <div className="drift absolute -top-32 right-0 h-[520px] w-[520px] rounded-full bg-accent-500/20 blur-[140px]" />
         <div className="drift-slow absolute bottom-0 -left-20 h-[420px] w-[420px] rounded-full bg-emerald-400/10 blur-[120px]" />
       </div>

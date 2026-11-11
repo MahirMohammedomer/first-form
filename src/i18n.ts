@@ -160,6 +160,17 @@ const en = {
         desc: "Want to change a price, a photo or your opening hours? Just message us — we do it for you.",
       },
     ],
+    // action label printed on each feature card, same order as `items`
+    cardCta: [
+      "Start your design",
+      "See live work",
+      "Chat on WhatsApp",
+      "How we set it up",
+      "See it in both languages",
+      "See the price",
+      "What's included",
+      "Ask us to change it",
+    ],
   },
   showcase: {
     eyebrow: "Our work",
@@ -690,6 +701,16 @@ const am: typeof en = {
         title: "ለማዘመን ቀላል",
         desc: "ዋጋ፣ ፎቶ ወይም የሥራ ሰዓት ለመቀየር መልእክት ብቻ ይላኩልን — እኛ እናደርግልዎታለን።",
       },
+    ],
+    cardCta: [
+      "ንድፍዎን ይጀምሩ",
+      "የቀጥታ ሥራዎችን ይመልከቱ",
+      "በዋትስአፕ ያውሩ",
+      "እንዴት እንደምናዘጋጅ",
+      "በሁለቱም ቋንቋ ይመልከቱ",
+      "ዋጋውን ይመልከቱ",
+      "የሚካተተው ምን እንደሆነ",
+      "እንዲቀየር ይንገሩን",
     ],
   },
   showcase: {

@@ -9,7 +9,7 @@ export function Compare() {
   const c = t.compare;
 
   return (
-    <section id="compare" className="scroll-mt-24 py-20 sm:py-28">
+    <section id="compare" className="scroll-mt-32 py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} />

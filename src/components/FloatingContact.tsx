@@ -5,35 +5,80 @@ import { PhoneIcon, TelegramIcon, WhatsAppIcon } from "./Icons";
 import { CountdownInline } from "./Countdown";
 import { cn } from "../utils/cn";
 
-/** Mobile-first sticky contact dock: appears after the hero, hides near the final CTA. */
+/**
+ * Mobile-first sticky contact dock.
+ *
+ * It appears once the hero is behind you, and gets out of the way whenever a
+ * section owns the bottom of the screen (the prototype form, the final call to
+ * action, the footer) so it never sits on top of a button the visitor wants.
+ */
 export function FloatingContact() {
   const { t, contact, wa, tg, tel } = useSite();
   const { offer, remaining } = useOffer();
   const [visible, setVisible] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    const contact = document.getElementById("contact");
-    const onScroll = () => {
+    let raf = 0;
+
+    const evaluate = () => {
+      raf = 0;
       const past = window.scrollY > window.innerHeight * 0.7;
-      let nearContact = false;
-      if (contact) {
-        const r = contact.getBoundingClientRect();
-        nearContact = r.top < window.innerHeight && r.bottom > 0;
+      if (!past) {
+        setVisible(false);
+        return;
       }
-      setVisible(past && !nearContact);
+
+      // Any of these in view means the dock would cover something important.
+      const blockers = ["reviews", "prototype", "contact"]
+        .map((id) => document.getElementById(id))
+        .filter(Boolean) as HTMLElement[];
+      const covered = blockers.some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top < window.innerHeight - 40 && r.bottom > window.innerHeight * 0.55;
+      });
+
+      const footer = document.querySelector("footer");
+      const nearFooter = footer ? footer.getBoundingClientRect().top < window.innerHeight - 24 : false;
+
+      setVisible(!covered && !nearFooter);
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(evaluate);
+    };
+
+    // On phones the dock would sit right on top of the keyboard / focused field.
+    const onFocus = (event: FocusEvent) => {
+      const tag = (event.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") setEditing(true);
+    };
+    const onBlur = () => setEditing(false);
+
+    evaluate();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    document.addEventListener("focusin", onFocus);
+    document.addEventListener("focusout", onBlur);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("focusout", onBlur);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
+
+  const shown = visible && !editing;
 
   return (
     <div
       className={cn(
         "fixed inset-x-4 bottom-4 z-40 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:inset-x-auto sm:right-6 sm:bottom-6",
-        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0",
+        shown ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0",
       )}
-      aria-hidden={!visible}
+      aria-hidden={!shown}
     >
       <div className="glass relative flex items-center gap-1.5 rounded-full border border-ink-900/8 p-1.5 shadow-lift">
         {offer && (
@@ -44,7 +89,7 @@ export function FloatingContact() {
             {t.offer.dockBadge} · <CountdownInline ms={remaining} />
           </a>
         )}
-        <span className="hidden pl-3 pr-1 text-[13px] font-medium text-ink-700 sm:inline">{t.floating.label}</span>
+        <span className="hidden pr-1 pl-3 text-[13px] font-medium text-ink-700 sm:inline">{t.floating.label}</span>
         <a
           href={wa(offer?.code)}
           target="_blank"

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useOffer } from "../context/OfferContext";
 import { useSite } from "../lib/useSite";
+import { useParallax } from "../lib/parallax";
 import { fill, holidayGreeting, holidayName } from "../lib/links";
 import { fmtETB, localized, localizedList } from "../lib/cms";
 import { Reveal } from "./Reveal";
@@ -20,20 +21,31 @@ function OfferStrip() {
       ? fill(t.offer.preTitle, { holiday: holidayName(t, offer.holiday.id) })
       : fill(t.offer.duringTitle, { greeting: holidayGreeting(t, offer.holiday.id) });
 
+  const glowRef = useParallax<HTMLDivElement>(24);
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(offer.code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      /* clipboard unavailable code is still visible */
+      // Older browsers / iframes without clipboard permission: select the text
+      // so the visitor can copy it, and still confirm the button responded.
+      const range = document.createRange();
+      const node = document.getElementById("offer-code");
+      if (node) {
+        range.selectNodeContents(node);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
     }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
   };
 
   return (
     <Reveal dir="scale" className="mt-12 sm:mt-14">
       <div className="relative overflow-hidden rounded-[28px] bg-ink-950 p-6 text-white shadow-lift sm:p-8 lg:p-10">
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div ref={glowRef} className="pointer-events-none absolute inset-0" aria-hidden>
           <div className="drift absolute -top-32 -right-20 h-[420px] w-[420px] rounded-full bg-amber-400/25 blur-[120px]" />
           <div className="drift-slow absolute -bottom-32 -left-20 h-[380px] w-[380px] rounded-full bg-accent-500/25 blur-[120px]" />
         </div>
@@ -94,7 +106,7 @@ function OfferStrip() {
             <div className="mt-5 rounded-2xl bg-white/[0.06] p-3.5 ring-1 ring-white/10">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/50">{t.offer.codeLabel}</p>
               <div className="mt-1.5 flex items-center justify-between gap-3">
-                <span className="font-mono text-xl font-semibold tracking-wider">{offer.code}</span>
+                <span id="offer-code" className="font-mono text-xl font-semibold tracking-wider">{offer.code}</span>
                 <button
                   type="button"
                   onClick={copy}
@@ -136,7 +148,7 @@ export function Pricing() {
   if (!plans.length) return null;
 
   return (
-    <section id="pricing" className="relative scroll-mt-24 overflow-hidden bg-ink-50/70 py-20 sm:py-28">
+    <section id="pricing" className="relative scroll-mt-32 overflow-hidden bg-ink-50/70 py-20 sm:py-28">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ink-900/10 to-transparent" aria-hidden />
       <div className="container-x">
         <Reveal>

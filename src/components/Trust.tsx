@@ -9,10 +9,10 @@ export function Trust() {
   const { t, contact, wa, tg } = useSite();
 
   return (
-    <section id="trust" className="scroll-mt-24 py-20 sm:py-28">
+    <section id="trust" className="scroll-mt-32 py-20 sm:py-28">
       <div className="container-x">
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div className="lg:sticky lg:top-28 lg:self-start">
+          <div className="lg:sticky lg:top-32 lg:self-start">
             <Reveal dir="left">
               <SectionHeader align="left" eyebrow={t.trust.eyebrow} title={t.trust.title} subtitle={t.trust.subtitle} />
             </Reveal>
