@@ -136,3 +136,20 @@ Sign-ups are disabled on the project, so only accounts you create can exist.
 Static build, no server: `npm run build` → publish `dist/`. On Vercel, set `VITE_SUPABASE_URL` and
 `VITE_SUPABASE_ANON_KEY` for Production + Preview. Supabase Auth must list the deployed domain
 (Site URL + redirect allow-list).
+
+`vercel.json` pins the build (`npm run build` → `dist`) and rewrites every unknown path to
+`index.html`, so `/admin` works on the static deployment.
+
+The live project is `firstformweb` (team *imadmohammed7219-3207's projects*), serving
+**firstform.pro.et**, **ethioweb.pro.et** and `firstformweb.vercel.app`. It was last deployed from
+this repo with:
+
+```bash
+# from a machine with the Vercel CLI, after pushing
+vercel deploy --prod
+```
+
+The project's *Git connection* in the Vercel dashboard still lists the old `firstform` repository, so
+pushes to this repo do not trigger automatic builds. To automate it:
+**Project → Settings → Git → Connect Git Repository → `MahirMohammedomer/first-form`** (production
+branch `main`). Until then, deploy with the CLI or `vercel deploy --prod` after each push.
