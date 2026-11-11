@@ -40,14 +40,6 @@ interface FAQRow {
 
 export function AdminDashboard() {
   const { user, loading, signOut } = useAuth();
-
-  if (!loading && !user) {
-    window.location.href = "/admin/login";
-    return null;
-  }
-
-  if (loading) return null;
-
   const [activeTab, setActiveTab] = useState<TableName>("site_content");
   const [content, setContent] = useState<ContentRow[]>([]);
   const [projects, setProjects] = useState<ProjectRow[]>([]);
@@ -58,7 +50,16 @@ export function AdminDashboard() {
 
   useEffect(() => {
     loadAll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      window.location.href = "/admin/login";
+    }
+  }, [loading, user]);
+
+  if (loading || !user) return null;
 
   async function loadAll() {
     setDbLoading(true);
@@ -174,10 +175,16 @@ export function AdminDashboard() {
                     <td className="py-3 text-sm text-ink-700">
                       <input
                         type="text"
-                        value={row.value}
-                        onChange={(e) =>
-                          updateContent(row.key, row.lang, e.target.value)
-                        }
+                        key={`${row.key}|${row.lang}|${row.value}`}
+                        defaultValue={row.value}
+                        onBlur={(e) => {
+                          if (e.target.value !== row.value) {
+                            updateContent(row.key, row.lang, e.target.value);
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                        }}
                         className="w-full text-sm bg-white border border-ink-200 rounded-xl px-3 py-2 focus:border-ink-950 focus:ring-1 focus:ring-ink-950"
                         disabled={dbLoading}
                       />
