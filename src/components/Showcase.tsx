@@ -10,9 +10,9 @@ import { useParallax } from "../lib/parallax";
 
 /* Live screenshots, with a lightweight fallback if the capture service fails. */
 const mshots = (url: string, bust: number) =>
-  `https://s0.wp.com/mshots/v1/${encodeURIComponent(url)}?w=900&vpw=1280&vph=900${bust ? `&r=${bust}` : ""}`;
+  `https://s0.wp.com/mshots/v1/${encodeURIComponent(url)}?w=600&vpw=1280&vph=900${bust ? `&r=${bust}` : ""}`;
 
-const thum = (url: string) => `https://image.thum.io/get/width/900/crop/1100/noanimate/${url}`;
+const thum = (url: string) => `https://image.thum.io/get/width/600/crop/740/noanimate/${url}`;
 
 function useLiveShot(url: string) {
   const sources = [(b: number) => mshots(url, b), () => thum(url)];
@@ -28,9 +28,9 @@ function useLiveShot(url: string) {
 
   const onLoad = (e: SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget;
-    if (srcIdx === 0 && img.naturalWidth < 600 && retries.current < 6) {
+    if (srcIdx === 0 && img.naturalWidth < 520 && retries.current < 3) {
       retries.current += 1;
-      timer.current = window.setTimeout(() => setBust(Date.now()), 3500);
+      timer.current = window.setTimeout(() => setBust(Date.now()), 2600);
       return;
     }
     if (img.naturalWidth < 200) {
