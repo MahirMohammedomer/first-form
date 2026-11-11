@@ -78,7 +78,7 @@ await build({
   logLevel: "warning",
 });
 
-const { mount, ADMIN_PATH, isAdminLoginPath, isAdminPath } = await import(`file://${outfile}?t=${Date.now()}`);
+const { mount, clickButton, ADMIN_PATH, isAdminLoginPath, isAdminPath } = await import(`file://${outfile}?t=${Date.now()}`);
 
 /* ----------------------------------------------------------------- checks */
 const results = [];
@@ -190,6 +190,32 @@ function expectAbsent(html, text, name) {
   expectText(html, "0953 850 002", "submitted contact appears in the inbox");
   check("database status shown", html.includes("Database connected"));
   admin.unmount();
+}
+
+/* ------------------------------------------------------------------ drafts */
+{
+  const admin = await mount(ADMIN_PATH, "en");
+  let html = admin.html();
+  expectText(html, "Draft · 1", "the sidebar counts the staged draft");
+  expectText(html, "Review &amp; publish", "the draft card offers a publish step");
+
+  check("the text tab opens", await clickButton("Text"));
+  html = admin.html();
+  expectText(html, "Staged headline, not live.", "the editor seeds from the saved draft");
+  expectText(html, "Save draft", "editors stage changes instead of publishing on save");
+  expectText(html, "Draft saved · not live", "the editor says the draft is not live yet");
+
+  // publishing: dialog -> confirm, then the live copy changes
+  check("the publish dialog opens", await clickButton("Publish 1"));
+  check("publishing runs", await clickButton("Publish 1 change"));
+  html = admin.html();
+  expectText(html, "the live site is updated", "publishing confirms on screen");
+  expectAbsent(html, "Draft · 1", "the draft is cleared once it is live");
+  admin.unmount();
+
+  const site = await mount("/", "en");
+  expectText(site.html(), "Staged headline, not live.", "publishing the draft changes the live page");
+  site.unmount();
 }
 
 const failed = results.filter((r) => !r.pass);

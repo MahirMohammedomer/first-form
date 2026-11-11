@@ -29,4 +29,28 @@ export async function mount(pathname: string, lang?: "en" | "am"): Promise<{ htm
   };
 }
 
+/** Click the first button whose trimmed label matches, then let React settle. */
+export async function clickButton(label: string): Promise<boolean> {
+  const button = [...document.querySelectorAll("button")].find((node) => (node.textContent ?? "").trim() === label);
+  if (!button) return false;
+  await act(async () => {
+    button.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  });
+  return true;
+}
+
+/** Type into the first input holding `value`, the way a browser would. */
+export async function typeInto(value: string, next: string): Promise<boolean> {
+  const input = [...document.querySelectorAll("input")].find((node) => node.value === value) as HTMLInputElement | undefined;
+  if (!input) return false;
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  await act(async () => {
+    setter?.call(input, next);
+    input.dispatchEvent(new window.Event("input", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  });
+  return true;
+}
+
 export { ADMIN_PATH, isAdminLoginPath, isAdminPath } from "../../src/lib/adminPath";

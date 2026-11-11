@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dict, type Lang } from "../../i18n";
 import { useCMS } from "../../context/CMSContext";
-import { resetDoc, saveDoc } from "../../lib/adminApi";
 import { cn } from "../../utils/cn";
-import { ArrowRight, X } from "../../components/Icons";
-import { Badge, Banner, Btn, Card, Field, StringList, Toggle, inputCls, textareaCls } from "./ui";
+import { X } from "../../components/Icons";
+import { ActionBar, Badge, Banner, Btn, Card, DraftChip, Field, Segmented, StringList, Toggle, inputCls, textareaCls } from "./ui";
+import { useDrafts } from "./DraftsProvider";
 import { clone, getAt, labelFor, setAt, type Json, type Path } from "./paths";
 
 /** Lists that live in their own tables, so they are not edited here. */
@@ -295,30 +295,41 @@ function Node({ path, value, base, other, onUpdate }: NodeProps) {
 /* ---------------------------------------------------------------- editor */
 
 export function CopyEditor() {
-  const { doc, ready, refresh } = useCMS();
+  const { doc, ready } = useCMS();
+  const { stage, discard, draftFor } = useDrafts();
   const [lang, setLang] = useState<Lang>("en");
-  const [draft, setDraft] = useState<Json | null>(null);
-  const [initial, setInitial] = useState<Json | null>(null);
+  const [value, setValue] = useState<Json | null>(null);
+  const [seed, setSeed] = useState<Json | null>(null);
   const [section, setSection] = useState<string>("hero");
   const [query, setQuery] = useState("");
+  const [preview, setPreview] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
-  const seeded = useRef<Lang | null>(null);
+  const seededLang = useRef<Lang | null>(null);
+  const seededPayload = useRef<unknown>(undefined);
 
   const other: Lang = lang === "en" ? "am" : "en";
   const base = dict[lang] as unknown as Json;
+  const staged = draftFor<Json>("copy", lang);
+  const isStaged = Boolean(staged);
 
-  // Seed the draft once the CMS has answered, and again whenever the language changes.
+  /* Seed from the saved draft when there is one, otherwise from the live copy.
+     Re-seeding only happens when the language changes or the stored draft does,
+     so typing is never thrown away mid-edit. */
   useEffect(() => {
-    if (!ready || seeded.current === lang) return;
-    const next = stripRecordLists(doc[lang] as unknown as Json);
-    setDraft(next);
-    setInitial(next);
-    seeded.current = lang;
-    setSection((current) => (current in (next as object) ? current : "hero"));
-  }, [ready, lang, doc]);
+    if (!ready) return;
+    const next = staged ? clone(staged) : stripRecordLists(doc[lang] as unknown as Json);
+    const langChanged = seededLang.current !== lang;
+    const payloadChanged = seededPayload.current !== staged;
+    if (!langChanged && !payloadChanged && value) return;
+    seededLang.current = lang;
+    seededPayload.current = staged;
+    setValue(clone(next));
+    setSeed(clone(next));
+    setSection((current) => (current in (next as object) ? current : (Object.keys(next as object)[0] ?? "hero")));
+  }, [ready, lang, doc, staged, value]);
 
-  const dirty = Boolean(draft && initial && JSON.stringify(draft) !== JSON.stringify(initial));
+  const dirty = Boolean(value && seed && JSON.stringify(value) !== JSON.stringify(seed));
 
   useEffect(() => {
     if (!dirty) return;
@@ -330,21 +341,21 @@ export function CopyEditor() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const sections = useMemo(() => (draft && typeof draft === "object" ? Object.keys(draft) : []), [draft]);
+  const sections = useMemo(() => (value && typeof value === "object" ? Object.keys(value) : []), [value]);
 
   const editedCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    if (!draft || !base) return counts;
+    if (!value || !base) return counts;
     for (const key of sections) {
-      counts[key] = countDiff((draft as Record<string, Json>)[key] ?? null, (base as Record<string, Json>)[key] ?? null, [key]);
+      counts[key] = countDiff((value as Record<string, Json>)[key] ?? null, (base as Record<string, Json>)[key] ?? null, [key]);
     }
     return counts;
-  }, [draft, base, sections]);
+  }, [value, base, sections]);
 
   const totalEdited = Object.values(editedCounts).reduce((a, b) => a + b, 0);
 
   const matches = useMemo(() => {
-    if (!query.trim() || !draft) return [];
+    if (!query.trim() || !value) return [];
     const needle = query.toLowerCase();
     const found: Path[] = [];
     const walk = (node: Json, path: Path) => {
@@ -368,177 +379,291 @@ export function CopyEditor() {
         found.push(path);
       }
     };
-    walk(draft, []);
+    walk(value, []);
     return found;
-  }, [query, draft]);
+  }, [query, value]);
 
-  const onUpdate = (path: Path, value: Json) => {
-    setDraft((current) => (current === null ? current : setAt(current, path, value)));
+  const onUpdate = (path: Path, next: Json) => {
+    setValue((current) => (current === null ? current : setAt(current, path, next)));
     setMessage(null);
   };
 
+  const sectionValue = value ? ((value as Record<string, Json>)[section] ?? null) : null;
+
   async function save() {
-    if (!draft) return;
+    if (!value) return;
     setSaving(true);
     setMessage(null);
     try {
-      await saveDoc(lang, draft);
-      setInitial(clone(draft));
-      await refresh();
-      setMessage({ tone: "success", text: "Saved. The website now shows this copy." });
+      await stage("copy", lang, value);
+      setSeed(clone(value));
+      setMessage({ tone: "success", text: "Saved as a draft. The live site keeps the old words until you publish." });
     } catch (err) {
-      setMessage({ tone: "error", text: err instanceof Error ? err.message : "Could not save" });
+      setMessage({ tone: "error", text: err instanceof Error ? err.message : "Could not save the draft" });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function discardDraft() {
+    if (!window.confirm(`Throw away the saved ${lang === "en" ? "English" : "Amharic"} draft? The live copy stays exactly as it is.`)) return;
+    setSaving(true);
+    setMessage(null);
+    try {
+      if (isStaged) await discard("copy", lang);
+      const live = stripRecordLists(doc[lang] as unknown as Json);
+      seededPayload.current = null;
+      setValue(clone(live));
+      setSeed(clone(live));
+      setMessage({ tone: "success", text: "Draft thrown away. This is the live copy again." });
+    } catch (err) {
+      setMessage({ tone: "error", text: err instanceof Error ? err.message : "Could not discard the draft" });
     } finally {
       setSaving(false);
     }
   }
 
   async function resetAll() {
-    if (!window.confirm(`Reset every text field in ${lang === "en" ? "English" : "Amharic"} back to the original copy?`)) return;
+    if (!window.confirm(`Stage the original ${lang === "en" ? "English" : "Amharic"} copy again? Publish to put it on the site.`)) return;
+    const original = stripRecordLists(dict[lang] as unknown as Json);
     setSaving(true);
+    setMessage(null);
     try {
-      await resetDoc(lang);
-      const next = dict[lang] as unknown as Json;
-      setDraft(clone(next));
-      setInitial(clone(next));
-      await refresh();
-      setMessage({ tone: "success", text: "Text restored to the original copy." });
+      await stage("copy", lang, original);
+      setValue(clone(original));
+      setSeed(clone(original));
+      setMessage({ tone: "success", text: "Original copy staged. Publish to restore it on the site." });
     } catch (err) {
-      setMessage({ tone: "error", text: err instanceof Error ? err.message : "Could not reset" });
+      setMessage({ tone: "error", text: err instanceof Error ? err.message : "Could not reset the copy" });
     } finally {
       setSaving(false);
     }
   }
 
-  if (!ready || !draft) {
+  function switchLang(next: Lang) {
+    if (next === lang) return;
+    if (dirty && !window.confirm("This section has changes you have not saved as a draft. Switch language and lose them?")) return;
+    setQuery("");
+    setLang(next);
+  }
+
+  if (!ready || !value) {
     return <Card title="Text">Loading the content…</Card>;
   }
 
+  const sectionList = (compact: boolean) =>
+    sections.map((key) => {
+      const active = !query && section === key;
+      const count = editedCounts[key] ?? 0;
+      return (
+        <button
+          key={key}
+          type="button"
+          onClick={() => {
+            setQuery("");
+            setSection(key);
+          }}
+          className={cn(
+            compact
+              ? "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition"
+              : "flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-[12.5px] font-medium transition",
+            active
+              ? compact
+                ? "bg-ink-950 text-white"
+                : "bg-white text-ink-950 shadow-[0_1px_2px_rgba(16,24,40,0.1)]"
+              : compact
+                ? "bg-white/70 text-ink-600"
+                : "text-ink-600 hover:bg-white/70 hover:text-ink-900",
+          )}
+        >
+          <span className={cn(compact ? "" : "truncate")}>{labelFor([key])}</span>
+          {count > 0 && (
+            <span
+              className={cn(
+                "rounded-full px-1.5 text-[10px] font-bold",
+                active && compact ? "bg-white/25 text-white" : "bg-amber-100 text-amber-800",
+                compact ? "" : "ml-auto",
+              )}
+            >
+              {count}
+            </span>
+          )}
+        </button>
+      );
+    });
+
   return (
     <div className="space-y-4">
-      <Card
-        title="Text on the site"
-        description="Every heading, paragraph, button label and form hint, in both languages. Choose a section, edit the fields, then save."
-        actions={
-          <div className="inline-flex rounded-full bg-ink-100 p-1">
-            {(["en", "am"] as Lang[]).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => {
-                  if (dirty && !window.confirm("You have unsaved changes. Switch language and lose them?")) return;
-                  setLang(l);
-                }}
-                className={cn(
-                  "h-8 rounded-full px-3 text-[12.5px] font-medium transition",
-                  lang === l ? "bg-white text-ink-950 shadow-sm" : "text-ink-500 hover:text-ink-800",
-                )}
-              >
-                {l === "en" ? "English" : "አማርኛ"}
-              </button>
-            ))}
-          </div>
-        }
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            className={cn(inputCls, "max-w-xs")}
-            placeholder="Search any text on the site…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+      <Card className="!p-4 sm:!p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <Segmented
+            label="Language"
+            value={lang}
+            onChange={switchLang}
+            options={[
+              { value: "en", label: "English" },
+              { value: "am", label: "አማርኛ" },
+            ]}
           />
-          {totalEdited > 0 && <Badge tone="amber">{totalEdited} edited</Badge>}
-          <span className="text-[12px] text-ink-400">Editing {lang === "en" ? "English" : "Amharic"}</span>
-        </div>
-
-        {!query && (
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {sections.map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setSection(key)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition",
-                  section === key
-                    ? "border-ink-950 bg-ink-950 text-white"
-                    : "border-ink-200 bg-white text-ink-600 hover:border-ink-400",
-                )}
-              >
-                {labelFor([key])}
-                {editedCounts[key] > 0 && (
-                  <span className={cn("rounded-full px-1.5 text-[10px] font-bold", section === key ? "bg-white/20" : "bg-amber-100 text-amber-800")}>
-                    {editedCounts[key]}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      {query ? (
-        <Card title={`${matches.length} match${matches.length === 1 ? "" : "es"}`} description={`Results for “${query}” in ${lang === "en" ? "English" : "Amharic"}.`}>
-          {matches.length === 0 ? (
-            <Banner tone="info">Nothing matched. Try a shorter word.</Banner>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {matches.map((path) => (
-                <Node
-                  key={path.join(".")}
-                  path={path}
-                  value={getAt(draft, path)}
-                  base={getAt(base, path)}
-                  other={getAt(doc[other] as unknown as Json, path)}
-                  onUpdate={onUpdate}
-                />
-              ))}
-            </div>
-          )}
-        </Card>
-      ) : (
-        <Card className="relative">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-[15px] font-semibold text-ink-950">{labelFor([section])}</h3>
-            <button
-              type="button"
-              onClick={() => {
-                const next = setAt(draft, [section], (base as Record<string, Json>)[section] ?? null);
-                setDraft(next);
-              }}
-              className="text-[12px] font-medium text-ink-400 underline decoration-dotted hover:text-ink-700"
-            >
-              reset this section
-            </button>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Node
-              path={[section]}
-              value={(draft as Record<string, Json>)[section] ?? null}
-              base={(base as Record<string, Json>)[section] ?? null}
-              other={getAt(doc[other] as unknown as Json, [section])}
-              onUpdate={onUpdate}
+          <div className="min-w-0 flex-1">
+            <input
+              className={cn(inputCls, "max-w-md")}
+              placeholder="Search any text on the site…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          {message && (
-            <div className="mt-4">
-              <Banner tone={message.tone}>{message.text}</Banner>
-            </div>
-          )}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-ink-900/8 pt-4">
-            <Btn variant="secondary" size="sm" onClick={resetAll} disabled={saving}>
-              Reset all {lang === "en" ? "English" : "Amharic"} text
-            </Btn>
-            <div className="flex items-center gap-2">
-              <span className={cn("text-[12.5px] font-medium", dirty ? "text-amber-700" : "text-ink-400")}>
-                {saving ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
-              </span>
-              <Btn onClick={save} disabled={saving || !dirty}>
-                Save changes <ArrowRight width={14} height={14} />
-              </Btn>
-            </div>
+          <div className="flex items-center gap-2">
+            {isStaged && <DraftChip>Draft</DraftChip>}
+            {totalEdited > 0 && <Badge tone="amber">{totalEdited} edited</Badge>}
           </div>
-        </Card>
+        </div>
+
+        {!query && <div className="mt-3 flex flex-wrap gap-1.5 xl:hidden">{sectionList(true)}</div>}
+      </Card>
+
+      <div className="grid gap-4 xl:grid-cols-[200px_minmax(0,1fr)]">
+        <aside className="hidden xl:block">
+          <div className="sticky top-6">
+            <p className="px-2.5 pb-1.5 text-[10.5px] font-bold tracking-[0.16em] text-ink-400 uppercase">Sections</p>
+            <div className="space-y-0.5">{sectionList(false)}</div>
+            <p className="mt-3 px-2.5 text-[11px] leading-snug text-ink-400">
+              {totalEdited > 0 ? `${totalEdited} field${totalEdited === 1 ? "" : "s"} differ from the original copy.` : "Every field matches the original copy."}
+            </p>
+          </div>
+        </aside>
+
+        <div className="min-w-0 space-y-4">
+          {query ? (
+            <Card
+              title={`${matches.length} match${matches.length === 1 ? "" : "es"}`}
+              description={`Results for “${query}” in ${lang === "en" ? "English" : "Amharic"}.`}
+            >
+              {matches.length === 0 ? (
+                <Banner tone="info">Nothing matched. Try a shorter word.</Banner>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {matches.map((path) => (
+                    <Node
+                      key={path.join(".")}
+                      path={path}
+                      value={getAt(value, path)}
+                      base={getAt(base, path)}
+                      other={getAt(doc[other] as unknown as Json, path)}
+                      onUpdate={onUpdate}
+                    />
+                  ))}
+                </div>
+              )}
+            </Card>
+          ) : (
+            <Card>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[15.5px] font-semibold tracking-tight text-ink-950">{labelFor([section])}</h3>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setPreview((current) => !current)}
+                    className="text-[12px] font-medium text-ink-500 underline decoration-dotted underline-offset-2 hover:text-ink-900"
+                  >
+                    {preview ? "Hide preview" : "Preview"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setValue(setAt(value, [section], (base as Record<string, Json>)[section] ?? null));
+                      setMessage(null);
+                    }}
+                    className="text-[12px] font-medium text-ink-400 underline decoration-dotted underline-offset-2 hover:text-ink-700"
+                  >
+                    reset section
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Node
+                  path={[section]}
+                  value={sectionValue}
+                  base={(base as Record<string, Json>)[section] ?? null}
+                  other={getAt(doc[other] as unknown as Json, [section])}
+                  onUpdate={onUpdate}
+                />
+              </div>
+
+              {preview && <Preview value={sectionValue} path={[section]} />}
+
+              {message && (
+                <div className="mt-4">
+                  <Banner tone={message.tone}>{message.text}</Banner>
+                </div>
+              )}
+
+              <ActionBar
+                status={
+                  <span className={cn(dirty ? "text-amber-700" : "text-ink-500")}>
+                    {saving ? "Saving…" : dirty ? "Unsaved edits" : isStaged ? "Draft saved · not live" : "Live copy"}
+                  </span>
+                }
+                detail={dirty ? "Save the draft to keep these changes." : isStaged ? "Publish from the sidebar when you are ready." : null}
+              >
+                {isStaged && (
+                  <Btn variant="ghost" size="sm" onClick={() => void discardDraft()} disabled={saving}>
+                    Discard draft
+                  </Btn>
+                )}
+                <Btn variant="secondary" size="sm" onClick={() => void resetAll()} disabled={saving}>
+                  Reset {lang === "en" ? "English" : "Amharic"}
+                </Btn>
+                <Btn size="sm" onClick={() => void save()} disabled={saving || !dirty}>
+                  {saving ? "Saving…" : "Save draft"}
+                </Btn>
+              </ActionBar>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Read-only rendering of the section, so the owner can see the words as prose. */
+function Preview({ value, path }: { value: Json; path: Path }) {
+  const rows: Array<{ label: string; text: string }> = [];
+  const walk = (node: Json, at: Path) => {
+    if (rows.length > 60) return;
+    if (Array.isArray(node)) {
+      if (node.length && node.every((item) => typeof item === "string")) {
+        rows.push({ label: labelFor(at), text: node.join(" · ") });
+        return;
+      }
+      node.forEach((item, i) => walk(item as Json, [...at, i]));
+      return;
+    }
+    if (node && typeof node === "object") {
+      for (const [key, child] of Object.entries(node)) walk(child as Json, [...at, key]);
+      return;
+    }
+    if (typeof node === "boolean" || node === null) return;
+    const text = String(node ?? "").trim();
+    if (text) rows.push({ label: labelFor(at), text });
+  };
+  walk(value, path);
+
+  return (
+    <div className="mt-5 rounded-2xl bg-[#faf9f6] p-4 ring-1 ring-ink-900/5">
+      <p className="text-[10.5px] font-bold tracking-[0.14em] text-ink-400 uppercase">As a visitor reads it</p>
+      {rows.length === 0 ? (
+        <p className="mt-2 text-[12.5px] text-ink-500">This section has no text yet.</p>
+      ) : (
+        <div className="mt-2.5 space-y-3">
+          {rows.map((row, i) => (
+            <div key={`${row.label}-${i}`}>
+              <p className="text-[10.5px] tracking-[0.1em] text-ink-400 uppercase">{row.label}</p>
+              <p className="mt-0.5 text-[13.5px] leading-relaxed text-ink-900">{row.text}</p>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

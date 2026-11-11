@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useCMS } from "../../context/CMSContext";
 import { useAuth } from "../../context/AuthContext";
 import { SECTION_KEYS, type SectionKey, type SiteConfig } from "../../lib/cms";
-import { resetDoc, saveConfig } from "../../lib/adminApi";
 import { cn } from "../../utils/cn";
-import { Banner, Btn, Card, Field, Toggle, inputCls } from "./ui";
+import { useDrafts } from "./DraftsProvider";
+import { ActionBar, Banner, Btn, Card, DraftChip, Field, Toggle, inputCls } from "./ui";
 
 const SECTION_LABELS: Record<SectionKey, string> = {
   showcase: "Our work (project carousel)",
@@ -20,18 +20,24 @@ const SECTION_LABELS: Record<SectionKey, string> = {
   cta: "Closing call to action",
 };
 
-export function SettingsPane({ onRefresh }: { onRefresh: () => void }) {
-  const { config, live, error, refresh } = useCMS();
+export function SettingsPane() {
+  const { config, live, error } = useCMS();
   const { user } = useAuth();
-  const [draft, setDraft] = useState<SiteConfig>(config);
+  const { stage, discard, draftFor } = useDrafts();
+  const staged = draftFor<SiteConfig>("config", "1");
+  const [draft, setDraft] = useState<SiteConfig>(staged ?? config);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
+  // Follow the stored draft (or the live config) unless that is exactly what is
+  // already on screen, so typing is never lost by a background refresh.
   useEffect(() => {
-    setDraft(config);
-  }, [config]);
+    const next = staged ?? config;
+    setDraft((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
+  }, [config, staged]);
 
-  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(config), [draft, config]);
+  const baseline = staged ?? config;
+  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(baseline), [draft, baseline]);
 
   function patch(changes: Partial<SiteConfig>) {
     setDraft((current) => ({ ...current, ...changes }));
@@ -42,25 +48,36 @@ export function SettingsPane({ onRefresh }: { onRefresh: () => void }) {
     setSaving(true);
     setMessage(null);
     try {
-      await saveConfig(draft);
-      await refresh();
-      onRefresh();
-      setMessage({ tone: "success", text: "Settings saved." });
+      await stage("config", "1", draft);
+      setMessage({ tone: "success", text: "Saved as a draft. Publish to change the live site." });
     } catch (err) {
-      setMessage({ tone: "error", text: err instanceof Error ? err.message : "Could not save" });
+      setMessage({ tone: "error", text: err instanceof Error ? err.message : "Could not save the draft" });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function discardDraft() {
+    if (!window.confirm("Throw away the saved settings draft? The live site keeps its current values.")) return;
+    setSaving(true);
+    try {
+      if (staged) await discard("config", "1");
+      setDraft(config);
+      setMessage({ tone: "success", text: "Draft thrown away. These are the live values again." });
+    } catch (err) {
+      setMessage({ tone: "error", text: err instanceof Error ? err.message : "Could not discard the draft" });
     } finally {
       setSaving(false);
     }
   }
 
   async function resetAllText() {
-    if (!window.confirm("Reset the English AND Amharic text back to the original copy? Project, plan and FAQ content is not affected.")) return;
+    if (!window.confirm("Stage the original English AND Amharic copy again? Publish to put it on the site. Project, plan and FAQ content is not affected.")) return;
     setSaving(true);
     try {
-      await resetDoc("en");
-      await resetDoc("am");
-      await refresh();
-      setMessage({ tone: "success", text: "Both languages are back to the original copy." });
+      await stage("copy", "en", {});
+      await stage("copy", "am", {});
+      setMessage({ tone: "success", text: "Original copy staged for both languages. Publish to restore it." });
     } catch (err) {
       setMessage({ tone: "error", text: err instanceof Error ? err.message : "Could not reset" });
     } finally {
@@ -169,6 +186,7 @@ export function SettingsPane({ onRefresh }: { onRefresh: () => void }) {
             {live ? "Connected to Supabase" : "Showing the built-in copy"}
           </span>
           <span className="text-[12px] text-ink-500">Signed in as {user?.email}</span>
+          {staged ? <DraftChip>Draft saved</DraftChip> : null}
         </div>
         {error && (
           <div className="mt-3">
@@ -183,17 +201,25 @@ export function SettingsPane({ onRefresh }: { onRefresh: () => void }) {
         </Btn>
       </Card>
 
-      <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-ink-900/8 bg-white/95 px-4 py-3 backdrop-blur">
-        <span className={cn("text-[12.5px] font-medium", dirty ? "text-amber-700" : "text-ink-400")}>
-          {saving ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
-        </span>
-        {message && (
-          <span className={cn("text-[12.5px]", message.tone === "error" ? "text-rose-700" : "text-emerald-700")}>{message.text}</span>
+      {message && <Banner tone={message.tone === "error" ? "error" : "success"}>{message.text}</Banner>}
+
+      <ActionBar
+        status={
+          <span className={cn(dirty ? "text-amber-700" : "text-ink-500")}>
+            {saving ? "Saving…" : dirty ? "Unsaved edits" : staged ? "Draft saved · not live" : "Live settings"}
+          </span>
+        }
+        detail={dirty ? "Save the draft to keep these changes." : staged ? "Publish from the sidebar when you are ready." : null}
+      >
+        {staged && (
+          <Btn variant="ghost" size="sm" onClick={() => void discardDraft()} disabled={saving}>
+            Discard draft
+          </Btn>
         )}
-        <Btn className="ml-auto" onClick={() => void save()} disabled={saving || !dirty}>
-          Save settings
+        <Btn size="sm" onClick={() => void save()} disabled={saving || !dirty}>
+          {saving ? "Saving…" : "Save draft"}
         </Btn>
-      </div>
+      </ActionBar>
     </div>
   );
 }

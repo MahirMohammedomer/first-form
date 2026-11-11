@@ -67,7 +67,8 @@ It is disabled automatically under `prefers-reduced-motion`.
 
 Sign in at the private dashboard URL — `/studio/8f3c2a91d7` by default, or whatever
 `VITE_ADMIN_PATH` is set to — with an account that exists in `auth.users` **and** in `public.admins`
-(see §6). Tabs:
+(see §6). The shell is a light sidebar (a scrollable pill row on phones) with the page title, the
+database status and the draft count always in the same place. Sections:
 
 - **Prototype requests** — every submission from the site form: name, business, contact, package,
   message, when it arrived, and a status (`new → read → replied → archived`) plus a private note.
@@ -75,9 +76,10 @@ Sign in at the private dashboard URL — `/studio/8f3c2a91d7` by default, or wha
 - **Reviews** — pending reviews first, with the star rating and the customer's own words. Approve
   (it appears on the site immediately), reject, or delete. Nothing a visitor writes is public until
   it is approved here.
-- **Pages** — the copy editor. Pick a language (English / Amharic) and a section; every heading,
-  paragraph, button label, stat, feature, step, FAQ entry and price string is editable. Blank fields
-  fall back to the bundled default, and any section can be reset to the shipped copy.
+- **Text** — the copy editor. Pick a language (English / Amharic) and a section; every heading,
+  paragraph, button label, stat, feature, step, FAQ entry and price string is editable. Search any
+  word, see a read-only preview of the section as a visitor reads it, and reset one section or a
+  whole language. Blank fields fall back to the bundled default.
 - **Images** — hero image, footer image, logo, favicon, plus project screenshots, each with separate
   English and Amharic alt text. Upload replaces the file in the public `site-images` bucket.
 - **Projects / Plans / FAQ** — add, edit, hide, reorder and delete the record-backed content, in both
@@ -85,8 +87,17 @@ Sign in at the private dashboard URL — `/studio/8f3c2a91d7` by default, or wha
 - **Settings** — phone, WhatsApp, Telegram, email, address, working hours, the offer bar
   (copy, code, deadline), section switches, and the review section's behaviour.
 
-Saving writes straight to Postgres; the public site refreshes its content on load and after any
-navigation, so a change in the dashboard is live for the next visitor without a redeploy.
+### Drafts
+
+Text, Images and Settings never write to the live tables directly. Saving stores the payload in
+`cms_drafts` — a table the public site does not read — so the website keeps showing the published
+version while a half-finished edit waits. The sidebar shows how many changes are staged; **Review &
+publish** lists them and, on confirm, copies each payload into `site_docs` / `site_images` /
+`site_config` and clears the row. **Discard** throws a draft away and the editor reloads the live
+copy. Projects, Plans and FAQ save immediately (their `visible` switch is the way to keep one hidden
+until it is ready).
+
+Published changes reach visitors on the next page load without a redeploy.
 
 ## 5. Database
 
@@ -97,6 +108,7 @@ Migrations live in `supabase/migrations/` and are already applied to the project
 | `site_docs(lang, doc jsonb)` | the editable copy for one language, nested per section |
 | `site_config(id = 1, config jsonb)` | contact details, offer, section switches, review settings |
 | `site_images(key, url, alt_en, alt_am)` | hero, footer, logo, favicon + per-project screenshots |
+| `cms_drafts(id, entity, record_key, payload)` | staged edits for Text / Images / Settings — never read by the public site |
 | `projects`, `packages`, `faqs` | record-backed content (bilingual columns, `visible`, `sort_order`) |
 | `reviews` | customer reviews, `status = pending \| approved \| rejected` |
 | `inquiries` | prototype requests from the site form |
@@ -136,10 +148,10 @@ npm test          # all three suites
 - `scripts/test/render.test.mjs` — mounts the real app in happy-dom against database-shaped fixtures
   (`scripts/test/stub-supabase.ts`) and asserts what a visitor and the owner actually see: CMS copy,
   hidden rows, approved-only reviews, the custom-quote plan, a switched-off section, the Amharic page
-  and the dashboard inbox (48 checks).
+  the dashboard inbox and the draft → publish round trip (62 checks).
 - `scripts/test/design.test.mjs` — a design lint: every colour token exists, every `group-hover/x:`
   has its `group/x` marker, no giant blur filters, the hero is gated, the admin path is unguessable,
-  unknown URLs fall through to the 404 (12 checks).
+  unknown URLs fall through to the 404 (25 checks).
 
 ## 7. Owner account
 

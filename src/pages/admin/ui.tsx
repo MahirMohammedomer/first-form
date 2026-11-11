@@ -25,12 +25,17 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-2xl border border-ink-900/8 bg-white p-5 shadow-[0_1px_2px_rgba(10,10,11,0.04)] sm:p-6", className)}>
+    <section
+      className={cn(
+        "rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_18px_40px_-30px_rgba(16,24,40,0.35)] ring-1 ring-ink-900/5 sm:p-6",
+        className,
+      )}
+    >
       {(title || actions) && (
         <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            {title && <h2 className="text-[17px] font-semibold tracking-tight text-ink-950">{title}</h2>}
-            {description && <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-ink-500">{description}</p>}
+            {title && <h2 className="text-[16.5px] font-semibold tracking-tight text-ink-950">{title}</h2>}
+            {description && <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-ink-500">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
@@ -144,42 +149,58 @@ export function Banner({ tone = "info", children }: { tone?: "info" | "error" | 
   return <div role={tone === "error" ? "alert" : "status"} className={cn("rounded-xl border px-3.5 py-2.5 text-[13px] leading-relaxed", tones[tone])}>{children}</div>;
 }
 
-/** Save bar shared by every editor: dirty state, saving state, inline message. */
-export function SaveBar({
-  dirty,
-  saving,
-  onSave,
-  onReset,
-  message,
-  resetLabel = "Reset to original",
-  saveLabel = "Save changes",
+/** Small amber chip that says "this is staged, not live". */
+export function DraftChip({ children = "Draft" }: { children?: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-amber-800 uppercase">
+      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+      {children}
+    </span>
+  );
+}
+
+/** Segmented control — used for the language switch and other either/or choices. */
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
 }: {
-  dirty: boolean;
-  saving: boolean;
-  onSave: () => void;
-  onReset?: () => void;
-  message?: { tone: "error" | "success"; text: string } | null;
-  resetLabel?: string;
-  saveLabel?: string;
+  value: T;
+  options: Array<{ value: T; label: string }>;
+  onChange: (next: T) => void;
+  label: string;
 }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex flex-wrap items-center gap-2 border-t border-ink-900/8 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-      <span className={cn("text-[12.5px] font-medium", dirty ? "text-amber-700" : "text-ink-400")}>
-        {saving ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
-      </span>
-      {message && (
-        <span className={cn("text-[12.5px]", message.tone === "error" ? "text-rose-700" : "text-emerald-700")}>{message.text}</span>
-      )}
-      <div className="ml-auto flex items-center gap-2">
-        {onReset && (
-          <Btn variant="secondary" size="sm" onClick={onReset} disabled={saving}>
-            {resetLabel}
-          </Btn>
-        )}
-        <Btn onClick={onSave} disabled={saving || !dirty} size="sm">
-          {saving ? "Saving…" : saveLabel}
-        </Btn>
-      </div>
+    <div role="group" aria-label={label} className="inline-flex rounded-full bg-ink-100/80 p-1">
+      {options.map((option) => {
+        const active = option.value === value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "h-8 rounded-full px-3.5 text-[12.5px] font-medium transition",
+              active ? "bg-white text-ink-950 shadow-[0_1px_2px_rgba(16,24,40,0.14)]" : "text-ink-500 hover:text-ink-800",
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The one action bar every editor uses: status on the left, actions on the right. */
+export function ActionBar({ status, detail, children }: { status: ReactNode; detail?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="sticky bottom-3 z-10 mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white/92 px-3.5 py-2.5 shadow-[0_12px_34px_-20px_rgba(16,24,40,0.5)] ring-1 ring-ink-900/6 backdrop-blur">
+      <span className="flex items-center gap-2 text-[12.5px] font-medium text-ink-700">{status}</span>
+      {detail && <span className="text-[12px] text-ink-500">{detail}</span>}
+      <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>
     </div>
   );
 }

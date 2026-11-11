@@ -170,6 +170,15 @@ export const TABLES: Record<string, Row[]> = {
       created_at: "2026-11-11T08:00:00.000Z",
     },
   ],
+  cms_drafts: [
+    {
+      id: "copy:en",
+      entity: "copy",
+      record_key: "en",
+      payload: { hero: { title1: "Staged headline, not live.", title2: "Online." } },
+      updated_at: "2026-11-11T09:00:00.000Z",
+    },
+  ],
   admins: [{ user_id: "00000000-0000-4000-8000-00000000dddd", email: "owner@firstform.et" }],
 };
 
@@ -187,6 +196,8 @@ class Query {
   private filters: Array<[string, unknown]> = [];
   private headOnly = false;
   private countMode = false;
+  private deleting = false;
+  private patch: Row | null = null;
 
   constructor(table: string) {
     this.table = table;
@@ -231,22 +242,27 @@ class Query {
     return Promise.resolve({ data: rows, error: null });
   }
   update(patch: Row) {
-    for (const row of TABLES[this.table] ?? []) {
-      if (this.filters.every(([column, value]) => row[column] === value)) Object.assign(row, patch);
-    }
-    return Promise.resolve({ data: null, error: null });
+    this.patch = patch;
+    return this;
   }
+  /** PostgREST builds lazily: `.delete().eq(...)` is one chain, so wait for it. */
   delete() {
-    TABLES[this.table] = (TABLES[this.table] ?? []).filter(
-      (row) => !this.filters.every(([column, value]) => row[column] === value),
-    );
-    return Promise.resolve({ data: null, error: null });
+    this.deleting = true;
+    return this;
   }
 
   private async run(single: boolean) {
     const rows = (TABLES[this.table] ?? []).filter((row) =>
       this.filters.every(([column, value]) => row[column] === value),
     );
+    if (this.deleting) {
+      TABLES[this.table] = (TABLES[this.table] ?? []).filter((row) => !rows.includes(row));
+      return { data: null, error: null, count: null };
+    }
+    if (this.patch) {
+      for (const row of rows) Object.assign(row, this.patch);
+      return { data: null, error: null, count: null };
+    }
     if (this.headOnly) return { data: null, error: null, count: rows.length };
     return { data: single ? rows[0] ?? null : rows, error: null, count: this.countMode ? rows.length : null };
   }

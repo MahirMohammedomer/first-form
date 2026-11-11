@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { ADMIN_DASH_PATH, goTo } from "../lib/adminPath";
+import { inputCls } from "./admin/ui";
 
 /** Move to the dashboard without a full page reload. */
 function goToDash() {
@@ -33,30 +34,34 @@ export function AdminLogin() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ink-50/50 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full">
-        <div className="bg-white p-8 rounded-[32px] shadow-lift border border-ink-900/10">
-          <div className="mx-auto mb-8">
-            <div className="grid h-12 w-12 place-items-center rounded-full bg-accent-500 text-white">
-              <span className="text-[24px]">F</span>
-            </div>
+    <div className="flex min-h-screen items-center justify-center bg-[#f4f5f7] px-4 py-10 sm:px-6">
+      <div className="w-full max-w-[420px]">
+        <div className="rounded-[28px] bg-white p-7 shadow-[0_30px_90px_-45px_rgba(16,24,40,0.5)] ring-1 ring-ink-900/5 sm:p-8">
+          <div className="mb-7 flex items-center gap-2.5">
+            <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-ink-950 text-[12.5px] font-bold tracking-tight text-white">FF</span>
+            <span>
+              <span className="block text-[14px] font-semibold leading-tight text-ink-950">Firstform</span>
+              <span className="block text-[11.5px] leading-tight text-ink-500">Studio</span>
+            </span>
           </div>
-          <h2 className="mb-1 text-center text-[24px] font-bold tracking-tight text-ink-950">Owner sign in</h2>
-          <p className="mt-2 text-center text-sm text-ink-500">
+          <h2 className="text-[24px] font-semibold tracking-[-0.02em] text-ink-950">Owner sign in</h2>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-500">
             Sign in to edit the website, read the requests and approve reviews.
           </p>
 
           {error && (
-            <p className="mt-4 text-sm text-red-600 bg-red-50 rounded-lg p-3 text-center">{error}</p>
+            <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-[13px] text-rose-800 ring-1 ring-rose-200">
+              {error}
+            </p>
           )}
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">
             <div>
-              <label className="block mb-1.5 text-sm font-medium text-ink-700">Email address</label>
+              <label className="mb-1.5 block text-[12.5px] font-medium text-ink-700">Email address</label>
               <input
                 type="email"
                 required
-                className="w-full h-11 rounded-xl border border-ink-200 bg-white px-4 text-ink-900 focus:border-ink-950 focus:ring-4 focus:ring-ink-950/8 focus:outline-none"
+                className={inputCls}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@business.com"
@@ -64,11 +69,11 @@ export function AdminLogin() {
               />
             </div>
             <div>
-              <label className="block mb-1.5 text-sm font-medium text-ink-700">Password</label>
+              <label className="mb-1.5 block text-[12.5px] font-medium text-ink-700">Password</label>
               <input
                 type="password"
                 required
-                className="w-full h-11 rounded-xl border border-ink-200 bg-white px-4 text-ink-900 focus:border-ink-950 focus:ring-4 focus:ring-ink-950/8 focus:outline-none"
+                className={inputCls}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={loading}

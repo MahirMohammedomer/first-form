@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCMS } from "../../context/CMSContext";
 import { FEATURE_SLOTS, IMAGE_HINTS, type SiteImage } from "../../lib/cms";
-import { isVideoFile, saveImage, uploadImage } from "../../lib/adminApi";
+import { isVideoFile, uploadImage } from "../../lib/adminApi";
 import { supabase } from "../../lib/supabase";
 import { cn } from "../../utils/cn";
-import { Banner, Btn, Card, Empty, Field, ImagePicker, inputCls } from "./ui";
+import { useDrafts } from "./DraftsProvider";
+import { Banner, Btn, Card, DraftChip, Empty, Field, ImagePicker, inputCls } from "./ui";
 
 const SLOTS: Array<{ key: string; title: string; description: string }> = [
   { key: "hero", title: "Hero image", description: "The big device mockup under the headline on the home page." },
@@ -20,29 +21,36 @@ const SLOTS: Array<{ key: string; title: string; description: string }> = [
  * over on the public site.
  */
 function FeatureCards({ images }: { images: Record<string, SiteImage> }) {
-  const { refresh } = useCMS();
+  const { drafts, stage } = useDrafts();
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ key: string; text: string; bad?: boolean } | null>(null);
 
-  useEffect(() => {
-    setUrls((current) => {
-      const next = { ...current };
-      for (const slot of FEATURE_SLOTS) {
-        if (next[slot.key] === undefined) next[slot.key] = images[slot.key]?.url ?? "";
-      }
-      return next;
-    });
-  }, [images]);
+  // A staged draft wins over the live row: what you see is what publish would put live.
+  const staged = useMemo(
+    () => Object.fromEntries(drafts.filter((row) => row.entity === "image").map((row) => [row.recordKey, row.payload as SiteImage])),
+    [drafts],
+  );
+  const shown = (key: string) => urls[key] ?? staged[key]?.url ?? images[key]?.url ?? "";
 
   async function commit(key: string, url: string) {
     setBusy(key);
     setNote(null);
     try {
-      await saveImage({ key, url, alt_en: "", alt_am: "", kind: isVideoFile(url) ? "video" : "image" });
-      await refresh();
-      setUrls((current) => ({ ...current, [key]: url }));
-      setNote({ key, text: url ? "Saved — the site uses this now." : "Cleared — the built-in design is back." });
+      const existing = staged[key] ?? images[key as keyof typeof images];
+      await stage("image", key, {
+        key,
+        url,
+        alt_en: existing?.alt_en ?? "",
+        alt_am: existing?.alt_am ?? "",
+        kind: isVideoFile(url) ? "video" : "image",
+      });
+      setUrls((current) => {
+        const next = { ...current };
+        delete next[key];
+        return next;
+      });
+      setNote({ key, text: url ? "Staged as a draft — publish to put it on the site." : "Cleared in the draft — publish to restore the built-in design." });
     } catch (err) {
       setNote({ key, text: err instanceof Error ? err.message : "Could not save", bad: true });
     } finally {
@@ -65,11 +73,11 @@ function FeatureCards({ images }: { images: Record<string, SiteImage> }) {
   return (
     <Card
       title="Feature cards"
-      description="Each card starts as a design drawn in code. Upload an image or a short looping video (MP4, WebM, MOV · up to 15 MB) to replace it — the built-in design comes back when you clear the slot."
+      description="Each card starts as a design drawn in code. Upload an image or a short looping video (MP4, WebM, MOV · up to 15 MB) to replace it — the built-in design comes back when you clear the slot. Uploads are staged as drafts until you publish."
     >
       <ul className="grid gap-3 sm:grid-cols-2">
         {FEATURE_SLOTS.map((slot, i) => {
-          const url = urls[slot.key] ?? "";
+          const url = shown(slot.key);
           const video = isVideoFile(url);
           const working = busy === slot.key;
           return (
@@ -79,13 +87,16 @@ function FeatureCards({ images }: { images: Record<string, SiteImage> }) {
                   <p className="truncate text-[13px] font-semibold text-ink-900">{slot.title}</p>
                   <p className="mt-0.5 font-mono text-[10.5px] text-ink-300">slot {i + 1}</p>
                 </div>
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
-                    url ? "bg-emerald-50 text-emerald-700" : "bg-ink-100 text-ink-500",
-                  )}
-                >
-                  {url ? (video ? "Video" : "Image") : "Built-in"}
+                <span className="flex shrink-0 items-center gap-1.5">
+                  {staged[slot.key] ? <DraftChip /> : null}
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
+                      url ? "bg-emerald-50 text-emerald-700" : "bg-ink-100 text-ink-500",
+                    )}
+                  >
+                    {url ? (video ? "Video" : "Image") : "Built-in"}
+                  </span>
                 </span>
               </div>
 
@@ -145,22 +156,24 @@ function FeatureCards({ images }: { images: Record<string, SiteImage> }) {
 }
 
 export function ImagesPane() {
-  const { images, refresh } = useCMS();
-  const [drafts, setDrafts] = useState<Record<string, SiteImage>>({});
+  const { images } = useCMS();
+  const { drafts: stagedRows, stage } = useDrafts();
+  const [edits, setEdits] = useState<Record<string, SiteImage>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [message, setMessage] = useState<{ key: string; tone: "error" | "success"; text: string } | null>(null);
   const [library, setLibrary] = useState<Array<{ name: string; url: string }>>([]);
   const [copied, setCopied] = useState<string | null>(null);
 
-  useEffect(() => {
-    setDrafts((current) => {
-      const next = { ...current };
-      for (const slot of SLOTS) {
-        if (!next[slot.key]) next[slot.key] = { ...(images[slot.key] ?? { key: slot.key, url: "", alt_en: "", alt_am: "" }) };
-      }
-      return next;
-    });
-  }, [images]);
+  const staged = useMemo(
+    () => Object.fromEntries(stagedRows.filter((row) => row.entity === "image").map((row) => [row.recordKey, row.payload as SiteImage])),
+    [stagedRows],
+  );
+
+  /** What publish would put live for this slot: the stored draft, else the live row. */
+  const source = (key: string): SiteImage => staged[key] ?? images[key] ?? { key, url: "", alt_en: "", alt_am: "" };
+
+  /** What the form shows: the owner's typing if any, otherwise the stored value. */
+  const view = (key: string): SiteImage => edits[key] ?? source(key);
 
   useEffect(() => {
     let alive = true;
@@ -185,41 +198,38 @@ export function ImagesPane() {
     };
   }, [images]);
 
-  const dirtyKeys = useMemo(
-    () =>
-      SLOTS.filter((slot) => {
-        const draft = drafts[slot.key];
-        const live = images[slot.key];
-        if (!draft) return false;
-        return (
-          (draft.url ?? "") !== (live?.url ?? "") ||
-          (draft.alt_en ?? "") !== (live?.alt_en ?? "") ||
-          (draft.alt_am ?? "") !== (live?.alt_am ?? "")
-        );
-      }).map((slot) => slot.key),
-    [drafts, images],
-  );
+  const isDirty = (key: string): boolean => {
+    const edit = edits[key];
+    if (!edit) return false;
+    const stored = source(key);
+    return (edit.url ?? "") !== (stored.url ?? "") || (edit.alt_en ?? "") !== (stored.alt_en ?? "") || (edit.alt_am ?? "") !== (stored.alt_am ?? "");
+  };
 
   async function save(key: string) {
-    const draft = drafts[key];
-    if (!draft) return;
+    const edit = edits[key];
+    if (!edit) return;
     setSaving(key);
     setMessage(null);
     try {
-      await saveImage({ key, url: draft.url ?? "", alt_en: draft.alt_en ?? "", alt_am: draft.alt_am ?? "" });
-      await refresh();
-      setMessage({ key, tone: "success", text: "Saved. The site shows the new image." });
+      await stage("image", key, { ...edit, key, kind: edit.kind ?? (isVideoFile(edit.url ?? "") ? "video" : "image") });
+      // The slot now derives from the staged row, so drop the local override.
+      setEdits((current) => {
+        const next = { ...current };
+        delete next[key];
+        return next;
+      });
+      setMessage({ key, tone: "success", text: "Staged. Publish to put it on the site." });
     } catch (err) {
-      setMessage({ key, tone: "error", text: err instanceof Error ? err.message : "Could not save" });
+      setMessage({ key, tone: "error", text: err instanceof Error ? err.message : "Could not save the draft" });
     } finally {
       setSaving(null);
     }
   }
 
   function patch(key: string, changes: Partial<SiteImage>) {
-    setDrafts((current) => ({
+    setEdits((current) => ({
       ...current,
-      [key]: { ...(current[key] ?? { key, url: "", alt_en: "", alt_am: "" }), ...changes },
+      [key]: { ...view(key), key, ...changes },
     }));
     setMessage(null);
   }
@@ -228,12 +238,13 @@ export function ImagesPane() {
     <div className="space-y-4">
       <Card
         title="Images"
-        description="Upload a replacement or paste a link. PNG, JPG, WebP, AVIF and SVG up to 5 MB. Changes apply as soon as you save the slot."
+        description="Upload a replacement or paste a link. PNG, JPG, WebP, AVIF and SVG up to 5 MB. Saving a slot stages it as a draft — publish from the sidebar when you are happy."
       >
         <div className="grid gap-4 lg:grid-cols-2">
           {SLOTS.map((slot) => {
-            const draft = drafts[slot.key];
-            const dirty = dirtyKeys.includes(slot.key);
+            const draft = view(slot.key);
+            const stagedHere = Boolean(staged[slot.key]);
+            const dirty = isDirty(slot.key);
             return (
               <div key={slot.key} className={cn("rounded-2xl border p-4", dirty ? "border-amber-300 bg-amber-50/30" : "border-ink-200")}>
                 <div className="mb-3 flex items-start justify-between gap-2">
@@ -241,7 +252,10 @@ export function ImagesPane() {
                     <h3 className="text-[14.5px] font-semibold text-ink-950">{slot.title}</h3>
                     <p className="mt-0.5 text-[12px] leading-snug text-ink-500">{slot.description}</p>
                   </div>
-                  <span className="font-mono text-[10.5px] text-ink-300">{slot.key}</span>
+                  <span className="flex items-center gap-1.5">
+                    {stagedHere ? <DraftChip /> : null}
+                    <span className="font-mono text-[10.5px] text-ink-300">{slot.key}</span>
+                  </span>
                 </div>
 
                 <ImagePicker
@@ -269,7 +283,7 @@ export function ImagesPane() {
                     ) : null}
                   </span>
                   <Btn size="sm" onClick={() => void save(slot.key)} disabled={!dirty || saving === slot.key}>
-                    {saving === slot.key ? "Saving…" : "Save image"}
+                    {saving === slot.key ? "Saving…" : "Save draft"}
                   </Btn>
                 </div>
               </div>

@@ -86,59 +86,65 @@ export function Footer() {
 
   return (
     <footer className="relative isolate overflow-hidden bg-[#f8f7f1] text-ink-900">
-      {/* soft ambient washes — no borders, nothing to click */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 82% 0%, rgba(219, 230, 255, 0.55), transparent 42%), radial-gradient(circle at 0% 60%, rgba(255, 218, 176, 0.35), transparent 45%)",
-        }}
-      />
+      {/*
+        Warm light behind the upper half only. It lives in its own wrapper that
+        stops at the top of the watercolour band, and the mask fades it to
+        nothing before that edge — so there is no boundary for the eye to catch.
+      */}
+      <div className="relative">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(75% 62% at 0% 58%, rgba(255, 216, 172, 0.5), transparent 70%), radial-gradient(60% 55% at 100% 12%, rgba(219, 230, 255, 0.5), transparent 70%)",
+            maskImage: "linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%)",
+            WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%)",
+          }}
+        />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-16 sm:px-8 sm:pt-20 lg:px-12">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <Logo className="max-w-[150px]" />
-          <LangToggle compact />
-        </div>
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-16 sm:px-8 sm:pt-20 lg:px-12">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Logo className="max-w-[150px]" />
+            <LangToggle compact />
+          </div>
 
-        <nav
-          aria-label={t.a11y.footerNav}
-          className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5"
-        >
-          {topLinks.map((link) => (
-            <a
-              key={`${link.href}-${link.label}`}
-              href={link.href}
-              className="text-[13px] font-semibold text-ink-600 transition-colors hover:text-ink-950"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="mt-14 flex flex-col items-center text-center">
-          <p className="text-[11px] font-bold tracking-[0.2em] text-accent-600 uppercase">{t.footer.eyebrow}</p>
-          <p className="mt-3 max-w-[680px] text-[clamp(1.6rem,4vw,2.15rem)] leading-[1.15] font-semibold tracking-tight text-balance text-ink-950">
-            {t.footer.headline}
-          </p>
-          <p className="mt-3 max-w-[560px] text-[14px] leading-relaxed text-ink-600">{t.footer.tagline}</p>
-          <a
-            href="#prototype"
-            className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink-950 px-5 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-ink-800"
+          <nav
+            aria-label={t.a11y.footerNav}
+            className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5"
           >
-            <Sparkle width={15} height={15} style={{ color: "#fcd34d" }} />
-            {t.footer.cta}
-            <ArrowRight width={15} height={15} />
-          </a>
-        </div>
+            {topLinks.map((link) => (
+              <a
+                key={`${link.href}-${link.label}`}
+                href={link.href}
+                className="text-[13px] font-semibold text-ink-600 transition-colors hover:text-ink-950"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
 
-        <div className="mt-14 h-px bg-ink-900/10" aria-hidden />
+          <div className="mt-14 flex flex-col items-center text-center">
+            <p className="text-[11px] font-bold tracking-[0.2em] text-accent-600 uppercase">{t.footer.eyebrow}</p>
+            <p className="mt-3 max-w-[680px] text-[clamp(1.6rem,4vw,2.15rem)] leading-[1.15] font-semibold tracking-tight text-balance text-ink-950">
+              {t.footer.headline}
+            </p>
+            <p className="mt-3 max-w-[560px] text-[14px] leading-relaxed text-ink-600">{t.footer.tagline}</p>
+            <a
+              href="#prototype"
+              className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink-950 px-5 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-ink-800"
+            >
+              <Sparkle width={15} height={15} style={{ color: "#fcd34d" }} />
+              {t.footer.cta}
+              <ArrowRight width={15} height={15} />
+            </a>
+          </div>
 
-        <div className="grid gap-9 pt-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
-          <FooterColumn title={t.footer.explore} items={menuItems} />
-          <FooterColumn title={t.footer.connect} items={connectItems} />
-          <FooterColumn title={t.footer.contact} items={contactItems} />
+          <div className="grid gap-9 pt-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
+            <FooterColumn title={t.footer.explore} items={menuItems} />
+            <FooterColumn title={t.footer.connect} items={connectItems} />
+            <FooterColumn title={t.footer.contact} items={contactItems} />
+          </div>
         </div>
       </div>
 
@@ -152,6 +158,10 @@ export function Footer() {
             src={images.footer?.url || "/footer-watercolor.webp"}
             alt=""
             className="h-full w-full object-cover object-bottom"
+            style={{
+              maskImage: "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%)",
+              WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%)",
+            }}
             draggable={false}
             onError={(e) => {
               const img = e.currentTarget;
