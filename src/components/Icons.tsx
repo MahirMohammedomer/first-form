@@ -206,3 +206,20 @@ export const MapPin = (props: P) => (
     <circle cx="12" cy="10" r="3" />
   </svg>
 );
+
+/** Solid star — used for review ratings. Pass `filled={false}` for the outline. */
+export const Star = ({ filled = true, ...props }: P & { filled?: boolean }) => (
+  <svg
+    width={20}
+    height={20}
+    viewBox="0 0 24 24"
+    fill={filled ? "currentColor" : "none"}
+    stroke="currentColor"
+    strokeWidth={1.6}
+    strokeLinejoin="round"
+    aria-hidden
+    {...props}
+  >
+    <path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95L12 2.6z" />
+  </svg>
+);

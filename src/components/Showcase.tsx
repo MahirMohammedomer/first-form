@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
-import { useLang } from "../context/LanguageContext";
-import { PROJECTS } from "../i18n";
+import { useSite } from "../lib/useSite";
+import { fill } from "../lib/links";
+import { localized } from "../lib/cms";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./ui";
 import { ArrowUpRight, Smartphone } from "./Icons";
@@ -50,7 +51,41 @@ function useLiveShot(url: string) {
   return { src, status, onLoad, onError };
 }
 
-function LiveShot({ url, name, accent }: { url: string; name: string; accent: string }) {
+function Fallback({ name, host }: { name: string; host: string }) {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-ink-950 text-xl font-semibold text-white shadow-lift">
+        {name.charAt(0)}
+      </span>
+      <p className="text-lg font-semibold tracking-tight text-ink-900">{name}</p>
+      <p className="text-[13px] text-ink-500">{host}</p>
+    </div>
+  );
+}
+
+/** A screenshot uploaded by the owner in the dashboard. */
+function UploadedShot({ image, name, host, alt, accent }: { image: string; name: string; host: string; alt: string; accent: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className={cn("relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-br", accent)}>
+      {failed ? (
+        <Fallback name={name} host={host} />
+      ) : (
+        <img
+          src={image}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover object-top"
+        />
+      )}
+    </div>
+  );
+}
+
+/** The automatic live capture of the project's own URL. */
+function LiveShot({ url, name, alt, accent }: { url: string; name: string; alt: string; accent: string }) {
   const { src, status, onLoad, onError } = useLiveShot(url);
   const host = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
@@ -60,7 +95,7 @@ function LiveShot({ url, name, accent }: { url: string; name: string; accent: st
       {src && status !== "failed" && (
         <img
           src={src}
-          alt={`Screenshot of the ${name} website`}
+          alt={alt}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
@@ -74,23 +109,15 @@ function LiveShot({ url, name, accent }: { url: string; name: string; accent: st
           )}
         />
       )}
-      {status === "failed" && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-ink-950 text-xl font-semibold text-white shadow-lift">
-            {name.charAt(0)}
-          </span>
-          <p className="text-lg font-semibold tracking-tight text-ink-900">{name}</p>
-          <p className="text-[13px] text-ink-500">{host}</p>
-        </div>
-      )}
+      {status === "failed" && <Fallback name={name} host={host} />}
     </div>
   );
 }
 
 export function Showcase() {
-  const { t } = useLang();
+  const { t, lang, projects } = useSite();
   const scroller = useRef<HTMLDivElement>(null);
-  const mid = (PROJECTS.length - 1) / 2;
+  const visible = projects.filter((p) => p.visible).sort((a, b) => a.sort_order - b.sort_order);
 
   // Open on the two centre projects instead of the far-left card.
   useEffect(() => {
@@ -117,7 +144,11 @@ export function Showcase() {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("resize", center);
     };
-  }, []);
+  }, [visible.length]);
+
+  if (!visible.length) return null;
+
+  const mid = (visible.length - 1) / 2;
 
   return (
     <section id="work" className="scroll-mt-24 bg-ink-50/70 py-20 sm:py-28">
@@ -135,12 +166,16 @@ export function Showcase() {
               ref={scroller}
               className="no-scrollbar flex snap-x items-end gap-0 overflow-x-auto overscroll-x-contain px-5 pt-10 pb-16 touch-pan-x scroll-px-5 sm:px-8 sm:scroll-px-8"
             >
-              {PROJECTS.map((p, i) => {
-                const copy = t.showcase.projects[i];
+              {visible.map((p, i) => {
+                const name = localized(p, "name", lang);
+                const category = localized(p, "category", lang);
+                const desc = localized(p, "description", lang);
+                const host = p.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
                 const offset = i - mid;
                 const angle = offset * 3;
                 const lift = Math.max(0, Math.abs(offset) - 0.5) * 10;
                 const z = Math.round(30 - Math.abs(offset) * 4);
+                const shotAlt = fill(t.showcase.shotAlt, { name }) || name;
 
                 return (
                   <a
@@ -149,7 +184,7 @@ export function Showcase() {
                     href={p.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${t.showcase.visit}: ${p.name}`}
+                    aria-label={`${t.showcase.visit}: ${name}`}
                     style={
                       {
                         "--angle": `${angle}deg`,
@@ -164,7 +199,11 @@ export function Showcase() {
                       "hover:z-30 hover:rotate-0 hover:-translate-y-1 hover:shadow-lift",
                     )}
                   >
-                    <LiveShot url={p.url} name={p.name} accent={p.accent} />
+                    {p.image_url ? (
+                      <UploadedShot image={p.image_url} name={name} host={host} alt={shotAlt} accent={p.accent} />
+                    ) : (
+                      <LiveShot url={p.url} name={name} alt={shotAlt} accent={p.accent} />
+                    )}
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/20 to-transparent" aria-hidden />
 
                     <div className="absolute top-4 right-4">
@@ -178,9 +217,9 @@ export function Showcase() {
                     </div>
 
                     <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">{copy.category}</p>
-                      <h3 className="mt-1.5 text-[20px] font-semibold leading-tight tracking-tight sm:text-[22px]">{p.name}</h3>
-                      <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-white/80">{copy.desc}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">{category}</p>
+                      <h3 className="mt-1.5 text-[20px] font-semibold leading-tight tracking-tight sm:text-[22px]">{name}</h3>
+                      <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-white/80">{desc}</p>
                       <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-white">
                         {t.showcase.visit}
                         <ArrowUpRight width={15} height={15} className="transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

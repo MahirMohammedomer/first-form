@@ -1,16 +1,19 @@
-import { useLang } from "../context/LanguageContext";
+import { useSite } from "../lib/useSite";
+import { fill, holidayGreeting, holidayName } from "../lib/links";
 import { useOffer } from "../context/OfferContext";
 import { CountdownInline } from "./Countdown";
 import { ArrowRight } from "./Icons";
 
 /** Slim announcement bar shown above the navbar while a holiday offer is live. */
 export function OfferBar() {
-  const { t, lang } = useLang();
+  const { t } = useSite();
   const { offer, remaining } = useOffer();
   if (!offer) return null;
 
-  const h = offer.holiday;
-  const headline = offer.phase === "pre" ? t.offer.preTitle(h.name[lang]) : t.offer.duringTitle(h.greeting[lang]);
+  const headline =
+    offer.phase === "pre"
+      ? fill(t.offer.preTitle, { holiday: holidayName(t, offer.holiday.id) })
+      : fill(t.offer.duringTitle, { greeting: holidayGreeting(t, offer.holiday.id) });
 
   return (
     <a

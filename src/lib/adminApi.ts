@@ -1,0 +1,138 @@
+import { supabase } from "./supabase";
+import type { Faq, Inquiry, Package, Project, Review, SiteConfig, SiteImage } from "./cms";
+
+/** Every write in the dashboard goes through here, so errors surface in one shape. */
+function db() {
+  if (!supabase) throw new Error("Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local.");
+  return supabase;
+}
+
+async function run(promise: PromiseLike<{ error: { message: string } | null }>): Promise<void> {
+  const { error } = await promise;
+  if (error) throw new Error(error.message);
+}
+
+/* ------------------------------------------------------------------- copy */
+
+export async function saveDoc(lang: "en" | "am", doc: unknown): Promise<void> {
+  await run(db().from("site_docs").update({ doc }).eq("lang", lang));
+}
+
+export async function resetDoc(lang: "en" | "am"): Promise<void> {
+  await run(db().from("site_docs").update({ doc: {} }).eq("lang", lang));
+}
+
+export async function saveConfig(config: SiteConfig): Promise<void> {
+  await run(db().from("site_config").update({ config }).eq("id", 1));
+}
+
+export async function saveDocForBothLanguages(docs: { en: unknown; am: unknown }): Promise<void> {
+  await run(db().from("site_docs").update({ doc: docs.en }).eq("lang", "en"));
+  await run(db().from("site_docs").update({ doc: docs.am }).eq("lang", "am"));
+}
+
+/* ----------------------------------------------------------------- images */
+
+export async function saveImage(row: Pick<SiteImage, "key"> & Partial<SiteImage>): Promise<void> {
+  await run(db().from("site_images").upsert(row, { onConflict: "key" }));
+}
+
+const EXT: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/avif": "avif",
+  "image/svg+xml": "svg",
+};
+
+/** Upload a file to the public `site-images` bucket and return its public URL. */
+export async function uploadImage(file: File, prefix: string): Promise<string> {
+  const client = db();
+  if (file.size > 5 * 1024 * 1024) throw new Error("That file is larger than 5 MB. Please compress it first.");
+  const ext = EXT[file.type] ?? file.name.split(".").pop()?.toLowerCase() ?? "png";
+  const safePrefix = prefix.replace(/[^a-z0-9-]/gi, "-").toLowerCase();
+  const path = `${safePrefix}-${Date.now()}.${ext}`;
+
+  const { error } = await client.storage.from("site-images").upload(path, file, {
+    cacheControl: "3600",
+    upsert: true,
+    contentType: file.type,
+  });
+  if (error) throw new Error(error.message);
+
+  const { data } = client.storage.from("site-images").getPublicUrl(path);
+  return data.publicUrl;
+}
+
+/* ---------------------------------------------------------------- records */
+
+export async function saveProject(row: Project): Promise<void> {
+  await run(db().from("projects").upsert(row, { onConflict: "id" }));
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  await run(db().from("projects").delete().eq("id", id));
+}
+
+export async function savePackage(row: Package): Promise<void> {
+  await run(db().from("packages").upsert(row, { onConflict: "id" }));
+}
+
+export async function deletePackage(id: string): Promise<void> {
+  await run(db().from("packages").delete().eq("id", id));
+}
+
+export async function saveFaq(row: Faq): Promise<void> {
+  await run(db().from("faqs").upsert(row, { onConflict: "id" }));
+}
+
+export async function deleteFaq(id: string): Promise<void> {
+  await run(db().from("faqs").delete().eq("id", id));
+}
+
+/* ------------------------------------------------------------ submissions */
+
+export async function updateInquiry(id: string, patch: Partial<Inquiry>): Promise<void> {
+  await run(db().from("inquiries").update(patch).eq("id", id));
+}
+
+export async function deleteInquiry(id: string): Promise<void> {
+  await run(db().from("inquiries").delete().eq("id", id));
+}
+
+export async function updateReview(id: string, patch: Partial<Review>): Promise<void> {
+  await run(db().from("reviews").update(patch).eq("id", id));
+}
+
+export async function deleteReview(id: string): Promise<void> {
+  await run(db().from("reviews").delete().eq("id", id));
+}
+
+export async function setReviewStatus(id: string, status: Review["status"]): Promise<void> {
+  await updateReview(id, {
+    status,
+    approved_at: status === "approved" ? new Date().toISOString() : null,
+  });
+}
+
+/* ------------------------------------------------------------------- read */
+
+export async function fetchInquiries(): Promise<Inquiry[]> {
+  const { data, error } = await db()
+    .from("inquiries")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Inquiry[];
+}
+
+export async function fetchReviews(): Promise<Review[]> {
+  const { data, error } = await db()
+    .from("reviews")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Review[];
+}

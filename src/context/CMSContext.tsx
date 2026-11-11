@@ -1,185 +1,170 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { dict, type Dict, type Lang } from "../i18n";
+import { supabase, supabaseConfigured } from "../lib/supabase";
 import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import { supabase } from "../lib/supabase";
+  DEFAULT_CONFIG,
+  DEFAULT_IMAGES,
+  defaultFaqs,
+  defaultPackages,
+  defaultProjects,
+  mergeConfig,
+  mergeDoc,
+  type Faq,
+  type Package,
+  type Project,
+  type SiteConfig,
+  type SiteImage,
+} from "../lib/cms";
 
-interface ContentItem {
-  key: string;
-  lang: string;
-  value: string;
-  group_label: string;
-  field_type: string;
-  sort_order: number;
+export interface CmsSeed {
+  docs?: Partial<Record<Lang, unknown>>;
+  config?: unknown;
+  images?: SiteImage[];
+  projects?: Project[];
+  packages?: Package[];
+  faqs?: Faq[];
 }
 
-interface Project {
-  id: string;
-  title: string;
-  category_en: string;
-  category_am: string;
-  description_en: string;
-  description_am: string;
-  url: string;
-  image_url: string | null;
-  palette: string;
-  accent: string;
-  featured: boolean;
-  visible: boolean;
-  sort_order: number;
-}
-
-interface Package {
-  id: string;
-  slug: string;
-  name_en: string;
-  name_am: string;
-  price_etb: number | null;
-  price_note_en: string;
-  price_note_am: string;
-  summary_en: string;
-  summary_am: string;
-  features: any;
-  featured: boolean;
-  visible: boolean;
-  sort_order: number;
-}
-
-interface FAQ {
-  id: string;
-  question_en: string;
-  question_am: string;
-  answer_en: string;
-  answer_am: string;
-  visible: boolean;
-  sort_order: number;
-}
-
-interface SiteSettings {
-  id: number;
-  brand: string;
-  tagline_en: string;
-  tagline_am: string;
-  email: string;
-  phone: string;
-  whatsapp: string;
-  telegram: string;
-  city: string;
-  address_en: string;
-  address_am: string;
-  renewal_note_en: string;
-  renewal_note_am: string;
-  payment_terms_en: string;
-  payment_terms_am: string;
-  announcement_en: string;
-  announcement_am: string;
-  theme: any;
-  layout: any;
-  numbers: any;
-  links: any;
-  copy: any;
-}
-
-interface CMSCtx {
-  content: ContentItem[];
+interface CmsValue {
+  /** true once the first fetch (or the offline fallback) has settled */
+  ready: boolean;
+  /** last database error, if any — the site keeps rendering the bundled copy */
+  error: string | null;
+  /** true when the backend answered and the content came from it */
+  live: boolean;
+  /** merged copy per language: database document over `src/i18n.ts` defaults */
+  doc: Record<Lang, Dict>;
+  /** raw documents exactly as stored (used by the editor to show what's custom) */
+  raw: Record<Lang, unknown>;
+  config: SiteConfig;
+  images: Record<string, SiteImage>;
   projects: Project[];
   packages: Package[];
-  faqs: FAQ[];
-  settings: SiteSettings | null;
-  loading: boolean;
-  error: string | null;
+  faqs: Faq[];
+  refresh: () => Promise<void>;
 }
 
-const Ctx = createContext<CMSCtx | null>(null);
+const Ctx = createContext<CmsValue | null>(null);
 
-export function CMSProvider({ children }: { children: ReactNode }) {
-  const [content, setContent] = useState<ContentItem[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [packages, setPackages] = useState<Package[]>([]);
-  const [faqs, setFaqs] = useState<FAQ[]>([]);
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [loading, setLoading] = useState(true);
+const fallbackImages = (): Record<string, SiteImage> =>
+  Object.fromEntries(DEFAULT_IMAGES.map((image) => [image.key, image]));
+
+const fallbackDoc = (): Record<Lang, Dict> => ({ en: dict.en, am: dict.am });
+
+/**
+ * `preload` lets a host (or a test) hand the provider database-shaped data and
+ * skip the network fetch entirely.
+ */
+export function CMSProvider({ children, preload }: { children: ReactNode; preload?: CmsSeed }) {
+  const seeded = Boolean(preload);
+  const [ready, setReady] = useState(Boolean(preload) || !supabaseConfigured);
   const [error, setError] = useState<string | null>(null);
+  const [live, setLive] = useState(Boolean(preload));
+  const [docs, setDocs] = useState<Record<Lang, Dict>>(() =>
+    preload?.docs ? { en: mergeDoc(dict.en, preload.docs.en), am: mergeDoc(dict.am, preload.docs.am) } : fallbackDoc(),
+  );
+  const [raw, setRaw] = useState<Record<Lang, unknown>>({ en: preload?.docs?.en ?? {}, am: preload?.docs?.am ?? {} });
+  const [config, setConfig] = useState<SiteConfig>(() => (preload?.config ? mergeConfig(DEFAULT_CONFIG, preload.config) : DEFAULT_CONFIG));
+  const [images, setImages] = useState<Record<string, SiteImage>>(() => {
+    if (!preload?.images?.length) return fallbackImages();
+    const next = fallbackImages();
+    for (const row of preload.images) next[row.key] = { ...next[row.key], ...row };
+    return next;
+  });
+  const [projects, setProjects] = useState<Project[]>(() => preload?.projects?.length ? preload.projects : defaultProjects());
+  const [packages, setPackages] = useState<Package[]>(() => preload?.packages?.length ? preload.packages : defaultPackages());
+  const [faqs, setFaqs] = useState<Faq[]>(() => preload?.faqs?.length ? preload.faqs : defaultFaqs());
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        setLoading(true);
-        const [lang] = [
-          typeof window !== "undefined"
-            ? (window.localStorage.getItem("firstform-lang") as "en" | "am") ||
-              (window.navigator.language?.toLowerCase().startsWith("am")
-                ? "am"
-                : "en")
-            : "en",
-        ];
-
-        const [
-          contentRes,
-          projectsRes,
-          packagesRes,
-          faqsRes,
-          settingsRes,
-        ] = await Promise.all([
-          supabase
-            .from("site_content")
-            .select("*")
-            .eq("lang", lang)
-            .order("sort_order", { ascending: true }),
-          supabase
-            .from("projects")
-            .select("*")
-            .eq("visible", true)
-            .order("sort_order", { ascending: true }),
-          supabase
-            .from("packages")
-            .select("*")
-            .eq("visible", true)
-            .order("sort_order", { ascending: true }),
-          supabase.from("faqs").select("*").eq("visible", true).order("sort_order", { ascending: true }),
-          supabase.from("site_settings").select("*").eq("id", 1).single(),
-        ]);
-
-        if (!cancelled) {
-          setContent(contentRes.data || []);
-          setProjects(projectsRes.data || []);
-          setPackages(packagesRes.data || []);
-          setFaqs(faqsRes.data || []);
-          setSettings(settingsRes.data || null);
-          setError(null);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load CMS content");
-          console.error("CMS load error", err);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+  const refresh = useCallback(async () => {
+    if (!supabase) {
+      setReady(true);
+      return;
     }
 
-    load();
-    return () => {
-      cancelled = true;
-    };
+    try {
+      const [docRows, configRow, imageRows, projectRows, packageRows, faqRows] = await Promise.all([
+        supabase.from("site_docs").select("lang, doc"),
+        supabase.from("site_config").select("config").eq("id", 1).maybeSingle(),
+        supabase.from("site_images").select("key, url, alt_en, alt_am"),
+        supabase.from("projects").select("*").order("sort_order", { ascending: true }),
+        supabase.from("packages").select("*").order("sort_order", { ascending: true }),
+        supabase.from("faqs").select("*").order("sort_order", { ascending: true }),
+      ]);
+
+      const firstError =
+        docRows.error?.message ||
+        configRow.error?.message ||
+        imageRows.error?.message ||
+        projectRows.error?.message ||
+        packageRows.error?.message ||
+        faqRows.error?.message ||
+        null;
+
+      if (firstError) {
+        setError(firstError);
+      } else {
+        setError(null);
+        setLive(true);
+      }
+
+      // ---- copy --------------------------------------------------------
+      const stored: Record<string, unknown> = {};
+      for (const row of (docRows.data ?? []) as Array<{ lang: string; doc: unknown }>) {
+        if (row.lang === "en" || row.lang === "am") stored[row.lang] = row.doc ?? {};
+      }
+      setRaw({ en: stored.en ?? {}, am: stored.am ?? {} });
+      setDocs({
+        en: mergeDoc(dict.en, stored.en),
+        am: mergeDoc(dict.am, stored.am),
+      });
+
+      // ---- config & images ---------------------------------------------
+      if (configRow.data) setConfig(mergeConfig(DEFAULT_CONFIG, configRow.data.config));
+
+      if (imageRows.data && imageRows.data.length) {
+        const next = fallbackImages();
+        for (const row of imageRows.data as SiteImage[]) next[row.key] = { ...next[row.key], ...row };
+        setImages(next);
+      }
+
+      // ---- records -----------------------------------------------------
+      if (projectRows.data && projectRows.data.length) setProjects(projectRows.data as Project[]);
+      if (packageRows.data && packageRows.data.length) setPackages(packageRows.data as Package[]);
+      if (faqRows.data && faqRows.data.length) setFaqs(faqRows.data as Faq[]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not reach the content database");
+    } finally {
+      setReady(true);
+    }
   }, []);
 
-  const value = useMemo<CMSCtx>(
-    () => ({ content, projects, packages, faqs, settings, loading, error }),
-    [content, projects, packages, faqs, settings, loading, error],
+  useEffect(() => {
+    if (seeded) return;
+    void refresh();
+  }, [refresh, seeded]);
+
+  const value = useMemo<CmsValue>(
+    () => ({
+      ready,
+      error,
+      live,
+      doc: docs,
+      raw,
+      config,
+      images,
+      projects,
+      packages,
+      faqs,
+      refresh,
+    }),
+    [ready, error, live, docs, raw, config, images, projects, packages, faqs, refresh],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-export function useCMS() {
+export function useCMS(): CmsValue {
   const ctx = useContext(Ctx);
-  if (!ctx) throw new Error("useCMS must be used within CMSProvider");
+  if (!ctx) throw new Error("useCMS must be used inside <CMSProvider>");
   return ctx;
 }

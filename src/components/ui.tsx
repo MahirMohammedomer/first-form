@@ -1,9 +1,8 @@
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { cn } from "../utils/cn";
 import { ArrowRight, PhoneIcon, TelegramIcon, WhatsAppIcon } from "./Icons";
-import { CONTACT, tgLink, waLink } from "../i18n";
-import { useLang } from "../context/LanguageContext";
 import { useOffer } from "../context/OfferContext";
+import { useSite } from "../lib/useSite";
 
 type Variant = "primary" | "secondary" | "ghost" | "whatsapp" | "telegram" | "white";
 type Size = "sm" | "md" | "lg";
@@ -50,10 +49,10 @@ export function Button({ variant = "primary", size = "md", className, children, 
 }
 
 export function WhatsAppButton({ size = "md", className, children }: { size?: Size; className?: string; children?: ReactNode }) {
-  const { lang, t } = useLang();
+  const { t, wa } = useSite();
   const { offer } = useOffer();
   return (
-    <Button variant="whatsapp" size={size} href={waLink(lang, offer?.code)} target="_blank" rel="noopener noreferrer" className={className}>
+    <Button variant="whatsapp" size={size} href={wa(offer?.code)} target="_blank" rel="noopener noreferrer" className={className}>
       <WhatsAppIcon width={18} height={18} />
       {children ?? t.hero.whatsapp}
     </Button>
@@ -61,10 +60,10 @@ export function WhatsAppButton({ size = "md", className, children }: { size?: Si
 }
 
 export function TelegramButton({ size = "md", className, children, variant = "telegram" }: { size?: Size; className?: string; children?: ReactNode; variant?: Variant }) {
-  const { t, lang } = useLang();
+  const { t, tg } = useSite();
   const { offer } = useOffer();
   return (
-    <Button variant={variant} size={size} href={tgLink(lang, offer?.code)} target="_blank" rel="noopener noreferrer" className={className}>
+    <Button variant={variant} size={size} href={tg(offer?.code)} target="_blank" rel="noopener noreferrer" className={className}>
       <TelegramIcon width={18} height={18} />
       {children ?? t.hero.telegram}
     </Button>
@@ -72,11 +71,11 @@ export function TelegramButton({ size = "md", className, children, variant = "te
 }
 
 export function CallButton({ size = "md", className, variant = "secondary" }: { size?: Size; className?: string; variant?: Variant }) {
-  const { t } = useLang();
+  const { t, contact, tel } = useSite();
   return (
-    <Button variant={variant} size={size} href={`tel:${CONTACT.phoneIntl}`} className={className}>
+    <Button variant={variant} size={size} href={tel} className={className}>
       <PhoneIcon width={17} height={17} />
-      {t.hero.call} {CONTACT.phoneDisplay}
+      {t.hero.call} {contact.phoneDisplay}
     </Button>
   );
 }

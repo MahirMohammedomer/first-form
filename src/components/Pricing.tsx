@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useLang } from "../context/LanguageContext";
 import { useOffer } from "../context/OfferContext";
-import { fmtETB, tgLink, waLink } from "../i18n";
+import { useSite } from "../lib/useSite";
+import { fill, holidayGreeting, holidayName } from "../lib/links";
+import { fmtETB, localized, localizedList } from "../lib/cms";
 import { Reveal } from "./Reveal";
 import { Button, SectionHeader } from "./ui";
 import { Check, Sparkle, Gift, Copy, WhatsAppIcon, TelegramIcon, Shield } from "./Icons";
@@ -9,12 +10,15 @@ import { CountdownBoxes } from "./Countdown";
 import { cn } from "../utils/cn";
 
 function OfferStrip() {
-  const { t, lang } = useLang();
+  const { t, wa, tg } = useSite();
   const { offer, remaining } = useOffer();
   const [copied, setCopied] = useState(false);
   if (!offer) return null;
-  const h = offer.holiday;
-  const headline = offer.phase === "pre" ? t.offer.preTitle(h.name[lang]) : h.greeting[lang];
+
+  const headline =
+    offer.phase === "pre"
+      ? fill(t.offer.preTitle, { holiday: holidayName(t, offer.holiday.id) })
+      : fill(t.offer.duringTitle, { greeting: holidayGreeting(t, offer.holiday.id) });
 
   const copy = async () => {
     try {
@@ -22,7 +26,7 @@ function OfferStrip() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      /* clipboard unavailable — code is still visible */
+      /* clipboard unavailable code is still visible */
     }
   };
 
@@ -49,7 +53,7 @@ function OfferStrip() {
 
             <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
               <a
-                href={waLink(lang, offer.code)}
+                href={wa(offer.code)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#25d366] px-6 text-[15px] font-medium text-white shadow-[0_8px_24px_-8px_rgba(37,211,102,0.6)] transition-all hover:bg-[#1fbf5b] active:scale-[0.98]"
@@ -57,7 +61,7 @@ function OfferStrip() {
                 <WhatsAppIcon width={18} height={18} /> {t.offer.claimWa}
               </a>
               <a
-                href={tgLink(lang, offer.code)}
+                href={tg(offer.code)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white/10 px-6 text-[15px] font-medium text-white ring-1 ring-white/20 transition-all hover:bg-white/15 active:scale-[0.98]"
@@ -97,7 +101,7 @@ function OfferStrip() {
                   className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-medium text-ink-950 transition hover:bg-ink-100"
                 >
                   {copied ? <Check width={14} height={14} /> : <Copy width={14} height={14} />}
-                  {copied ? "✓" : "Copy"}
+                  {copied ? t.offer.copied : t.offer.copy}
                 </button>
               </div>
               <p className="mt-2 text-[12px] text-white/50">{t.offer.codeHint}</p>
@@ -110,9 +114,26 @@ function OfferStrip() {
 }
 
 export function Pricing() {
-  const { t, lang } = useLang();
+  const { t, lang, packages, wa, tg } = useSite();
   const { offer, price, saving } = useOffer();
-  const h = offer?.holiday;
+
+  const plans = packages
+    .filter((p) => p.visible)
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((p) => ({
+      id: p.id,
+      name: localized(p, "name", lang),
+      amount: p.amount ?? 0,
+      price: localized(p, "price", lang) || (p.amount ? fmtETB(p.amount) : ""),
+      currency: localized(p, "currency", lang),
+      desc: localized(p, "description", lang),
+      cta: localized(p, "cta", lang),
+      features: localizedList(p, "features", lang),
+      popular: p.featured,
+      custom: p.amount === null || p.amount === 0,
+    }));
+
+  if (!plans.length) return null;
 
   return (
     <section id="pricing" className="relative scroll-mt-24 overflow-hidden bg-ink-50/70 py-20 sm:py-28">
@@ -122,21 +143,25 @@ export function Pricing() {
           <SectionHeader
             eyebrow={offer ? `${t.offer.label} · ${t.offer.off}` : t.pricing.eyebrow}
             title={offer ? t.offer.pricingTitle : t.pricing.title}
-            subtitle={offer && h ? t.offer.pricingSubtitle(h.name[lang]) : t.pricing.subtitle}
+            subtitle={
+              offer
+                ? fill(t.offer.pricingSubtitle, { holiday: holidayName(t, offer.holiday.id) })
+                : t.pricing.subtitle
+            }
           />
         </Reveal>
 
         <OfferStrip />
 
         <div className={cn("no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pt-5 pb-4 sm:-mx-8 sm:gap-5 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:items-stretch lg:snap-none lg:overflow-visible lg:p-0", offer ? "mt-6 sm:mt-8" : "mt-14 sm:mt-16")}>
-          {t.pricing.plans.map((plan, i) => {
-            const popular = i === 0;
-            const custom = i === 2;
+          {plans.map((plan, i) => {
+            const popular = plan.popular;
+            const custom = plan.custom;
             const discounted = offer && plan.amount > 0 ? price(plan.amount) : null;
             const saved = offer && plan.amount > 0 ? saving(plan.amount) : 0;
-            const bonuses = offer ? t.offer.bonuses[i] : [];
+            const bonuses = offer ? (t.offer.bonuses[i] ?? []) : [];
             return (
-              <Reveal key={plan.name} delay={i * 110} dir="scale" className="h-full w-[84vw] max-w-[360px] shrink-0 snap-center sm:w-[56vw] md:w-[42vw] lg:w-auto lg:max-w-none lg:shrink">
+              <Reveal key={plan.id} delay={i * 110} dir="scale" className="h-full w-[84vw] max-w-[360px] shrink-0 snap-center sm:w-[56vw] md:w-[42vw] lg:w-auto lg:max-w-none lg:shrink">
                 <article
                   className={cn(
                     "relative flex h-full flex-col rounded-[28px] p-7 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:p-8",
@@ -190,7 +215,7 @@ export function Pricing() {
                   <p className={cn("mt-3 text-[15px] leading-relaxed", popular ? "text-white/60" : "text-ink-500")}>{plan.desc}</p>
 
                   <Button
-                    href={custom ? tgLink(lang, offer?.code) : waLink(lang, offer?.code)}
+                    href={custom ? tg(offer?.code) : wa(offer?.code)}
                     target="_blank"
                     rel="noopener noreferrer"
                     variant={popular ? "white" : "primary"}

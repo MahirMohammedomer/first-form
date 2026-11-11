@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { useLang } from "../context/LanguageContext";
-import { CONTACT } from "../i18n";
+import { useSite } from "../lib/useSite";
 import { LangToggle, Logo } from "./Navbar";
 import { ArrowRight, MapPin, PhoneIcon, Sparkle, TelegramIcon, WhatsAppIcon } from "./Icons";
 
@@ -257,7 +256,7 @@ function FooterColumn({ title, items }: { title: string; items: FooterItem[] }) 
 }
 
 export function Footer() {
-  const { t } = useLang();
+  const { t, contact, wa, tg, tel, images } = useSite();
 
   const topLinks: FooterItem[] = [
     { href: "#work", label: t.nav.work },
@@ -265,6 +264,7 @@ export function Footer() {
     { href: "#pricing", label: t.nav.pricing },
     { href: "#why", label: t.nav.why },
     { href: "#faq", label: t.nav.faq },
+    { href: "#reviews", label: t.reviews.eyebrow },
     { href: "#contact", label: t.nav.contact },
   ];
 
@@ -274,24 +274,25 @@ export function Footer() {
     { href: "#pricing", label: t.nav.pricing },
     { href: "#why", label: t.nav.why },
     { href: "#faq", label: t.nav.faq },
+    { href: "#reviews", label: t.reviews.eyebrow },
   ];
 
   const connectItems: FooterItem[] = [
     {
-      href: CONTACT.whatsapp,
-      label: "WhatsApp",
+      href: wa(),
+      label: t.footer.whatsapp,
       external: true,
       icon: <WhatsAppIcon width={14} height={14} style={{ color: "#25d366" }} />,
     },
     {
-      href: CONTACT.telegram,
-      label: "Telegram",
+      href: tg(),
+      label: t.footer.telegram,
       external: true,
       icon: <TelegramIcon width={14} height={14} style={{ color: "#2aabee" }} />,
     },
     {
-      href: `tel:${CONTACT.phoneIntl}`,
-      label: CONTACT.phoneDisplay,
+      href: tel,
+      label: contact.phoneDisplay,
       icon: <PhoneIcon width={14} height={14} style={{ color: "#2f56d6" }} />,
     },
   ];
@@ -324,7 +325,7 @@ export function Footer() {
           <LangToggle compact />
         </div>
 
-        <nav aria-label="Footer" style={topLinksStyle}>
+        <nav aria-label={t.a11y.footerNav} style={topLinksStyle}>
           {topLinks.map((link) => (
             <a key={`${link.href}-${link.label}`} href={link.href} style={topLinkStyle}>
               {link.label}
@@ -353,11 +354,11 @@ export function Footer() {
       </div>
 
       <div style={artBandStyle}>
-        <img src="/footer-watercolor.jpg" alt="" aria-hidden style={watercolorImageStyle} />
+        <img src={images.footer?.url || "/footer-watercolor.jpg"} alt={t.images.footerAlt || ""} aria-hidden={!t.images.footerAlt} style={watercolorImageStyle} />
         <div style={artFadeStyle} aria-hidden />
         <div style={bandGlowStyle} aria-hidden />
         <div style={wordmarkStyle} aria-hidden>
-          Firstform
+          {t.footer.wordmark}
         </div>
 
         <div style={legalRowStyle}>

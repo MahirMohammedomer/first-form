@@ -1,4 +1,5 @@
-import { useLang } from "../context/LanguageContext";
+import { useSite } from "../lib/useSite";
+import { fill, holidayName } from "../lib/links";
 import { Sparkle } from "./Icons";
 import { CallButton, TelegramButton, WhatsAppButton } from "./ui";
 import { useOffer } from "../context/OfferContext";
@@ -6,8 +7,9 @@ import { CountdownInline } from "./Countdown";
 import { cn } from "../utils/cn";
 
 export function Hero() {
-  const { t, lang } = useLang();
+  const { t, images } = useSite();
   const { offer, remaining } = useOffer();
+  const heroImage = images.hero;
 
   return (
     <section id="top" className={cn("relative overflow-hidden pb-8", offer ? "pt-44 sm:pt-52 lg:pt-56" : "pt-32 sm:pt-40 lg:pt-44")}>
@@ -30,7 +32,7 @@ export function Hero() {
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-amber-300 to-orange-400 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-ink-950">
                 <Sparkle width={11} height={11} /> {t.offer.off}
               </span>
-              <span className="truncate">{t.offer.heroBadge(offer.holiday.name[lang])}</span>
+              <span className="truncate">{fill(t.offer.heroBadge, { holiday: holidayName(t, offer.holiday.id) })}</span>
               <span className="hidden shrink-0 items-center gap-1 text-ink-500 sm:inline-flex">
                 · <CountdownInline ms={remaining} className="font-semibold text-ink-900" />
               </span>
@@ -38,7 +40,7 @@ export function Hero() {
           ) : (
             <div className="rise inline-flex items-center gap-2 rounded-full border border-ink-900/8 bg-white/70 py-1.5 pr-4 pl-1.5 text-[13px] font-medium text-ink-700 shadow-soft backdrop-blur" style={{ ["--d" as string]: "0ms" }}>
               <span className="inline-flex items-center gap-1 rounded-full bg-ink-950 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
-                <Sparkle width={11} height={11} /> New
+                <Sparkle width={11} height={11} /> {t.hero.newBadge}
               </span>
               {t.hero.badge}
             </div>
@@ -76,8 +78,8 @@ export function Hero() {
         {/* Hero image: devices showing the Firstform website */}
         <div className="rise mx-auto mt-14 w-full max-w-5xl sm:mt-20" style={{ ["--d" as string]: "700ms" }}>
           <img
-            src="/hero-devices.png"
-            alt="A business website designed by Firstform, shown on a desktop monitor, laptop, tablet and phone"
+            src={heroImage?.url || "/hero-devices.png"}
+            alt={t.images.heroAlt || heroImage?.alt_en || ""}
             width={2880}
             height={1920}
             loading="eager"

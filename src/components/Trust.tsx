@@ -1,5 +1,4 @@
-import { useLang } from "../context/LanguageContext";
-import { CONTACT, waLink } from "../i18n";
+import { useSite } from "../lib/useSite";
 import { Reveal } from "./Reveal";
 import { Button, SectionHeader } from "./ui";
 import { Eye, Link, User, Tag, WhatsAppIcon, TelegramIcon, Shield, Check } from "./Icons";
@@ -7,7 +6,7 @@ import { Eye, Link, User, Tag, WhatsAppIcon, TelegramIcon, Shield, Check } from 
 const icons = [Eye, Link, User, Tag, Shield, Check];
 
 export function Trust() {
-  const { t, lang } = useLang();
+  const { t, contact, wa, tg } = useSite();
 
   return (
     <section id="trust" className="scroll-mt-24 py-20 sm:py-28">
@@ -27,20 +26,20 @@ export function Trust() {
                 <blockquote className="mt-4 text-[17px] leading-relaxed text-ink-800 sm:text-lg">{t.trust.quote}</blockquote>
                 <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-ink-900/8 pt-6">
                   <a
-                    href={waLink(lang)}
+                    href={wa()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-ink-900 ring-1 ring-ink-200 transition hover:ring-[#25d366]"
                   >
-                    <WhatsAppIcon width={15} height={15} className="text-[#25d366]" /> {CONTACT.phoneDisplay}
+                    <WhatsAppIcon width={15} height={15} className="text-[#25d366]" /> {contact.phoneDisplay}
                   </a>
                   <a
-                    href={CONTACT.telegram}
+                    href={tg()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-ink-900 ring-1 ring-ink-200 transition hover:ring-[#2aabee]"
                   >
-                    <TelegramIcon width={15} height={15} className="text-[#2aabee]" /> {CONTACT.telegramHandle}
+                    <TelegramIcon width={15} height={15} className="text-[#2aabee]" /> {contact.telegramHandle}
                   </a>
                 </div>
               </figure>
@@ -65,7 +64,7 @@ export function Trust() {
             <Reveal as="li" delay={400} dir="right" className="sm:col-span-2">
               <div className="flex flex-col items-start justify-between gap-4 rounded-[24px] bg-ink-950 p-6 text-white sm:flex-row sm:items-center sm:p-7">
                 <p className="text-[15px] text-white/70">{t.trust.ctaLine}</p>
-                <Button variant="white" size="md" href={CONTACT.telegram} target="_blank" rel="noopener noreferrer" arrow className="shrink-0">
+                <Button variant="white" size="md" href={tg()} target="_blank" rel="noopener noreferrer" arrow className="shrink-0">
                   {t.trust.cta}
                 </Button>
               </div>

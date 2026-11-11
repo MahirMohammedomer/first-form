@@ -1,13 +1,18 @@
 import { useState } from "react";
-import { useLang } from "../context/LanguageContext";
+import { useSite } from "../lib/useSite";
+import { localized } from "../lib/cms";
 import { Reveal } from "./Reveal";
 import { SectionHeader, TelegramButton, WhatsAppButton } from "./ui";
 import { Plus } from "./Icons";
 import { cn } from "../utils/cn";
 
 export function FAQ() {
-  const { t } = useLang();
-  const [open, setOpen] = useState<number | null>(0);
+  const { t, lang, faqs } = useSite();
+  const [open, setOpen] = useState<string | null>(null);
+  const items = faqs
+    .filter((f) => f.visible)
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((f) => ({ id: f.id, q: localized(f, "question", lang), a: localized(f, "answer", lang) }));
 
   return (
     <section id="faq" className="scroll-mt-24 bg-ink-50/70 py-20 sm:py-28">
@@ -24,15 +29,15 @@ export function FAQ() {
           </div>
 
           <ul className="divide-y divide-ink-900/8 rounded-[28px] border border-ink-900/8 bg-white px-2 sm:px-4">
-            {t.faq.items.map((item, i) => {
-              const isOpen = open === i;
+            {items.map((item, i) => {
+              const isOpen = open === item.id;
               const id = `faq-${i}`;
               return (
-                <Reveal as="li" key={item.q} delay={i * 50}>
+                <Reveal as="li" key={item.id} delay={i * 30}>
                   <h3>
                     <button
                       type="button"
-                      onClick={() => setOpen(isOpen ? null : i)}
+                      onClick={() => setOpen(isOpen ? null : item.id)}
                       aria-expanded={isOpen}
                       aria-controls={`${id}-panel`}
                       id={`${id}-button`}

@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
-import { useLang } from "../context/LanguageContext";
+import { useSite } from "../lib/useSite";
 import { useOffer } from "../context/OfferContext";
-import { CONTACT, tgLink, waLink } from "../i18n";
 import { PhoneIcon, TelegramIcon, WhatsAppIcon } from "./Icons";
 import { CountdownInline } from "./Countdown";
 import { cn } from "../utils/cn";
 
 /** Mobile-first sticky contact dock: appears after the hero, hides near the final CTA. */
 export function FloatingContact() {
-  const { t, lang } = useLang();
+  const { t, contact, wa, tg, tel } = useSite();
   const { offer, remaining } = useOffer();
   const [visible, setVisible] = useState(false);
 
@@ -47,29 +46,29 @@ export function FloatingContact() {
         )}
         <span className="hidden pl-3 pr-1 text-[13px] font-medium text-ink-700 sm:inline">{t.floating.label}</span>
         <a
-          href={waLink(lang, offer?.code)}
+          href={wa(offer?.code)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#25d366] px-4 text-[14px] font-medium text-white transition-transform active:scale-95 sm:flex-none sm:px-4"
           aria-label="WhatsApp"
         >
           <WhatsAppIcon width={18} height={18} />
-          <span className="sm:hidden">WhatsApp</span>
+          <span className="sm:hidden">{t.floating.whatsapp}</span>
         </a>
         <a
-          href={tgLink(lang, offer?.code)}
+          href={tg(offer?.code)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#2aabee] px-4 text-[14px] font-medium text-white transition-transform active:scale-95 sm:flex-none"
           aria-label="Telegram"
         >
           <TelegramIcon width={18} height={18} />
-          <span className="sm:hidden">Telegram</span>
+          <span className="sm:hidden">{t.floating.telegram}</span>
         </a>
         <a
-          href={`tel:${CONTACT.phoneIntl}`}
+          href={tel}
           className="grid h-11 w-11 place-items-center rounded-full bg-ink-950 text-white transition-transform active:scale-95"
-          aria-label={`${t.hero.call} ${CONTACT.phoneDisplay}`}
+          aria-label={`${t.hero.call} ${contact.phoneDisplay}`}
         >
           <PhoneIcon width={18} height={18} />
         </a>

@@ -1,11 +1,10 @@
-import { useLang } from "../context/LanguageContext";
-import { CONTACT } from "../i18n";
+import { useSite } from "../lib/useSite";
 import { Reveal } from "./Reveal";
 import { Button, Eyebrow, TelegramButton, WhatsAppButton } from "./ui";
 import { PhoneIcon } from "./Icons";
 
 export function CTA() {
-  const { t } = useLang();
+  const { t, contact, tel } = useSite();
 
   return (
     <section id="contact" className="scroll-mt-24 px-4 py-6 sm:px-6 sm:py-10">
@@ -41,9 +40,9 @@ export function CTA() {
               <TelegramButton size="lg" className="w-full sm:w-auto">
                 {t.cta.telegram}
               </TelegramButton>
-              <Button variant="white" size="lg" href={`tel:${CONTACT.phoneIntl}`} className="w-full sm:w-auto">
+              <Button variant="white" size="lg" href={tel} className="w-full sm:w-auto">
                 <PhoneIcon width={17} height={17} />
-                {CONTACT.phoneDisplay}
+                {contact.phoneDisplay}
               </Button>
             </div>
             <p className="mt-6 text-[13px] text-white/40">{t.cta.micro}</p>

@@ -1,0 +1,171 @@
+/**
+ * Renders the whole app in a real DOM (happy-dom) against database-shaped data,
+ * so the CMS merge, the public page, the reviews flow and the dashboard are all
+ * exercised the way a browser would run them.
+ *
+ *   node scripts/test/render.test.mjs
+ */
+import { build } from "esbuild";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Window } from "happy-dom";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+
+/* ------------------------------------------------------------ environment */
+const window = new Window({ url: "https://firstform.et/" });
+globalThis.window = window;
+globalThis.document = window.document;
+Object.defineProperty(globalThis, "navigator", { value: window.navigator, configurable: true });
+globalThis.localStorage = window.localStorage;
+globalThis.HTMLElement = window.HTMLElement;
+globalThis.Element = window.Element;
+globalThis.Node = window.Node;
+globalThis.Event = window.Event;
+globalThis.CustomEvent = window.CustomEvent;
+globalThis.getComputedStyle = window.getComputedStyle.bind(window);
+globalThis.requestAnimationFrame = (cb) => setTimeout(() => cb(Date.now()), 0);
+globalThis.cancelAnimationFrame = (id) => clearTimeout(id);
+globalThis.IntersectionObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+};
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+globalThis.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+window.matchMedia = globalThis.matchMedia;
+window.scrollTo = () => undefined;
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+globalThis.fetch = async () => new Response(JSON.stringify({ ok: true }), { status: 200 });
+
+/* ---------------------------------------------------------------- bundle */
+const dir = await mkdtemp(join(tmpdir(), "ff-render-"));
+const outfile = join(dir, "app.mjs");
+
+await build({
+  entryPoints: [resolve(root, "scripts/test/render-entry.tsx")],
+  bundle: true,
+  format: "esm",
+  platform: "browser",
+  outfile,
+  jsx: "automatic",
+  loader: { ".tsx": "tsx", ".ts": "ts" },
+  define: {
+    "import.meta.env.VITE_SUPABASE_URL": '"https://stub.supabase.co"',
+    "import.meta.env.VITE_SUPABASE_ANON_KEY": '"stub-anon-key"',
+    "import.meta.env.VITE_STUDIO_SUBMIT_URL": '""',
+    "process.env.NODE_ENV": '"development"',
+  },
+  plugins: [
+    {
+      name: "stub-supabase",
+      setup(buildApi) {
+        buildApi.onResolve({ filter: /^\.{1,2}\/.*(?:\/)?supabase$/ }, () => ({
+          path: resolve(root, "scripts/test/stub-supabase.ts"),
+        }));
+      },
+    },
+  ],
+  logLevel: "warning",
+});
+
+const { mount } = await import(`file://${outfile}?t=${Date.now()}`);
+
+/* ----------------------------------------------------------------- checks */
+const results = [];
+function check(name, condition, detail = "") {
+  results.push({ name, pass: Boolean(condition), detail });
+  if (!condition) console.error(`  ✗ ${name}${detail ? ` — ${detail}` : ""}`);
+}
+function expectText(html, text, name) {
+  check(name ?? `shows “${text}”`, html.includes(text), "not found in rendered HTML");
+}
+function expectAbsent(html, text, name) {
+  check(name ?? `hides “${text}”`, !html.includes(text), "found in rendered HTML");
+}
+
+/* ---------------------------------------------------------- public site */
+{
+  const site = await mount("/", "en");
+  const html = site.html();
+
+  // copy comes from the database document, layered over the bundled defaults
+  expectText(html, "Selam Furniture.", "hero title comes from the CMS document");
+  expectText(html, "Edited in the dashboard", "hero badge comes from the CMS document");
+  expectText(html, "Edited pricing headline", "pricing headline comes from the CMS document");
+  expectText(html, "Words from our clients.", "reviews heading comes from the CMS document");
+
+  // untouched copy still comes from the bundled defaults
+  expectText(html, "Chat on WhatsApp", "untouched copy falls back to the bundled defaults");
+
+  // records come from the tables
+  expectText(html, "Is the prototype free?", "FAQ question comes from the faqs table");
+  expectAbsent(html, "Hidden question", "invisible FAQ rows stay hidden");
+  expectText(html, "Yes, completely.", "FAQ answer renders");
+  expectText(html, "60k", "plan price renders");
+  expectText(html, "Let's talk", "custom-quote plan renders its price text");
+  expectText(html, "One page", "plan feature renders");
+
+  // contact details come from settings
+  expectText(html, "0911 000 111", "phone number comes from settings");
+
+  // reviews: only approved ones, plus the public form
+  expectText(html, "They delivered in three days and the site looks great.", "approved review is public");
+  expectAbsent(html, "This review is waiting for approval.", "pending review stays hidden");
+  expectText(html, "Write a review", "review form is offered");
+  expectText(html, "Abebe Motors", "review business name renders");
+
+  // hidden project + switched-off section
+  expectAbsent(html, "Hidden Project", "invisible projects stay hidden");
+  expectAbsent(html, "Why businesses choose Firstform.", "switched-off section is not rendered");
+
+  // structural sanity
+  check("work section renders", html.includes('id="work"'));
+  check("reviews section renders", html.includes('id="reviews"'));
+  check("prototype form renders", html.includes('id="prototype"'));
+  check("footer renders", html.includes("Designed &amp; built in Ethiopia."));
+  check("whatsapp link uses the configured number", html.includes("wa.me/251911000111"));
+  site.unmount();
+}
+
+/* ------------------------------------------------------------- Amharic UI */
+{
+  const site = await mount("/", "am");
+  const html = site.html();
+  expectText(html, "ሰላም ፈርኒቸር።", "Amharic document override renders");
+  expectText(html, "ናሙናው ነጻ ነው?", "Amharic FAQ renders from the table");
+  expectAbsent(html, "Edited in the dashboard", "Amharic page does not leak English CMS copy");
+  site.unmount();
+}
+
+/* -------------------------------------------------------------- dashboard */
+{
+  const admin = await mount("/admin", "en");
+  const html = admin.html();
+  expectText(html, "Firstform dashboard", "dashboard shell renders");
+  expectText(html, "Prototype requests", "inbox pane is the default tab");
+  expectText(html, "Hanna Bakery", "submitted form appears in the inbox");
+  expectText(html, "I need a website for my bakery.", "submitted message appears in the inbox");
+  expectText(html, "0953 850 002", "submitted contact appears in the inbox");
+  check("database status shown", html.includes("Database connected"));
+  admin.unmount();
+}
+
+const failed = results.filter((r) => !r.pass);
+console.log(`\n${results.length - failed.length}/${results.length} render checks passed`);
+if (failed.length) {
+  console.error(`\n${failed.length} FAILED:`);
+  for (const f of failed) console.error(` - ${f.name}${f.detail ? ` (${f.detail})` : ""}`);
+  process.exit(1);
+}
+console.log("the site and the dashboard render correctly against CMS data.");
+process.exit(0); // the DOM keeps a few timers alive; exit once the report is out

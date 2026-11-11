@@ -1,12 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 
+/** Move to the dashboard without a full page reload. */
+function goToDash() {
+  if (window.location.pathname !== "/admin") {
+    window.history.pushState({}, "", "/admin");
+    window.dispatchEvent(new Event("ff:navigate"));
+  }
+}
+
 export function AdminLogin() {
-  const { signIn } = useAuth();
+  const { signIn, user, loading: authLoading, isAdmin } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Already signed in? Go straight through.
+  useEffect(() => {
+    if (!authLoading && user && isAdmin) goToDash();
+  }, [authLoading, user, isAdmin]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -14,7 +27,11 @@ export function AdminLogin() {
     setError(null);
     const { error } = await signIn(email, password);
     setLoading(false);
-    if (error) setError(error);
+    if (error) {
+      setError(error);
+      return;
+    }
+    goToDash();
   }
 
   return (
@@ -26,8 +43,10 @@ export function AdminLogin() {
               <span className="text-[24px]">F</span>
             </div>
           </div>
-          <h2 className="mb-1 text-center text-[24px] font-bold tracking-tight text-ink-950">Admin sign in</h2>
-          <p className="mt-2 text-center text-sm text-ink-500">Sign in to manage your Firstform CMS content.</p>
+          <h2 className="mb-1 text-center text-[24px] font-bold tracking-tight text-ink-950">Owner sign in</h2>
+          <p className="mt-2 text-center text-sm text-ink-500">
+            Sign in to edit the website, read the requests and approve reviews.
+          </p>
 
           {error && (
             <p className="mt-4 text-sm text-red-600 bg-red-50 rounded-lg p-3 text-center">{error}</p>
@@ -66,8 +85,12 @@ export function AdminLogin() {
             </button>
           </form>
           <p className="mt-6 text-center text-sm text-ink-500">
-            Already have access?{" "}
-            <a href="/" className="text-accent-600 hover:text-accent-700 font-medium">Back to site</a>
+            Forgot the password? Reset it from the Supabase dashboard (Authentication → Users), then sign in here.
+          </p>
+          <p className="mt-2 text-center text-sm text-ink-500">
+            <a href="/" className="font-medium text-accent-600 hover:text-accent-700">
+              Back to the website
+            </a>
           </p>
         </div>
       </div>

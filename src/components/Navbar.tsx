@@ -1,24 +1,34 @@
 import { useEffect, useState } from "react";
 import { cn } from "../utils/cn";
 import { useLang } from "../context/LanguageContext";
+import { useSite } from "../lib/useSite";
 import { Button, TelegramButton, WhatsAppButton } from "./ui";
 import { Menu, X } from "./Icons";
-import { waLink } from "../i18n";
 import { useOffer } from "../context/OfferContext";
 import { OfferBar } from "./OfferBar";
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
+  const { t, images } = useSite();
   const first = light ? "#50c8ff" : "#0750ef"; // "First" wordmark — brand blue
   const form = light ? "#ffffff" : "#080d1b"; // "Form" wordmark — navy (white on dark)
+  const custom = images.logo?.url?.trim();
+
   return (
-    <a href="#top" className={cn("group inline-flex items-center", className)} aria-label="Firstform home">
+    <a href="#top" className={cn("group inline-flex items-center", className)} aria-label={t.a11y.home}>
+      {custom ? (
+        <img
+          src={custom}
+          alt={t.images.logoAlt}
+          className="h-8 w-auto max-w-[190px] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03] sm:h-10"
+        />
+      ) : (
       <svg
         viewBox="0 0 269.365 72"
         role="img"
-        aria-label="Firstform"
+        aria-label={t.images.logoAlt}
         className="h-8 w-auto transition-transform duration-500 ease-out group-hover:scale-[1.03] sm:h-10"
       >
-        <title>Firstform</title>
+        <title>{t.images.logoAlt}</title>
         <defs>
           <linearGradient id="ff-logo-upper" x1="0" y1="0" x2="0.9" y2="1">
             <stop stopColor="#50c8ff" />
@@ -43,6 +53,7 @@ export function Logo({ className, light }: { className?: string; light?: boolean
         <path fill={form} transform="translate(211.534 51) scale(0.01708984 -0.01708984)" d="M1004 815Q957 837 910.5 847.5Q864 858 817 858Q679 858 604.5 769.5Q530 681 530 516V0H172V1120H530V936Q599 1046 688.5 1096.5Q778 1147 903 1147Q921 1147 942.0 1145.5Q963 1144 1003 1139Z" />
         <path fill={form} transform="translate(228.345 51) scale(0.01708984 -0.01708984)" d="M1210 934Q1278 1038 1371.5 1092.5Q1465 1147 1577 1147Q1770 1147 1871.0 1028.0Q1972 909 1972 682V0H1612V584Q1613 597 1613.5 611.0Q1614 625 1614 651Q1614 770 1579.0 823.5Q1544 877 1466 877Q1364 877 1308.5 793.0Q1253 709 1251 550V0H891V584Q891 770 859.0 823.5Q827 877 745 877Q642 877 586.0 792.5Q530 708 530 551V0H170V1120H530V956Q596 1051 681.5 1099.0Q767 1147 870 1147Q986 1147 1075.0 1091.0Q1164 1035 1210 934Z" />
       </svg>
+      )}
     </a>
   );
 }
@@ -99,7 +110,8 @@ export function LangToggle({ className, light, compact }: { className?: string; 
 }
 
 export function Navbar() {
-  const { t, lang } = useLang();
+  const { t } = useLang();
+  const { wa } = useSite();
   const { offer } = useOffer();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -161,7 +173,7 @@ export function Navbar() {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-ink-950 focus:px-4 focus:py-2 focus:text-white"
       >
-        Skip to content
+        {t.a11y.skip}
       </a>
       <header
         className={cn(
@@ -177,7 +189,7 @@ export function Navbar() {
         <div className="container-x">
           <OfferBar />
           <nav
-            aria-label="Primary"
+            aria-label={t.a11y.primaryNav}
             className={cn(
               "flex h-14 items-center justify-between rounded-full px-2 pl-3 transition-all duration-500 sm:px-4 sm:pl-6",
               scrolled ? "glass border border-ink-900/8 shadow-soft" : "border border-transparent",
@@ -208,7 +220,7 @@ export function Navbar() {
             <div className="flex items-center gap-1 sm:gap-2">
               <LangToggle compact className="shrink-0" />
               <Button
-                href={waLink(lang, offer?.code)}
+                href={wa(offer?.code)}
                 target="_blank"
                 rel="noopener noreferrer"
                 size="sm"
@@ -225,7 +237,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setOpen(true)}
-                aria-label="Open menu"
+                aria-label={t.a11y.openMenu}
                 aria-expanded={open}
                 className="grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-ink-100 lg:hidden"
               >
@@ -252,14 +264,14 @@ export function Navbar() {
           )}
           role="dialog"
           aria-modal="true"
-          aria-label="Menu"
+          aria-label={t.a11y.primaryNav}
         >
           <div className="flex items-center justify-between">
             <Logo />
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Close menu"
+              aria-label={t.a11y.closeMenu}
               className="grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-ink-100"
             >
               <X />

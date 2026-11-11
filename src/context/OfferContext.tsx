@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { getActiveOffer, OFFER_DISCOUNT, type ActiveOffer } from "../holidays";
+import { useCMS } from "./CMSContext";
 
 interface OfferCtx {
   offer: ActiveOffer | null;
@@ -25,10 +26,12 @@ function clockOffset(): number {
 }
 
 export function OfferProvider({ children }: { children: ReactNode }) {
+  const { config } = useCMS();
   const [offset] = useState(clockOffset);
   const [now, setNow] = useState(() => Date.now() + offset);
 
-  const offer = useMemo(() => getActiveOffer(now), [now]);
+  // The owner can switch the holiday discount off from the dashboard.
+  const offer = useMemo(() => (config.offer?.enabled === false ? null : getActiveOffer(now)), [now, config.offer?.enabled]);
 
   useEffect(() => {
     // Tick every second while an offer is live (for the countdown), otherwise every minute.

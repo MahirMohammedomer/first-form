@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "seed": "node scripts/seed-cms.mjs",
+    "test": "node scripts/test/edge.test.mjs && node scripts/test/merge.test.mjs && node scripts/test/render.test.mjs",
+    "test:edge": "node scripts/test/edge.test.mjs",
+    "test:merge": "node scripts/test/merge.test.mjs",
+    "test:render": "node scripts/test/render.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
@@ -21,6 +26,7 @@
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.1",
+    "happy-dom": "^21.0.4",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
     "vite": "7.3.2",

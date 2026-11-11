@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { CMSProvider } from "./context/CMSContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { OfferProvider } from "./context/OfferContext";
 import { AuthProvider } from "./context/AuthContext";
-import { CMSProvider } from "./context/CMSContext";
+import { useSite } from "./lib/useSite";
+import { sectionOn } from "./lib/cms";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { Proof } from "./components/Proof";
@@ -10,6 +12,7 @@ import { Showcase } from "./components/Showcase";
 import { Features } from "./components/Features";
 import { Process } from "./components/Process";
 import { Trust } from "./components/Trust";
+import { Reviews } from "./components/Reviews";
 import { Pricing } from "./components/Pricing";
 import { Compare } from "./components/Compare";
 import { Why } from "./components/Why";
@@ -21,23 +24,27 @@ import { FloatingContact } from "./components/FloatingContact";
 import { AdminLogin } from "./pages/AdminLogin";
 import { AdminDashboard } from "./pages/AdminDashboard";
 
-function MainSite() {
+export function MainSite() {
+  const { config } = useSite();
+  const on = (key: Parameters<typeof sectionOn>[1]) => sectionOn(config, key);
+
   return (
     <>
       <Navbar />
       <main id="main">
         <Hero />
         <Proof />
-        <Showcase />
-        <Features />
-        <Process />
-        <Trust />
-        <Pricing />
-        <Compare />
-        <Why />
-        <FAQ />
-        <PrototypeForm />
-        <CTA />
+        {on("showcase") && <Showcase />}
+        {on("features") && <Features />}
+        {on("process") && <Process />}
+        {on("trust") && <Trust />}
+        {on("reviews") && <Reviews />}
+        {on("pricing") && <Pricing />}
+        {on("compare") && <Compare />}
+        {on("why") && <Why />}
+        {on("faq") && <FAQ />}
+        {on("prototype") && <PrototypeForm />}
+        {on("cta") && <CTA />}
       </main>
       <Footer />
       <FloatingContact />
@@ -45,12 +52,24 @@ function MainSite() {
   );
 }
 
+function AdminRoutes({ pathname }: { pathname: string }) {
+  return pathname === "/admin/login" ? <AdminLogin /> : <AdminDashboard />;
+}
+
 export default function App() {
   const [mounted, setMounted] = useState(false);
-  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const [pathname, setPathname] = useState("/");
 
   useEffect(() => {
+    const sync = () => setPathname(window.location.pathname);
+    sync();
     setMounted(true);
+    window.addEventListener("popstate", sync);
+    window.addEventListener("ff:navigate", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("ff:navigate", sync);
+    };
   }, []);
 
   if (!mounted) return null;
@@ -58,22 +77,18 @@ export default function App() {
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
-    <LanguageProvider>
-      <OfferProvider>
-        <AuthProvider>
+    <CMSProvider>
+      <LanguageProvider>
+        <OfferProvider>
           {isAdminRoute ? (
-            pathname === "/admin/login" ? (
-              <AdminLogin />
-            ) : (
-              <AdminDashboard />
-            )
+            <AuthProvider>
+              <AdminRoutes pathname={pathname} />
+            </AuthProvider>
           ) : (
-            <CMSProvider>
-              <MainSite />
-            </CMSProvider>
+            <MainSite />
           )}
-        </AuthProvider>
-      </OfferProvider>
-    </LanguageProvider>
+        </OfferProvider>
+      </LanguageProvider>
+    </CMSProvider>
   );
 }
