@@ -12,6 +12,11 @@ export function Hero() {
   const { t, images } = useSite();
   const { offer, endsAt } = useOffer();
   const heroImage = images.hero;
+  // The slot usually still holds the bundled artwork — that case keeps the
+  // responsive sources, so phones only fetch the 53 kB variant. An uploaded
+  // image is used as-is.
+  const heroUrl = heroImage?.url?.trim() || "";
+  const customHero = heroUrl && heroUrl !== "/hero-devices.webp" && heroUrl !== "/hero-devices.png" ? heroUrl : "";
   const glowRef = useParallax<HTMLDivElement>(30);
   const deviceRef = useParallax<HTMLDivElement>(46);
 
@@ -103,8 +108,8 @@ export function Hero() {
         <div className="rise mx-auto mt-14 w-full max-w-5xl sm:mt-20" style={{ ["--d" as string]: "700ms" }}>
           <div ref={deviceRef} className="mx-auto w-full max-w-4xl">
             <img
-              src={heroImage?.url || "/hero-devices.webp"}
-              {...(heroImage?.url
+              src={customHero || "/hero-devices.webp"}
+              {...(customHero
                 ? {}
                 : {
                     srcSet: "/hero-devices-800.webp 800w, /hero-devices.webp 1400w",
