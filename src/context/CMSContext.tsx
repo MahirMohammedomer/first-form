@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -8,7 +9,7 @@ import {
 } from "react";
 import { supabase } from "../lib/supabase";
 
-interface ContentItem {
+export interface ContentItem {
   key: string;
   lang: string;
   value: string;
@@ -17,7 +18,7 @@ interface ContentItem {
   sort_order: number;
 }
 
-interface Project {
+export interface Project {
   id: string;
   title: string;
   category_en: string;
@@ -33,7 +34,7 @@ interface Project {
   sort_order: number;
 }
 
-interface Package {
+export interface Package {
   id: string;
   slug: string;
   name_en: string;
@@ -43,13 +44,13 @@ interface Package {
   price_note_am: string;
   summary_en: string;
   summary_am: string;
-  features: any;
+  features: Record<string, string[]> | string[] | null;
   featured: boolean;
   visible: boolean;
   sort_order: number;
 }
 
-interface FAQ {
+export interface FAQ {
   id: string;
   question_en: string;
   question_am: string;
@@ -68,23 +69,11 @@ interface SiteSettings {
   phone: string;
   whatsapp: string;
   telegram: string;
-  city: string;
-  address_en: string;
-  address_am: string;
-  renewal_note_en: string;
-  renewal_note_am: string;
-  payment_terms_en: string;
-  payment_terms_am: string;
-  announcement_en: string;
-  announcement_am: string;
-  theme: any;
-  layout: any;
-  numbers: any;
-  links: any;
-  copy: any;
+  [key: string]: unknown;
 }
 
 interface CMSCtx {
+  /** Every published copy row, for both languages. */
   content: ContentItem[];
   projects: Project[];
   packages: Package[];
@@ -92,6 +81,8 @@ interface CMSCtx {
   settings: SiteSettings | null;
   loading: boolean;
   error: string | null;
+  /** Re-read everything from Supabase (used after admin edits). */
+  refresh: () => Promise<void>;
 }
 
 const Ctx = createContext<CMSCtx | null>(null);
@@ -105,33 +96,12 @@ export function CMSProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        setLoading(true);
-        const [lang] = [
-          typeof window !== "undefined"
-            ? (window.localStorage.getItem("firstform-lang") as "en" | "am") ||
-              (window.navigator.language?.toLowerCase().startsWith("am")
-                ? "am"
-                : "en")
-            : "en",
-        ];
-
-        const [
-          contentRes,
-          projectsRes,
-          packagesRes,
-          faqsRes,
-          settingsRes,
-        ] = await Promise.all([
-          supabase
-            .from("site_content")
-            .select("*")
-            .eq("lang", lang)
-            .order("sort_order", { ascending: true }),
+  const load = useCallback(async () => {
+    try {
+      setLoading(true);
+      const [contentRes, projectsRes, packagesRes, faqsRes, settingsRes] =
+        await Promise.all([
+          supabase.from("site_content").select("*").order("sort_order", { ascending: true }),
           supabase
             .from("projects")
             .select("*")
@@ -142,37 +112,42 @@ export function CMSProvider({ children }: { children: ReactNode }) {
             .select("*")
             .eq("visible", true)
             .order("sort_order", { ascending: true }),
-          supabase.from("faqs").select("*").eq("visible", true).order("sort_order", { ascending: true }),
-          supabase.from("site_settings").select("*").eq("id", 1).single(),
+          supabase
+            .from("faqs")
+            .select("*")
+            .eq("visible", true)
+            .order("sort_order", { ascending: true }),
+          supabase.from("site_settings").select("*").eq("id", 1).maybeSingle(),
         ]);
 
-        if (!cancelled) {
-          setContent(contentRes.data || []);
-          setProjects(projectsRes.data || []);
-          setPackages(packagesRes.data || []);
-          setFaqs(faqsRes.data || []);
-          setSettings(settingsRes.data || null);
-          setError(null);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load CMS content");
-          console.error("CMS load error", err);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
+      const firstError =
+        contentRes.error || projectsRes.error || packagesRes.error || faqsRes.error;
 
-    load();
-    return () => {
-      cancelled = true;
-    };
+      // A failed read must never blank the site: the i18n dictionary stays as
+      // the fallback for every section.
+      if (!firstError) {
+        setContent((contentRes.data as ContentItem[]) || []);
+        setProjects((projectsRes.data as Project[]) || []);
+        setPackages((packagesRes.data as Package[]) || []);
+        setFaqs((faqsRes.data as FAQ[]) || []);
+      }
+      setSettings((settingsRes.data as SiteSettings) || null);
+      setError(firstError ? firstError.message : null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load CMS content");
+      console.error("CMS load error", err);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    void load();
+  }, [load]);
+
   const value = useMemo<CMSCtx>(
-    () => ({ content, projects, packages, faqs, settings, loading, error }),
-    [content, projects, packages, faqs, settings, loading, error],
+    () => ({ content, projects, packages, faqs, settings, loading, error, refresh: load }),
+    [content, projects, packages, faqs, settings, loading, error, load],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

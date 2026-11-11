@@ -10,9 +10,13 @@ import { cn } from "../utils/cn";
 const inputCls =
   "h-12 w-full rounded-2xl border border-ink-200 bg-white px-4 text-[15px] text-ink-900 placeholder:text-ink-400 transition-all duration-300 hover:border-ink-300 focus:border-ink-950 focus:ring-4 focus:ring-ink-950/8 focus:outline-none";
 
+const SUPABASE_BASE = (import.meta.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
+
 const STUDIO_SUBMIT_URL =
   import.meta.env.VITE_STUDIO_SUBMIT_URL ||
-  "https://skfyemnimbghfmtmkxwe.functions.supabase.co/studio-submit";
+  (SUPABASE_BASE
+    ? `${SUPABASE_BASE}/functions/v1/studio-submit`
+    : "https://skfyemnimbghfmtmkxwe.supabase.co/functions/v1/studio-submit");
 
 type SubmitStatus = "idle" | "pending" | "ok" | "error";
 
@@ -60,10 +64,24 @@ export function PrototypeForm() {
 
   const existingSiteMap = ["none", "needs_update"];
 
+  /** The edge function accepts phone/email/whatsapp/telegram; pick what the visitor actually gave us. */
+  function contactChannel(): { method: string; value: string } | null {
+    const digits = phone.replace(/\D/g, "");
+    if (digits.length >= 7) return { method: "phone", value: phone.trim() };
+    const mail = email.trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return { method: "email", value: mail };
+    return null;
+  }
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!consent) {
       setError(f.privacy);
+      return;
+    }
+    const channel = contactChannel();
+    if (!channel) {
+      setError(f.contactRequired);
       return;
     }
     setStatus("pending");
@@ -78,8 +96,8 @@ export function PrototypeForm() {
           name: senderName.trim(),
           business: businessName.trim(),
           consent: "on",
-          contact_method: "phone",
-          contact_value: phone.trim(),
+          contact_method: channel.method,
+          contact_value: channel.value,
           city: city.trim(),
           business_type: type,
           existing_site: existingSiteMap[hasSite] ?? "none",
@@ -165,12 +183,6 @@ export function PrototypeForm() {
                   }`}
                 >
                   {statusMsg}
-                </p>
-              )}
-
-              {error && (
-                <p className="mb-4 text-center text-[13px] leading-relaxed rounded-lg bg-red-50 text-red-700 border border-red-100 p-3">
-                  {error}
                 </p>
               )}
 

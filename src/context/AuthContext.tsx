@@ -7,6 +7,7 @@ interface AuthCtx {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
+  /** True when a session exists. Row-level security makes the final call. */
   isAdmin: () => boolean;
 }
 
@@ -17,9 +18,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user ?? null);
+    // Restore the stored session locally first so the dashboard does not flash.
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
       setLoading(false);
     });
 
@@ -31,19 +32,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!error) setUser(data.user ?? null);
     return { error: error?.message ?? null };
   };
 
   const signOut = async () => {
     await supabase.auth.signOut();
+    setUser(null);
   };
 
   const isAdmin = () => !!user;
 
   const value = useMemo<AuthCtx>(
     () => ({ user, loading, signIn, signOut, isAdmin }),
-    [user, loading, signIn, signOut],
+    [user, loading],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

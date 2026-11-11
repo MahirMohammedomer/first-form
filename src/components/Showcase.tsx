@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
 import { useLang } from "../context/LanguageContext";
-import { PROJECTS } from "../i18n";
+import { useCMS } from "../context/CMSContext";
+import { PROJECTS as FALLBACK_PROJECTS } from "../i18n";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./ui";
 import { ArrowUpRight, Smartphone } from "./Icons";
@@ -11,6 +12,13 @@ const mshots = (url: string, bust: number) =>
   `https://s0.wp.com/mshots/v1/${encodeURIComponent(url)}?w=900&vpw=1280&vph=900${bust ? `&r=${bust}` : ""}`;
 
 const thum = (url: string) => `https://image.thum.io/get/width/900/crop/1100/noanimate/${url}`;
+
+interface ShowcaseItem {
+  id: string;
+  url: string;
+  name: string;
+  accent: string;
+}
 
 function useLiveShot(url: string) {
   const sources = [(b: number) => mshots(url, b), () => thum(url)];
@@ -90,7 +98,23 @@ function LiveShot({ url, name, accent }: { url: string; name: string; accent: st
 export function Showcase() {
   const { t } = useLang();
   const scroller = useRef<HTMLDivElement>(null);
-  const mid = (PROJECTS.length - 1) / 2;
+  const { projects: cmsProjects } = useCMS();
+
+  // The `projects` table drives this section when it has rows; the bundled
+  // list is only a fallback for a fresh or unreachable CMS.
+  const items = useMemo<ShowcaseItem[]>(() => {
+    if (cmsProjects.length) {
+      return cmsProjects.map((p, i) => ({
+        id: p.id,
+        url: p.url,
+        name: p.title,
+        accent: p.accent || FALLBACK_PROJECTS[i % FALLBACK_PROJECTS.length]?.accent || "from-sky-100 via-blue-50 to-white",
+      }));
+    }
+    return FALLBACK_PROJECTS.map((p) => ({ id: p.id, url: p.url, name: p.name, accent: p.accent }));
+  }, [cmsProjects]);
+
+  const mid = (items.length - 1) / 2;
 
   // Open on the two centre projects instead of the far-left card.
   useEffect(() => {
@@ -135,8 +159,8 @@ export function Showcase() {
               ref={scroller}
               className="no-scrollbar flex snap-x items-end gap-0 overflow-x-auto overscroll-x-contain px-5 pt-10 pb-16 touch-pan-x scroll-px-5 sm:px-8 sm:scroll-px-8"
             >
-              {PROJECTS.map((p, i) => {
-                const copy = t.showcase.projects[i];
+              {items.map((p, i) => {
+                const copy = t.showcase.projects[i % t.showcase.projects.length];
                 const offset = i - mid;
                 const angle = offset * 3;
                 const lift = Math.max(0, Math.abs(offset) - 0.5) * 10;

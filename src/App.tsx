@@ -47,33 +47,40 @@ function MainSite() {
 
 export default function App() {
   const [mounted, setMounted] = useState(false);
-  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const [pathname, setPathname] = useState(
+    typeof window !== "undefined" ? window.location.pathname : "/",
+  );
 
   useEffect(() => {
     setMounted(true);
+    // Keep the router in sync with pushState navigation (admin <-> site links).
+    const sync = () => setPathname(window.location.pathname);
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
   }, []);
 
   if (!mounted) return null;
 
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isLoginRoute = pathname === "/admin/login" || pathname === "/admin/login/";
 
   return (
-    <LanguageProvider>
-      <OfferProvider>
-        <AuthProvider>
-          {isAdminRoute ? (
-            pathname === "/admin/login" ? (
-              <AdminLogin />
+    <CMSProvider>
+      <LanguageProvider>
+        <OfferProvider>
+          <AuthProvider>
+            {isAdminRoute ? (
+              isLoginRoute ? (
+                <AdminLogin />
+              ) : (
+                <AdminDashboard />
+              )
             ) : (
-              <AdminDashboard />
-            )
-          ) : (
-            <CMSProvider>
               <MainSite />
-            </CMSProvider>
-          )}
-        </AuthProvider>
-      </OfferProvider>
-    </LanguageProvider>
+            )}
+          </AuthProvider>
+        </OfferProvider>
+      </LanguageProvider>
+    </CMSProvider>
   );
 }

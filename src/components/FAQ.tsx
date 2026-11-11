@@ -1,13 +1,27 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLang } from "../context/LanguageContext";
+import { useCMS } from "../context/CMSContext";
 import { Reveal } from "./Reveal";
 import { SectionHeader, TelegramButton, WhatsAppButton } from "./ui";
 import { Plus } from "./Icons";
 import { cn } from "../utils/cn";
 
 export function FAQ() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const { faqs } = useCMS();
   const [open, setOpen] = useState<number | null>(0);
+
+  // `faqs` table wins when it has rows; the dictionary is the fallback.
+  const items = useMemo(
+    () =>
+      faqs.length
+        ? faqs.map((f) => ({
+            q: lang === "am" ? f.question_am || f.question_en : f.question_en,
+            a: lang === "am" ? f.answer_am || f.answer_en : f.answer_en,
+          }))
+        : t.faq.items.map((i) => ({ q: i.q, a: i.a })),
+    [faqs, lang, t],
+  );
 
   return (
     <section id="faq" className="scroll-mt-24 bg-ink-50/70 py-20 sm:py-28">
@@ -24,7 +38,7 @@ export function FAQ() {
           </div>
 
           <ul className="divide-y divide-ink-900/8 rounded-[28px] border border-ink-900/8 bg-white px-2 sm:px-4">
-            {t.faq.items.map((item, i) => {
+            {items.map((item, i) => {
               const isOpen = open === i;
               const id = `faq-${i}`;
               return (

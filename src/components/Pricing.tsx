@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLang } from "../context/LanguageContext";
+import { useCMS, type Package } from "../context/CMSContext";
 import { useOffer } from "../context/OfferContext";
 import { fmtETB, tgLink, waLink } from "../i18n";
 import { Reveal } from "./Reveal";
@@ -109,10 +110,44 @@ function OfferStrip() {
   );
 }
 
+type Plan = (typeof import("../i18n"))["dict"]["en"]["pricing"]["plans"][number];
+
+function featuresFor(pkg: Package, lang: "en" | "am"): string[] {
+  const f = pkg.features;
+  if (Array.isArray(f)) return f.filter((x): x is string => typeof x === "string");
+  const bag = (f ?? {}) as Record<string, unknown>;
+  const list = bag[lang] ?? bag.en ?? bag.am;
+  return Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : [];
+}
+
+/** Map `packages` table rows onto the shape Pricing renders. */
+function planFromPackage(pkg: Package, fallback: Plan[], lang: "en" | "am"): Plan {
+  const base = fallback.find((p) => p.name.toLowerCase() === pkg.slug.toLowerCase()) ?? fallback[0];
+  const amount = pkg.price_etb ?? 0;
+  const name = lang === "am" ? pkg.name_am || pkg.name_en : pkg.name_en;
+  const desc = lang === "am" ? pkg.summary_am || pkg.summary_en : pkg.summary_en;
+  const note = lang === "am" ? pkg.price_note_am : pkg.price_note_en;
+  const features = featuresFor(pkg, lang);
+  return {
+    name,
+    amount,
+    price: amount > 0 ? fmtETB(amount) : note || base.price,
+    currency: amount > 0 ? "ETB" : "",
+    desc: desc || base.desc,
+    cta: base.cta,
+    features: features.length ? features : base.features,
+  };
+}
+
 export function Pricing() {
   const { t, lang } = useLang();
   const { offer, price, saving } = useOffer();
+  const { packages } = useCMS();
   const h = offer?.holiday;
+
+  const plans = packages.length
+    ? packages.map((p) => planFromPackage(p, t.pricing.plans, lang))
+    : t.pricing.plans;
 
   return (
     <section id="pricing" className="relative scroll-mt-24 overflow-hidden bg-ink-50/70 py-20 sm:py-28">
@@ -129,7 +164,7 @@ export function Pricing() {
         <OfferStrip />
 
         <div className={cn("no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pt-5 pb-4 sm:-mx-8 sm:gap-5 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:items-stretch lg:snap-none lg:overflow-visible lg:p-0", offer ? "mt-6 sm:mt-8" : "mt-14 sm:mt-16")}>
-          {t.pricing.plans.map((plan, i) => {
+          {plans.map((plan, i) => {
             const popular = i === 0;
             const custom = i === 2;
             const discounted = offer && plan.amount > 0 ? price(plan.amount) : null;

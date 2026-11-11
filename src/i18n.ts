@@ -255,8 +255,9 @@ const en = {
     sendWa: "Send via WhatsApp",
     sendTg: "Send via Telegram",
     formPending:
-      "Your request is ready. Form delivery will be connected soon — use WhatsApp or Telegram to send it now.",
+      "Sending your request…",
     privacy: "No account, no spam. Send with the form, or use WhatsApp or Telegram.",
+    contactRequired: "Add a phone number or an email address so we can reach you.",
     consent: "I agree to be contacted about my free website prototype.",
     msgIntro: "Hi Firstform! I'd like a free website prototype.",
     msgName: "Business",
@@ -707,9 +708,9 @@ const am: typeof en = {
     send: "ላክ",
     sendWa: "በዋትስአፕ ይላኩ",
     sendTg: "በቴሌግራም ይላኩ",
-    formPending:
-      "ጥያቄዎ ተዘጋጅቷል። የቅጹ ማስተላለፍ በቅርቡ ይገናኛል — አሁን ለመላክ ዋትስአፕ ወይም ቴሌግራም ይጠቀሙ።",
+    formPending: "ጥያቄዎ በመላክ ላይ…",
     privacy: "መለያ አይፈለግም፤ ስፓም የለም። በቅጹ ይላኩ፤ ወይም ዋትስአፕና ቴሌግራም ይጠቀሙ።",
+    contactRequired: "እንድናገኝዎ የስልክ ቁጥር ወይም ኢሜይል ያስገቡ።",
     consent: "ለነጻ የድረ-ገጽ ናሙና መልስ ለመመልከት ይቀላልላችሁን እየተረጉን ነው።",
     msgIntro: "ሰላም ፈርስትፎርም! ለንግዴ ነጻ የድረ-ገጽ ናሙና እፈልጋለሁ።",
     msgName: "ንግድ",
