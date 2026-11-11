@@ -11,12 +11,10 @@ import sharp from "sharp";
 import { readFile } from "node:fs/promises";
 
 const mark = await readFile("public/favicon.svg");
-const small = await readFile("public/favicon-solid.svg");
 const tile = await readFile("public/icon-tile.svg");
 
 const jobs = [
-  // Tab icons are ~16–20 px, so they use the flat single-colour mark.
-  { src: small, out: "public/favicon-32.png", size: 32, bg: null },
+  { src: mark, out: "public/favicon-32.png", size: 32, bg: null },
   { src: mark, out: "public/favicon-192.png", size: 192, bg: null },
   { src: tile, out: "public/apple-touch-icon.png", size: 180, bg: null },
   { src: tile, out: "public/icon-192.png", size: 192, bg: null },
