@@ -3,7 +3,7 @@ import { useOffer } from "../context/OfferContext";
 import { useSite } from "../lib/useSite";
 import { useParallax } from "../lib/parallax";
 import { fill } from "../lib/links";
-import { functionsUrl } from "../lib/supabase";
+import { functionsUrl } from "../lib/env";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./ui";
 import { ArrowRight, Check, TelegramIcon, WhatsAppIcon, Sparkle, Clock, Shield } from "./Icons";
@@ -95,7 +95,7 @@ export function PrototypeForm() {
   }
 
   return (
-    <section id="prototype" className="scroll-mt-32 py-20 sm:py-28">
+    <section id="prototype" className="cv-auto scroll-mt-32 py-20 sm:py-28">
       <div className="container-x">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16">
           <div>

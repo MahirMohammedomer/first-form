@@ -32,17 +32,30 @@
     <meta name="twitter:title" content="Firstform — Websites for Ethiopian Businesses" />
     <meta name="twitter:description" content="Free prototype. Live in 3 days. Websites for businesses in Ethiopia, in Amharic and English." />
 
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icon.svg" />
+    <!-- Transparent monogram for the tab; opaque tile only where the OS requires it. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="mask-icon" href="/favicon-solid.svg" color="#0b63f6" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://s0.wp.com" />
     <link rel="dns-prefetch" href="https://s0.wp.com" />
+    <!-- Fonts load after the first paint: a third-party stylesheet must never
+         hold up the page on a slow connection. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
 
     <script type="application/ld+json">
@@ -54,7 +67,7 @@
           "@id": "https://firstform.et/#org",
           "name": "Firstform",
           "url": "https://firstform.et/",
-          "logo": "https://firstform.et/icon.svg",
+          "logo": "https://firstform.et/icon-512.png",
           "contactPoint": [{
             "@type": "ContactPoint",
             "telephone": "+251953850002",
@@ -76,7 +89,7 @@
           "@type": "ProfessionalService",
           "@id": "https://firstform.et/#business",
           "name": "Firstform",
-          "image": "https://firstform.et/icon.svg",
+          "image": "https://firstform.et/icon-512.png",
           "description": "Web design agency building fast, modern websites for businesses in Ethiopia, in Amharic and English. Free prototype, live in 3 days. 20% off only on Day 1 of Ramadan, Eid al-Fitr and Eid al-Adha.",
           "telephone": "+251953850002",
           "url": "https://firstform.et/",
@@ -111,6 +124,10 @@
     }
     </script>
     <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600&display=swap"
+      />
       <style>
         .rise,
         .reveal {

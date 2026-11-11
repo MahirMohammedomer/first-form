@@ -1,8 +1,8 @@
+import { Suspense, lazy } from "react";
 import { useEffect, useState } from "react";
 import { CMSProvider } from "./context/CMSContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { OfferProvider } from "./context/OfferContext";
-import { AuthProvider } from "./context/AuthContext";
 import { useSite } from "./lib/useSite";
 import { sectionOn } from "./lib/cms";
 import { Navbar } from "./components/Navbar";
@@ -22,9 +22,10 @@ import { CTA } from "./components/CTA";
 import { Footer } from "./components/Footer";
 import { FloatingContact } from "./components/FloatingContact";
 import { NotFound } from "./components/NotFound";
-import { isAdminLoginPath, isAdminPath } from "./lib/adminPath";
-import { AdminLogin } from "./pages/AdminLogin";
-import { AdminDashboard } from "./pages/AdminDashboard";
+import { isAdminPath } from "./lib/adminPath";
+// The dashboard (auth + panes + Supabase client) is only ever needed on the
+// private path, so it lives in its own chunk and is never downloaded by visitors.
+const AdminApp = lazy(() => import("./pages/AdminApp"));
 
 export function MainSite() {
   const { config } = useSite();
@@ -55,7 +56,11 @@ export function MainSite() {
 }
 
 function AdminRoutes({ pathname }: { pathname: string }) {
-  return isAdminLoginPath(pathname) ? <AdminLogin /> : <AdminDashboard />;
+  return (
+    <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+      <AdminApp pathname={pathname} />
+    </Suspense>
+  );
 }
 
 export default function App() {
@@ -84,9 +89,7 @@ export default function App() {
       <LanguageProvider>
         <OfferProvider>
           {adminRoute ? (
-            <AuthProvider>
-              <AdminRoutes pathname={pathname} />
-            </AuthProvider>
+            <AdminRoutes pathname={pathname} />
           ) : home ? (
             <MainSite />
           ) : (

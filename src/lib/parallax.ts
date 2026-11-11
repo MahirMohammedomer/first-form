@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isLiteDevice } from "./perf";
 
 /**
  * A tiny shared scroll-parallax engine.
@@ -68,6 +69,8 @@ export function useParallax<T extends HTMLElement = HTMLDivElement>(speed = 24, 
   const ref = useRef<T | null>(null);
 
   useEffect(() => {
+    if (isLiteDevice()) return;
+
     const el = ref.current;
     if (!el) return;
     bind();

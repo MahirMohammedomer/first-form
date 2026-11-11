@@ -5,7 +5,10 @@ database-backed CMS and a private dashboard where the owner edits **every word, 
 translation**, reads the prototype requests and approves customer reviews.
 
 Built with React 19, Vite 7, Tailwind 4 and Supabase (Postgres + Auth + Storage + one Edge Function).
-The production build is a single self-contained `dist/index.html`.
+The production build ships hashed, cacheable assets — a small `index.html`, one stylesheet and
+three scripts. The dashboard is its own lazy chunk, and the Supabase client is fetched only after
+the page has painted, so a visitor's first download is roughly **135 kB gzipped** instead of 210.
+`npm run build:single` still produces the old one-document build for hosts that only serve HTML.
 
 ---
 
@@ -27,7 +30,9 @@ Without `.env.local` the site still runs: it renders the bundled defaults in `sr
 dashboard shows “Database not configured”.
 
 ```bash
-npm run build      # dist/index.html (single file, ~740 kB / 203 kB gzip)
+npm run build      # dist/ — 135 kB gzip on the critical path
+npm run build:single  # optional: one self-contained index.html
+npm run icons      # regenerate favicon + home-screen PNGs from public/*.svg
 npm run preview    # serve the built file
 npm test           # 126 checks: edge function, content merge, full render, design lint
 npm run seed       # regenerate supabase/seed/records.sql from the bundled copy

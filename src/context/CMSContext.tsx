@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { dict, type Dict, type Lang } from "../i18n";
-import { supabase, supabaseConfigured } from "../lib/supabase";
+import { supabaseConfigured } from "../lib/env";
+import { db } from "../lib/db";
 import {
   DEFAULT_CONFIG,
   DEFAULT_IMAGES,
@@ -76,6 +77,7 @@ export function CMSProvider({ children, preload }: { children: ReactNode; preloa
   const [faqs, setFaqs] = useState<Faq[]>(() => preload?.faqs?.length ? preload.faqs : defaultFaqs());
 
   const refresh = useCallback(async () => {
+    const supabase = await db();
     if (!supabase) {
       setReady(true);
       return;

@@ -142,7 +142,7 @@ export const DEFAULT_IMAGES: SiteImage[] = [
   { key: "hero", url: "/hero-devices.webp", alt_en: dict.en.images.heroAlt, alt_am: dict.am.images.heroAlt },
   { key: "footer", url: "/footer-watercolor.webp", alt_en: "", alt_am: "" },
   { key: "logo", url: "", alt_en: dict.en.images.logoAlt, alt_am: dict.am.images.logoAlt },
-  { key: "favicon", url: "/icon.svg", alt_en: "", alt_am: "" },
+  { key: "favicon", url: "/favicon.svg", alt_en: "", alt_am: "" },
   ...FEATURE_SLOTS.map((slot) => ({ key: slot.key, url: "", alt_en: "", alt_am: "", kind: "image" as const })),
 ];
 

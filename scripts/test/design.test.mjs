@@ -98,6 +98,26 @@ const art = readFileSync("src/components/FeatureArt.tsx", "utf8");
 check("eight feature scenes are drawn in code", /const scenes = \[/.test(art));
 check("feature art ships no raster assets", !/\.(webp|png|jpg)/.test(art));
 
+/* ------------------------------------------------- transparent tab icon */
+const favicon = readFileSync("public/favicon.svg", "utf8");
+check("tab icon has no background tile", !/<rect/i.test(favicon) && !/#ffffff/i.test(favicon));
+check("tab icon is the brand monogram", /viewBox="2 3 64 64"/.test(favicon));
+
+const html = readFileSync("index.html", "utf8");
+check("head points at the transparent icon", /rel="icon" href="\/favicon\.svg"/.test(html));
+check("apple-touch icon is an opaque png", /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/.test(html));
+check("no white-box icon left in the tab", !/rel="icon" href="\/icon\.svg"/.test(html));
+check("fonts do not block the first paint", /fonts\.googleapis[\s\S]{0,400}media="print"/.test(html));
+
+/* ------------------------------------------------------ load strategy */
+const vite = readFileSync("vite.config.ts", "utf8");
+check("the build ships cacheable assets by default", /SINGLE_FILE/.test(vite));
+const appSrc = readFileSync("src/App.tsx", "utf8");
+check("the dashboard is a lazy chunk", /lazy\(\(\) => import\("\.\/pages\/AdminApp"\)\)/.test(appSrc));
+check("low-power mode is decided before paint", /applyPerfMode/.test(readFileSync("src/main.tsx", "utf8")));
+check("off-screen sections skip layout work", /\.cv-auto\s*\{[^}]*content-visibility:\s*auto/.test(css));
+check("lite mode disables blur and parallax", /\[data-perf="lite"\][\s\S]*backdrop-filter:\s*none/.test(css));
+
 /* --------------------------------------- admin route is not guessable */
 const adminPath = readFileSync("src/lib/adminPath.ts", "utf8");
 const adminRoute = adminPath.match(/fallback = "([^"]+)"/)?.[1] ?? "";

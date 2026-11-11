@@ -15,7 +15,7 @@ export function FAQ() {
     .map((f) => ({ id: f.id, q: localized(f, "question", lang), a: localized(f, "answer", lang) }));
 
   return (
-    <section id="faq" className="scroll-mt-32 bg-gradient-to-b from-white via-ink-50/80 to-white py-20 sm:py-28">
+    <section id="faq" className="cv-auto scroll-mt-32 bg-gradient-to-b from-white via-ink-50/80 to-white py-20 sm:py-28">
       <div className="container-x">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div className="lg:sticky lg:top-32 lg:self-start">

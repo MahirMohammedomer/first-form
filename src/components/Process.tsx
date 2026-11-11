@@ -11,7 +11,7 @@ export function Process() {
   const glowRef = useParallax<HTMLDivElement>(30);
 
   return (
-    <section id="process" className="relative scroll-mt-32 overflow-hidden bg-ink-950 py-20 text-white sm:py-28">
+    <section id="process" className="cv-auto relative scroll-mt-32 overflow-hidden bg-ink-950 py-20 text-white sm:py-28">
       <div
         ref={glowRef}
         className="pointer-events-none absolute inset-0"

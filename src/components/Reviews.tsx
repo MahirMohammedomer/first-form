@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useSite } from "../lib/useSite";
-import { functionsUrl, supabase } from "../lib/supabase";
+import { functionsUrl } from "../lib/env";
+import { db } from "../lib/db";
 import type { Review } from "../lib/cms";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./ui";
@@ -38,22 +39,25 @@ export function Reviews() {
   const [honeypot, setHoneypot] = useState("");
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
     let alive = true;
-    supabase
-      .from("reviews")
-      .select("id, name, business, rating, body, lang, status, created_at, approved_at")
-      .eq("status", "approved")
-      .order("created_at", { ascending: false })
-      .limit(24)
-      .then(({ data, error }) => {
-        if (!alive) return;
-        if (!error && data) setList(data as Review[]);
+    db().then((supabase) => {
+      if (!alive) return;
+      if (!supabase) {
         setLoading(false);
-      });
+        return;
+      }
+      supabase
+        .from("reviews")
+        .select("id, name, business, rating, body, lang, status, created_at, approved_at")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(24)
+        .then(({ data, error }) => {
+          if (!alive) return;
+          if (!error && data) setList(data as Review[]);
+          setLoading(false);
+        });
+    });
     return () => {
       alive = false;
     };
@@ -98,7 +102,7 @@ export function Reviews() {
   }
 
   return (
-    <section id="reviews" className="scroll-mt-32 py-20 sm:py-28">
+    <section id="reviews" className="cv-auto scroll-mt-32 py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={r.eyebrow} title={r.title} subtitle={r.subtitle} />

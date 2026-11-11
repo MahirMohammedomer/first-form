@@ -104,6 +104,12 @@ export function Hero() {
           <div ref={deviceRef} className="mx-auto w-full max-w-4xl">
             <img
               src={heroImage?.url || "/hero-devices.webp"}
+              {...(heroImage?.url
+                ? {}
+                : {
+                    srcSet: "/hero-devices-800.webp 800w, /hero-devices.webp 1400w",
+                    sizes: "(max-width: 640px) 92vw, (max-width: 1024px) 88vw, 880px",
+                  })}
               alt={heroImage?.alt_en || t.images.heroAlt || ""}
               width={2880}
               height={1920}

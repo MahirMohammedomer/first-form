@@ -148,7 +148,7 @@ export function Features() {
               >
                 <article
                   data-feature-card
-                  className="group card-lift flex h-full flex-col rounded-[26px] bg-white p-2.5 shadow-[0_1px_2px_rgba(10,10,11,0.04),0_12px_32px_-24px_rgba(10,10,11,0.5)]"
+                  className="group flex h-full flex-col rounded-[26px] bg-[#f4f4f0] p-2.5 transition-[transform,background-color] duration-500 ease-out hover:-translate-y-1 hover:bg-[#f0f0eb] motion-reduce:transform-none"
                 >
                   <FeatureMedia index={i} media={media} Icon={slot.Icon} />
 

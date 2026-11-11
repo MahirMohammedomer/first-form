@@ -28,7 +28,7 @@
   --color-tg: #2aabee;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --shadow-soft: 0 1px 2px rgb(10 10 11 / 0.04), 0 8px 24px -12px rgb(10 10 11 / 0.12);
+  --shadow-soft: 0 2px 6px -4px rgb(10 10 11 / 0.06), 0 14px 34px -22px rgb(10 10 11 / 0.16);
   --shadow-lift: 0 2px 4px rgb(10 10 11 / 0.04), 0 16px 40px -16px rgb(10 10 11 / 0.18), 0 48px 80px -40px rgb(10 10 11 / 0.22);
 }
 
@@ -288,6 +288,44 @@ body {
   overflow: hidden;
   isolation: isolate;
   background: #eef1e7;
+}
+
+/* ---------- Low-power devices ----------
+   Set by `applyPerfMode()` in src/lib/perf.ts. Everything decorative that keeps
+   a compositor busy is dropped; layout, colour and content stay the same. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}
+
+[data-perf="lite"] .ping-soft,
+[data-perf="lite"] .float,
+[data-perf="lite"] .shimmer,
+[data-perf="lite"] .drift {
+  animation: none !important;
+}
+
+[data-perf="lite"] .glass,
+[data-perf="lite"] .glass-dark,
+[data-perf="lite"] [class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-perf="lite"] .glass {
+  background: rgb(255 255 255 / 0.97);
+}
+[data-perf="lite"] .glass-dark {
+  background: rgb(20 20 22 / 0.97);
+}
+
+[data-perf="lite"] .ff-parallax {
+  transform: none !important;
+  will-change: auto;
+}
+
+[data-perf="lite"] .reveal,
+[data-perf="lite"] .rise {
+  transition-duration: 0.35s;
 }
 
 /* ---------- Interactive ---------- */
