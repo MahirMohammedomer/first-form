@@ -122,6 +122,13 @@ const en = {
       "Law & consulting",
     ],
   },
+  notFound: {
+    eyebrow: "Page not found",
+    title: "This page doesn't exist.",
+    body: "The link may be old, or the address may have a typo. Everything else is one tap away.",
+    home: "Back to the site",
+    contact: "Message us",
+  },
   features: {
     eyebrow: "What you get",
     title: "Everything a good website needs. Nothing you don't.",
@@ -182,6 +189,8 @@ const en = {
     openPhone: "Tap any project to open it on your phone.",
     scrollHint: "Swipe sideways to explore the work.",
     shotAlt: "Screenshot of the {name} website",
+    prev: "Previous project",
+    next: "Next project",
     projects: [
       {
         category: "Furniture showroom",
@@ -664,6 +673,13 @@ const am: typeof en = {
       "የሕግና አማካሪ አገልግሎት",
     ],
   },
+  notFound: {
+    eyebrow: "ገጹ አልተገኘም",
+    title: "ይህ ገጽ የለም።",
+    body: "አገናኙ ያረጀ ወይም አድራሻው ስህተት ሊሆን ይችላል። ወደ ድረ-ገጹ በአንድ ንክኤ ይመለሱ።",
+    home: "ወደ ድረ-ገጹ",
+    contact: "ያግኙን",
+  },
   features: {
     eyebrow: "የሚያገኙት",
     title: "የሚያስፈልገውን ሁሉ። ከዚህ የበለጠ የለም።",
@@ -723,6 +739,8 @@ const am: typeof en = {
     openPhone: "ፕሮጀክቱን በስልክዎ ላይ ለመመልከት ይንኩት።",
     scrollHint: "ስራዎቹን ለማየት ወደ ጎን ያንሸራትቱ።",
     shotAlt: "የ{name} ድረ-ገጽ ቅጽበታዊ ምስል",
+    prev: "የቀድሞው ፕሮጀክት",
+    next: "የሚቀጥለው ፕሮጀክት",
     projects: [
       {
         category: "የፈርኒቸር ሾውሩም",

@@ -39,6 +39,24 @@ export const ArrowRight = (props: P) => (
   </svg>
 );
 
+export const ArrowLeft = (props: P) => (
+  <svg
+    width={16}
+    height={16}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    {...props}
+  >
+    <path d="M19 12H5" />
+    <path d="m11 18-6-6 6-6" />
+  </svg>
+);
+
 export const ArrowUpRight = (props: P) => (
   <svg {...base(props)}>
     <path d="M7 17 17 7" />

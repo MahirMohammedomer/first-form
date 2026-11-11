@@ -12,10 +12,15 @@ export function Process() {
 
   return (
     <section id="process" className="relative scroll-mt-32 overflow-hidden bg-ink-950 py-20 text-white sm:py-28">
-      <div ref={glowRef} className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="drift absolute -top-32 right-0 h-[520px] w-[520px] rounded-full bg-accent-500/20 blur-[140px]" />
-        <div className="drift-slow absolute bottom-0 -left-20 h-[420px] w-[420px] rounded-full bg-emerald-400/10 blur-[120px]" />
-      </div>
+      <div
+        ref={glowRef}
+        className="pointer-events-none absolute inset-0"
+        aria-hidden
+        style={{
+          background:
+            "radial-gradient(42% 40% at 100% 0%, rgba(59,108,246,0.22), transparent 72%), radial-gradient(38% 34% at 0% 100%, rgba(52,211,153,0.12), transparent 72%)",
+        }}
+      />
 
       <div className="container-x relative">
         <Reveal>

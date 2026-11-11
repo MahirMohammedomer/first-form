@@ -4,7 +4,7 @@ import { fill } from "../lib/links";
 import { localized } from "../lib/cms";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./ui";
-import { ArrowUpRight, Smartphone } from "./Icons";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Smartphone } from "./Icons";
 import { cn } from "../utils/cn";
 import { useParallax } from "../lib/parallax";
 
@@ -119,7 +119,40 @@ export function Showcase() {
   const { t, lang, projects } = useSite();
   const scroller = useRef<HTMLDivElement>(null);
   const rowRef = useParallax<HTMLDivElement>(16);
+  const [edges, setEdges] = useState({ start: true, end: false });
   const visible = projects.filter((p) => p.visible).sort((a, b) => a.sort_order - b.sort_order);
+
+  // Show / hide the arrows depending on where the row is scrolled to.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const max = el.scrollWidth - el.clientWidth;
+      setEdges({ start: el.scrollLeft <= 8, end: max <= 8 || el.scrollLeft >= max - 8 });
+    };
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(read);
+    };
+    read();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [visible.length]);
+
+  const page = (direction: 1 | -1) => {
+    const el = scroller.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>("[data-project-card]");
+    const step = card ? card.offsetWidth + 20 : el.clientWidth * 0.8;
+    el.scrollBy({ left: step * direction, behavior: "smooth" });
+  };
 
   // Open on the two centre projects instead of the far-left card.
   useEffect(() => {
@@ -153,7 +186,7 @@ export function Showcase() {
   const mid = (visible.length - 1) / 2;
 
   return (
-    <section id="work" className="scroll-mt-32 bg-ink-50/70 py-20 sm:py-28">
+    <section id="work" className="group/work relative scroll-mt-32 bg-ink-50/70 py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={t.showcase.eyebrow} title={t.showcase.title} subtitle={t.showcase.subtitle} />
@@ -163,10 +196,10 @@ export function Showcase() {
         </Reveal>
 
         <Reveal delay={120} dir="scale" className="mt-10 sm:mt-12">
-          <div ref={rowRef} className="relative -mx-5 sm:-mx-8">
+          <div ref={rowRef} className="relative -mx-5 sm:-mx-8 lg:-mx-12">
             <div
               ref={scroller}
-              className="no-scrollbar flex snap-x items-end gap-4 overflow-x-auto overscroll-x-contain px-5 pt-10 pb-16 touch-pan-x scroll-px-5 sm:gap-5 sm:px-8 sm:scroll-px-8"
+              className="no-scrollbar flex snap-x snap-mandatory items-end gap-4 overflow-x-auto overscroll-x-contain px-5 pt-10 pb-16 touch-pan-x scroll-px-5 sm:gap-5 sm:px-8 sm:scroll-px-8 lg:px-12 lg:scroll-px-12"
             >
               {visible.map((p, i) => {
                 const name = localized(p, "name", lang);
@@ -232,8 +265,34 @@ export function Showcase() {
               })}
             </div>
 
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-40 w-10 bg-gradient-to-r from-ink-50/70 to-transparent sm:w-16" aria-hidden />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-40 w-10 bg-gradient-to-l from-ink-50/70 to-transparent sm:w-16" aria-hidden />
+            <button
+              type="button"
+              onClick={() => page(-1)}
+              disabled={edges.start}
+              aria-label={t.showcase.prev}
+              className={cn(
+                "absolute top-1/2 left-1 z-40 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-900 shadow-lift ring-1 ring-ink-900/8 transition-all duration-300",
+                "hover:bg-ink-950 hover:text-white focus-visible:opacity-100",
+                "opacity-0 group-hover/work:opacity-100 pointer-coarse:opacity-100",
+                edges.start ? "pointer-events-none opacity-0" : "",
+              )}
+            >
+              <ArrowLeft width={18} height={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => page(1)}
+              disabled={edges.end}
+              aria-label={t.showcase.next}
+              className={cn(
+                "absolute top-1/2 right-1 z-40 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-900 shadow-lift ring-1 ring-ink-900/8 transition-all duration-300",
+                "hover:bg-ink-950 hover:text-white focus-visible:opacity-100",
+                "opacity-0 group-hover/work:opacity-100 pointer-coarse:opacity-100",
+                edges.end ? "pointer-events-none opacity-0" : "",
+              )}
+            >
+              <ArrowRight width={18} height={18} />
+            </button>
           </div>
         </Reveal>
 

@@ -140,7 +140,7 @@ function Node({ path, value, base, other, onUpdate }: NodeProps) {
         </div>
         <div className="space-y-3">
           {value.map((item, index) => (
-            <div key={index} className="rounded-xl border border-ink-150 bg-ink-50/50 p-3">
+            <div key={index} className="rounded-xl border border-ink-200 bg-ink-50/50 p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Item {index + 1}</span>
                 <div className="flex items-center gap-1">

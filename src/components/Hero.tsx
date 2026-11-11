@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useSite } from "../lib/useSite";
 import { fill, holidayName } from "../lib/links";
 import { Sparkle } from "./Icons";
@@ -14,14 +15,34 @@ export function Hero() {
   const glowRef = useParallax<HTMLDivElement>(30);
   const deviceRef = useParallax<HTMLDivElement>(46);
 
+  // Entrance: nothing is visible on the very first paint, then one frame later
+  // the flag flips and every `.rise` element transitions in with its own delay.
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setEntered(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
   return (
-    <section id="top" className={cn("relative overflow-hidden pb-8", offer ? "pt-44 sm:pt-52 lg:pt-56" : "pt-32 sm:pt-40 lg:pt-44")}>
+    <section
+      id="top"
+      className={cn(
+        "relative overflow-hidden pb-8",
+        entered && "hero-ready",
+        offer ? "pt-44 sm:pt-52 lg:pt-56" : "pt-32 sm:pt-40 lg:pt-44",
+      )}
+    >
       {/* Ambient background */}
-      <div ref={glowRef} className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
+      <div
+        ref={glowRef}
+        className="pointer-events-none absolute inset-0 -z-10"
+        aria-hidden
+        style={{
+          background:
+            "radial-gradient(58% 42% at 50% -8%, rgba(214,228,255,0.85), transparent 72%), radial-gradient(34% 26% at 2% 34%, rgba(206,236,220,0.6), transparent 72%), radial-gradient(38% 28% at 100% 42%, rgba(255,236,206,0.55), transparent 72%)",
+        }}
+      >
         <div className="grid-bg absolute inset-0" />
-        <div className="drift absolute -top-40 left-1/2 h-[520px] w-[720px] -translate-x-1/2 rounded-full bg-accent-100/70 blur-[120px]" />
-        <div className="drift-slow absolute top-40 -left-40 h-[420px] w-[420px] rounded-full bg-emerald-100/60 blur-[110px]" />
-        <div className="drift absolute top-60 -right-40 h-[420px] w-[520px] rounded-full bg-amber-100/60 blur-[120px]" style={{ animationDelay: "-8s" }} />
       </div>
 
       <div className="container-x">
@@ -82,7 +103,7 @@ export function Hero() {
         <div className="rise mx-auto mt-14 w-full max-w-5xl sm:mt-20" style={{ ["--d" as string]: "700ms" }}>
           <div ref={deviceRef} className="mx-auto w-full max-w-4xl">
             <img
-              src={heroImage?.url || "/hero-devices.png"}
+              src={heroImage?.url || "/hero-devices.webp"}
               alt={heroImage?.alt_en || t.images.heroAlt || ""}
               width={2880}
               height={1920}

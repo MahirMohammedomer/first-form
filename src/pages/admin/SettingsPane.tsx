@@ -113,7 +113,7 @@ export function SettingsPane({ onRefresh }: { onRefresh: () => void }) {
       <Card title="Sections" description="Switch a section off to hide it from the website without deleting anything.">
         <div className="grid gap-3 sm:grid-cols-2">
           {SECTION_KEYS.map((key) => (
-            <div key={key} className="flex items-center justify-between gap-3 rounded-xl border border-ink-150 px-3 py-2.5">
+            <div key={key} className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 px-3 py-2.5">
               <span className="text-[13px] text-ink-700">{SECTION_LABELS[key]}</span>
               <Toggle
                 checked={draft.sections?.[key] !== false}
@@ -125,14 +125,14 @@ export function SettingsPane({ onRefresh }: { onRefresh: () => void }) {
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-ink-150 px-3 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 px-3 py-2.5">
             <div>
               <p className="text-[13px] font-medium text-ink-800">Holiday discount</p>
               <p className="text-[11.5px] text-ink-500">Automatic 20% off on Ramadan day 1, Eid al-Fitr and Eid al-Adha.</p>
             </div>
             <Toggle checked={draft.offer.enabled} onChange={(value) => patch({ offer: { enabled: value } })} label={draft.offer.enabled ? "on" : "off"} />
           </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-ink-150 px-3 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 px-3 py-2.5">
             <div>
               <p className="text-[13px] font-medium text-ink-800">Reviews section</p>
               <p className="text-[11.5px] text-ink-500">Show published reviews and the “write a review” form.</p>

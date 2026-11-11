@@ -32,9 +32,10 @@ export function Why() {
                 <article className="card-lift group relative h-full overflow-hidden rounded-[24px] border border-ink-900/8 bg-white p-7">
                   <div
                     className={cn(
-                      "pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-gradient-to-br opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-100",
+                      "pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-gradient-to-br opacity-0 transition-opacity duration-700 group-hover:opacity-100",
                       tones[i].split(" ").slice(0, 2).join(" "),
                     )}
+                    style={{ maskImage: "radial-gradient(closest-side, #000 20%, transparent 100%)", WebkitMaskImage: "radial-gradient(closest-side, #000 20%, transparent 100%)" }}
                     aria-hidden
                   />
                   <div className="relative flex items-center justify-between">

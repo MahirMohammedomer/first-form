@@ -21,6 +21,8 @@ import { PrototypeForm } from "./components/PrototypeForm";
 import { CTA } from "./components/CTA";
 import { Footer } from "./components/Footer";
 import { FloatingContact } from "./components/FloatingContact";
+import { NotFound } from "./components/NotFound";
+import { isAdminLoginPath, isAdminPath } from "./lib/adminPath";
 import { AdminLogin } from "./pages/AdminLogin";
 import { AdminDashboard } from "./pages/AdminDashboard";
 
@@ -53,7 +55,7 @@ export function MainSite() {
 }
 
 function AdminRoutes({ pathname }: { pathname: string }) {
-  return pathname === "/admin/login" ? <AdminLogin /> : <AdminDashboard />;
+  return isAdminLoginPath(pathname) ? <AdminLogin /> : <AdminDashboard />;
 }
 
 export default function App() {
@@ -74,18 +76,21 @@ export default function App() {
 
   if (!mounted) return null;
 
-  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  const adminRoute = isAdminPath(pathname);
+  const home = pathname === "/" || pathname === "";
 
   return (
     <CMSProvider>
       <LanguageProvider>
         <OfferProvider>
-          {isAdminRoute ? (
+          {adminRoute ? (
             <AuthProvider>
               <AdminRoutes pathname={pathname} />
             </AuthProvider>
-          ) : (
+          ) : home ? (
             <MainSite />
+          ) : (
+            <NotFound />
           )}
         </OfferProvider>
       </LanguageProvider>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCMS } from "../../context/CMSContext";
-import { IMAGE_HINTS, type SiteImage } from "../../lib/cms";
-import { saveImage } from "../../lib/adminApi";
+import { FEATURE_SLOTS, IMAGE_HINTS, type SiteImage } from "../../lib/cms";
+import { isVideoFile, saveImage, uploadImage } from "../../lib/adminApi";
 import { supabase } from "../../lib/supabase";
 import { cn } from "../../utils/cn";
 import { Banner, Btn, Card, Empty, Field, ImagePicker, inputCls } from "./ui";
@@ -12,6 +12,137 @@ const SLOTS: Array<{ key: string; title: string; description: string }> = [
   { key: "logo", title: "Logo", description: "Leave empty to use the built-in Firstform wordmark." },
   { key: "favicon", title: "Browser icon", description: "The small icon in the browser tab." },
 ];
+
+
+/**
+ * The eight feature cards. Each slot shows the built-in code drawing until the
+ * owner uploads an image or a short video (MP4 / WebM / MOV), which then takes
+ * over on the public site.
+ */
+function FeatureCards({ images }: { images: Record<string, SiteImage> }) {
+  const { refresh } = useCMS();
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [note, setNote] = useState<{ key: string; text: string; bad?: boolean } | null>(null);
+
+  useEffect(() => {
+    setUrls((current) => {
+      const next = { ...current };
+      for (const slot of FEATURE_SLOTS) {
+        if (next[slot.key] === undefined) next[slot.key] = images[slot.key]?.url ?? "";
+      }
+      return next;
+    });
+  }, [images]);
+
+  async function commit(key: string, url: string) {
+    setBusy(key);
+    setNote(null);
+    try {
+      await saveImage({ key, url, alt_en: "", alt_am: "", kind: isVideoFile(url) ? "video" : "image" });
+      await refresh();
+      setUrls((current) => ({ ...current, [key]: url }));
+      setNote({ key, text: url ? "Saved — the site uses this now." : "Cleared — the built-in design is back." });
+    } catch (err) {
+      setNote({ key, text: err instanceof Error ? err.message : "Could not save", bad: true });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function upload(key: string, file: File) {
+    setBusy(key);
+    setNote(null);
+    try {
+      const url = await uploadImage(file, key);
+      await commit(key, url);
+    } catch (err) {
+      setNote({ key, text: err instanceof Error ? err.message : "Upload failed", bad: true });
+      setBusy(null);
+    }
+  }
+
+  return (
+    <Card
+      title="Feature cards"
+      description="Each card starts as a design drawn in code. Upload an image or a short looping video (MP4, WebM, MOV · up to 15 MB) to replace it — the built-in design comes back when you clear the slot."
+    >
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {FEATURE_SLOTS.map((slot, i) => {
+          const url = urls[slot.key] ?? "";
+          const video = isVideoFile(url);
+          const working = busy === slot.key;
+          return (
+            <li key={slot.key} className="rounded-2xl border border-ink-200 p-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-semibold text-ink-900">{slot.title}</p>
+                  <p className="mt-0.5 font-mono text-[10.5px] text-ink-300">slot {i + 1}</p>
+                </div>
+                <span
+                  className={cn(
+                    "shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
+                    url ? "bg-emerald-50 text-emerald-700" : "bg-ink-100 text-ink-500",
+                  )}
+                >
+                  {url ? (video ? "Video" : "Image") : "Built-in"}
+                </span>
+              </div>
+
+              <div className="mt-3 overflow-hidden rounded-xl border border-ink-200 bg-[#eef1e7]">
+                {url ? (
+                  video ? (
+                    <video src={url} className="h-24 w-full object-cover" muted loop playsInline autoPlay />
+                  ) : (
+                    <img src={url} alt="" className="h-24 w-full object-cover" />
+                  )
+                ) : (
+                  <div className="grid h-24 place-items-center text-[11px] font-medium text-ink-400">Code drawing</div>
+                )}
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <label className="inline-flex h-8 cursor-pointer items-center rounded-full bg-ink-950 px-3 text-[12px] font-medium text-white hover:bg-ink-800">
+                  {working ? "Working…" : "Upload"}
+                  <input
+                    type="file"
+                    accept="image/*,video/*"
+                    className="sr-only"
+                    disabled={working}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.currentTarget.value = "";
+                      if (file) void upload(slot.key, file);
+                    }}
+                  />
+                </label>
+                {url && (
+                  <Btn variant="secondary" size="sm" onClick={() => void commit(slot.key, "")} disabled={working}>
+                    Reset
+                  </Btn>
+                )}
+              </div>
+
+              <input
+                className={cn(inputCls, "mt-2 h-8 text-[12px]")}
+                placeholder="…or paste an image / video URL"
+                value={url}
+                onChange={(e) => setUrls((current) => ({ ...current, [slot.key]: e.target.value }))}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") void commit(slot.key, (e.target as HTMLInputElement).value.trim());
+                }}
+              />
+
+              {note?.key === slot.key && (
+                <p className={cn("mt-1.5 text-[11.5px]", note.bad ? "text-rose-700" : "text-emerald-700")}>{note.text}</p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
 
 export function ImagesPane() {
   const { images, refresh } = useCMS();
@@ -104,7 +235,7 @@ export function ImagesPane() {
             const draft = drafts[slot.key];
             const dirty = dirtyKeys.includes(slot.key);
             return (
-              <div key={slot.key} className={cn("rounded-2xl border p-4", dirty ? "border-amber-300 bg-amber-50/30" : "border-ink-150")}>
+              <div key={slot.key} className={cn("rounded-2xl border p-4", dirty ? "border-amber-300 bg-amber-50/30" : "border-ink-200")}>
                 <div className="mb-3 flex items-start justify-between gap-2">
                   <div>
                     <h3 className="text-[14.5px] font-semibold text-ink-950">{slot.title}</h3>
@@ -147,6 +278,8 @@ export function ImagesPane() {
         </div>
       </Card>
 
+      <FeatureCards images={images} />
+
       <Card
         title="Uploaded files"
         description="Everything you have uploaded lives in the public site-images folder. Copy a link to reuse it anywhere (project screenshots, for example)."
@@ -156,7 +289,7 @@ export function ImagesPane() {
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2">
             {library.map((file) => (
-              <li key={file.name} className="flex items-center gap-3 rounded-xl border border-ink-150 p-2">
+              <li key={file.name} className="flex items-center gap-3 rounded-xl border border-ink-200 p-2">
                 <img src={file.url} alt="" className="h-12 w-16 shrink-0 rounded-lg border border-ink-100 object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[12px] font-medium text-ink-800">{file.name}</p>

@@ -43,12 +43,32 @@ const EXT: Record<string, string> = {
   "image/webp": "webp",
   "image/avif": "avif",
   "image/svg+xml": "svg",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov",
 };
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 15 * 1024 * 1024;
+
+/** True when a file (or a URL) points at a video rather than a still. */
+export function isVideoFile(file: File | string): boolean {
+  if (typeof file === "string") return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(file);
+  return file.type.startsWith("video/");
+}
 
 /** Upload a file to the public `site-images` bucket and return its public URL. */
 export async function uploadImage(file: File, prefix: string): Promise<string> {
   const client = db();
-  if (file.size > 5 * 1024 * 1024) throw new Error("That file is larger than 5 MB. Please compress it first.");
+  const video = isVideoFile(file);
+  const limit = video ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+  if (file.size > limit) {
+    throw new Error(
+      video
+        ? "That video is larger than 15 MB. Trim it or compress it first."
+        : "That file is larger than 5 MB. Please compress it first.",
+    );
+  }
   const ext = EXT[file.type] ?? file.name.split(".").pop()?.toLowerCase() ?? "png";
   const safePrefix = prefix.replace(/[^a-z0-9-]/gi, "-").toLowerCase();
   const path = `${safePrefix}-${Date.now()}.${ext}`;

@@ -56,7 +56,21 @@ export interface SiteImage {
   url: string;
   alt_en: string;
   alt_am: string;
+  /** Uploaded media can be a still image or a short video. */
+  kind?: "image" | "video";
 }
+
+/** The eight feature-card slots the owner can override from the dashboard. */
+export const FEATURE_SLOTS = [
+  { key: "feature-1", title: "Feature 1 · A design made for you" },
+  { key: "feature-2", title: "Feature 2 · Built for phones first" },
+  { key: "feature-3", title: "Feature 3 · One-tap WhatsApp & Telegram" },
+  { key: "feature-4", title: "Feature 4 · Found on Google" },
+  { key: "feature-5", title: "Feature 5 · Amharic + English" },
+  { key: "feature-6", title: "Feature 6 · Fast, even on slow internet" },
+  { key: "feature-7", title: "Feature 7 · We handle the setup" },
+  { key: "feature-8", title: "Feature 8 · Easy to update" },
+] as const;
 
 export interface Review {
   id: string;
@@ -125,10 +139,11 @@ export const DEFAULT_CONFIG: SiteConfig = {
 };
 
 export const DEFAULT_IMAGES: SiteImage[] = [
-  { key: "hero", url: "/hero-devices.png", alt_en: dict.en.images.heroAlt, alt_am: dict.am.images.heroAlt },
-  { key: "footer", url: "/footer-watercolor.jpg", alt_en: "", alt_am: "" },
+  { key: "hero", url: "/hero-devices.webp", alt_en: dict.en.images.heroAlt, alt_am: dict.am.images.heroAlt },
+  { key: "footer", url: "/footer-watercolor.webp", alt_en: "", alt_am: "" },
   { key: "logo", url: "", alt_en: dict.en.images.logoAlt, alt_am: dict.am.images.logoAlt },
   { key: "favicon", url: "/icon.svg", alt_en: "", alt_am: "" },
+  ...FEATURE_SLOTS.map((slot) => ({ key: slot.key, url: "", alt_en: "", alt_am: "", kind: "image" as const })),
 ];
 
 /** Rows the site editor offers for the logo slot, so the owner knows the sizes. */

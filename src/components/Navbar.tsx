@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "../utils/cn";
 import { useLang } from "../context/LanguageContext";
 import { useSite } from "../lib/useSite";
@@ -115,18 +115,27 @@ export function Navbar() {
   const { offer } = useOffer();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [active, setActive] = useState<string>("");
+  // The scroll-progress bar is written straight to the DOM: no React render per frame.
+  const progressBar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let raf = 0;
+    let lastScrolled = false;
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const y = window.scrollY;
-        setScrolled(y > 12);
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        setProgress(max > 0 ? Math.min(1, y / max) : 0);
+        const next = y > 12;
+        if (next !== lastScrolled) {
+          lastScrolled = next;
+          setScrolled(next); // only when it actually flips
+        }
+        const bar = progressBar.current;
+        if (bar) {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+        }
       });
     };
     onScroll();
@@ -182,9 +191,10 @@ export function Navbar() {
         )}
       >
         <div
+          ref={progressBar}
           aria-hidden
-          className="pointer-events-none absolute top-0 left-0 h-[2px] w-full origin-left bg-gradient-to-r from-ink-950 via-accent-500 to-accent-400 transition-opacity duration-300"
-          style={{ transform: `scaleX(${progress})`, opacity: scrolled ? 1 : 0 }}
+          className="pointer-events-none absolute top-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-gradient-to-r from-ink-950 via-accent-500 to-accent-400 transition-opacity duration-300"
+          style={{ opacity: scrolled ? 1 : 0 }}
         />
         <div className="container-x">
           <OfferBar />

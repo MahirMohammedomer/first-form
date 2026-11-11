@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { ADMIN_DASH_PATH, goTo } from "../lib/adminPath";
 
 /** Move to the dashboard without a full page reload. */
 function goToDash() {
-  if (window.location.pathname !== "/admin") {
-    window.history.pushState({}, "", "/admin");
-    window.dispatchEvent(new Event("ff:navigate"));
-  }
+  goTo(ADMIN_DASH_PATH);
 }
 
 export function AdminLogin() {

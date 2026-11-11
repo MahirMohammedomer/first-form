@@ -45,10 +45,15 @@ function OfferStrip() {
   return (
     <Reveal dir="scale" className="mt-12 sm:mt-14">
       <div className="relative overflow-hidden rounded-[28px] bg-ink-950 p-6 text-white shadow-lift sm:p-8 lg:p-10">
-        <div ref={glowRef} className="pointer-events-none absolute inset-0" aria-hidden>
-          <div className="drift absolute -top-32 -right-20 h-[420px] w-[420px] rounded-full bg-amber-400/25 blur-[120px]" />
-          <div className="drift-slow absolute -bottom-32 -left-20 h-[380px] w-[380px] rounded-full bg-accent-500/25 blur-[120px]" />
-        </div>
+        <div
+          ref={glowRef}
+          className="pointer-events-none absolute inset-0"
+          aria-hidden
+          style={{
+            background:
+              "radial-gradient(38% 60% at 100% 0%, rgba(251,191,36,0.20), transparent 70%), radial-gradient(36% 54% at 0% 100%, rgba(59,108,246,0.22), transparent 70%)",
+          }}
+        />
 
         <div className="relative grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
@@ -165,7 +170,7 @@ export function Pricing() {
 
         <OfferStrip />
 
-        <div className={cn("no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pt-5 pb-4 sm:-mx-8 sm:gap-5 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:items-stretch lg:snap-none lg:overflow-visible lg:p-0", offer ? "mt-6 sm:mt-8" : "mt-14 sm:mt-16")}>
+        <div className={cn("grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:items-stretch", offer ? "mt-6 sm:mt-8" : "mt-14 sm:mt-16")}>
           {plans.map((plan, i) => {
             const popular = plan.popular;
             const custom = plan.custom;
@@ -173,7 +178,7 @@ export function Pricing() {
             const saved = offer && plan.amount > 0 ? saving(plan.amount) : 0;
             const bonuses = offer ? (t.offer.bonuses[i] ?? []) : [];
             return (
-              <Reveal key={plan.id} delay={i * 110} dir="scale" className="h-full w-[84vw] max-w-[360px] shrink-0 snap-center sm:w-[56vw] md:w-[42vw] lg:w-auto lg:max-w-none lg:shrink">
+              <Reveal key={plan.id} delay={i * 110} dir="scale" className="h-full sm:last:odd:col-span-2 lg:last:odd:col-span-1">
                 <article
                   className={cn(
                     "relative flex h-full flex-col rounded-[28px] p-7 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:p-8",

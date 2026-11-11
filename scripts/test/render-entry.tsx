@@ -28,3 +28,5 @@ export async function mount(pathname: string, lang?: "en" | "am"): Promise<{ htm
     },
   };
 }
+
+export { ADMIN_PATH, isAdminLoginPath, isAdminPath } from "../../src/lib/adminPath";

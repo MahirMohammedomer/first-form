@@ -4,6 +4,22 @@ import { SectionHeader } from "./ui";
 import { Check, X } from "./Icons";
 import { cn } from "../utils/cn";
 
+/** One value cell, shared by the table and the phone layout. */
+function Value({ value, ours }: { value: string; ours: boolean }) {
+  const empty = value === "—";
+  return (
+    <span
+      className={cn(
+        "inline-flex items-start justify-end gap-1.5 text-right text-[13.5px] leading-snug",
+        ours ? "font-medium text-white" : empty ? "text-ink-300" : "text-ink-600",
+      )}
+    >
+      {ours && !empty && <Check width={13} height={13} className="mt-[3px] shrink-0 text-emerald-400" />}
+      {empty ? <X width={14} height={14} /> : value}
+    </span>
+  );
+}
+
 export function Compare() {
   const { t } = useLang();
   const c = t.compare;
@@ -15,56 +31,71 @@ export function Compare() {
           <SectionHeader eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} />
         </Reveal>
 
-        {/* Same table on every screen size; narrow screens scroll horizontally. */}
-        <Reveal delay={120} dir="scale" className="mt-10 md:mt-16">
+        {/* Phones: one card per row, our answer first. No sideways scrolling. */}
+        <div className="mt-10 grid gap-2.5 md:hidden">
+          {c.rows.map((row, ri) => (
+            <Reveal key={row.label} delay={Math.min(ri, 4) * 45}>
+              <div className="rounded-2xl border border-ink-900/8 bg-white px-4 py-3.5 shadow-soft">
+                <p className="text-[13.5px] font-semibold text-ink-950">{row.label}</p>
+                <div className="mt-2.5 space-y-1.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="pt-0.5 text-[10.5px] font-semibold tracking-[0.1em] text-ink-300 uppercase">
+                      {c.cols[1]}
+                    </span>
+                    <span className="text-right">
+                      <Value value={row.values[1] ?? "—"} ours={false} />
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between gap-3 rounded-xl bg-ink-950 px-3 py-2">
+                    <span className="pt-0.5 text-[10.5px] font-semibold tracking-[0.1em] text-white/55 uppercase">
+                      {c.cols[0]}
+                    </span>
+                    <span className="text-right">
+                      <Value value={row.values[0] ?? "—"} ours />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        {/* Tablet and up: the table. */}
+        <Reveal delay={120} dir="scale" className="mt-14 hidden md:block">
           <div className="overflow-hidden rounded-[28px] border border-ink-900/8 bg-white shadow-soft">
-            <div className="no-scrollbar overflow-x-auto">
-              <table className="w-full min-w-[720px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-ink-100">
-                    <th scope="col" className="px-6 py-5" />
-                    {c.cols.map((col, i) => (
-                      <th
-                        key={col}
-                        scope="col"
-                        className={cn(
-                          "px-5 py-5 text-center text-[13px] font-semibold uppercase tracking-[0.12em]",
-                          i === 0 ? "bg-ink-950 text-white" : "text-ink-500",
-                        )}
-                      >
-                        {col}
-                      </th>
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-ink-100">
+                  <th scope="col" className="px-6 py-5" />
+                  {c.cols.map((col, i) => (
+                    <th
+                      key={col}
+                      scope="col"
+                      className={cn(
+                        "px-5 py-5 text-center text-[13px] font-semibold tracking-[0.12em] uppercase",
+                        i === 0 ? "bg-ink-950 text-white" : "text-ink-500",
+                      )}
+                    >
+                      {col}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {c.rows.map((row, ri) => (
+                  <tr key={row.label} className={cn(ri !== c.rows.length - 1 && "border-b border-ink-100")}>
+                    <th scope="row" className="px-6 py-5 text-[15px] font-medium text-ink-950">
+                      {row.label}
+                    </th>
+                    {row.values.map((v, vi) => (
+                      <td key={vi} className={cn("px-5 py-5 text-center", vi === 0 ? "bg-ink-950" : undefined)}>
+                        <Value value={v} ours={vi === 0} />
+                      </td>
                     ))}
                   </tr>
-                </thead>
-                <tbody>
-                  {c.rows.map((row, ri) => (
-                    <tr key={row.label} className={cn(ri !== c.rows.length - 1 && "border-b border-ink-100")}>
-                      <th scope="row" className="px-6 py-5 text-[15px] font-medium text-ink-950">
-                        {row.label}
-                      </th>
-                      {row.values.map((v, vi) => {
-                        const empty = v === "—";
-                        return (
-                          <td
-                            key={vi}
-                            className={cn(
-                              "px-5 py-5 text-center text-[14px]",
-                              vi === 0 ? "bg-ink-950 font-medium text-white" : empty ? "text-ink-300" : "text-ink-600",
-                            )}
-                          >
-                            <span className="inline-flex items-center justify-center gap-1.5">
-                              {vi === 0 && <Check width={14} height={14} className="text-emerald-400" />}
-                              {empty ? <X width={15} height={15} /> : v}
-                            </span>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
         </Reveal>
       </div>

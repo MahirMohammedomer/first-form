@@ -150,7 +150,12 @@ export function PrototypeForm() {
                 className="relative rounded-[28px] border border-ink-900/8 bg-white p-5 shadow-lift sm:p-8"
                 onSubmit={handleSubmit}
               >
-                <div ref={glowRef} className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-accent-100/60 blur-3xl" aria-hidden />
+                <div
+                  ref={glowRef}
+                  className="pointer-events-none absolute inset-0"
+                  aria-hidden
+                  style={{ background: "radial-gradient(34% 44% at 100% 0%, rgba(219,230,255,0.75), transparent 70%)" }}
+                />
                 <p className="relative mb-4 text-[12px] leading-relaxed text-ink-400">{f.requiredHint}</p>
 
                 <div className="relative grid gap-4 sm:grid-cols-2">
@@ -238,7 +243,7 @@ export function PrototypeForm() {
                   </label>
                   <fieldset className="sm:col-span-2">
                     <legend className="mb-1.5 block text-[13px] font-medium text-ink-700">{f.hasSite}</legend>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {f.hasSiteOptions.map((o, i) => (
                         <button
                           type="button"
@@ -305,7 +310,7 @@ export function PrototypeForm() {
                     <ArrowRight width={16} height={16} />
                   </button>
 
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <a
                       href={tgWith(message)}
                       target="_blank"

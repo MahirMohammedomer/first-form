@@ -13,14 +13,18 @@ export function CTA() {
       <Reveal dir="scale">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-ink-950 px-6 py-20 text-center text-white sm:rounded-[40px] sm:px-12 sm:py-28">
           <div ref={glowRef} className="pointer-events-none absolute inset-0" aria-hidden>
-            <div className="drift absolute -top-40 left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-accent-500/25 blur-[140px]" />
-            <div className="drift-slow absolute -bottom-40 left-10 h-[400px] w-[400px] rounded-full bg-emerald-400/15 blur-[120px]" />
-            <div className="drift absolute -right-20 bottom-0 h-[400px] w-[400px] rounded-full bg-amber-300/10 blur-[120px]" style={{ animationDelay: "-10s" }} />
             <div
-              className="absolute inset-0 opacity-[0.35]"
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(46% 52% at 50% -14%, rgba(59,108,246,0.30), transparent 72%), radial-gradient(34% 40% at 4% 108%, rgba(52,211,153,0.16), transparent 72%), radial-gradient(30% 36% at 98% 96%, rgba(252,211,77,0.14), transparent 72%)",
+              }}
+            />
+            <div
+              className="absolute inset-0 opacity-[0.22]"
               style={{
                 backgroundImage:
-                  "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
+                  "linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px)",
                 backgroundSize: "56px 56px",
                 maskImage: "radial-gradient(ellipse 60% 60% at 50% 50%, #000 20%, transparent 100%)",
                 WebkitMaskImage: "radial-gradient(ellipse 60% 60% at 50% 50%, #000 20%, transparent 100%)",

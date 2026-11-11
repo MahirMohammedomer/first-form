@@ -85,7 +85,7 @@ export function CMSProvider({ children, preload }: { children: ReactNode; preloa
       const [docRows, configRow, imageRows, projectRows, packageRows, faqRows] = await Promise.all([
         supabase.from("site_docs").select("lang, doc"),
         supabase.from("site_config").select("config").eq("id", 1).maybeSingle(),
-        supabase.from("site_images").select("key, url, alt_en, alt_am"),
+        supabase.from("site_images").select("key, url, alt_en, alt_am, kind"),
         supabase.from("projects").select("*").order("sort_order", { ascending: true }),
         supabase.from("packages").select("*").order("sort_order", { ascending: true }),
         supabase.from("faqs").select("*").order("sort_order", { ascending: true }),

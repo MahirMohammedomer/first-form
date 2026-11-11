@@ -29,7 +29,7 @@ dashboard shows “Database not configured”.
 ```bash
 npm run build      # dist/index.html (single file, ~740 kB / 203 kB gzip)
 npm run preview    # serve the built file
-npm test           # 98 checks: edge function, content merge, full app render
+npm test           # 126 checks: edge function, content merge, full render, design lint
 npm run seed       # regenerate supabase/seed/records.sql from the bundled copy
 ```
 
@@ -38,7 +38,7 @@ npm run seed       # regenerate supabase/seed/records.sql from the bundled copy
 | Route | What it is |
 | --- | --- |
 | `/` | the marketing site |
-| `/admin` | owner sign-in; redirects to the dashboard when already signed in |
+| `/studio/8f3c2a91d7` | owner sign-in (the path is set by `VITE_ADMIN_PATH`); everything else 404s |
 
 Site sections, in order: hero → proof strip → trust → showcase (projects) → features → how it works
 → compare table → pricing → reviews → FAQ → offer bar → prototype form → CTA → footer. Every section
@@ -60,7 +60,8 @@ It is disabled automatically under `prefers-reduced-motion`.
 
 ## 4. The dashboard
 
-Sign in at `/admin` with an account that exists in `auth.users` **and** in `public.admins`
+Sign in at the private dashboard URL — `/studio/8f3c2a91d7` by default, or whatever
+`VITE_ADMIN_PATH` is set to — with an account that exists in `auth.users` **and** in `public.admins`
 (see §6). Tabs:
 
 - **Prototype requests** — every submission from the site form: name, business, contact, package,
@@ -130,7 +131,10 @@ npm test          # all three suites
 - `scripts/test/render.test.mjs` — mounts the real app in happy-dom against database-shaped fixtures
   (`scripts/test/stub-supabase.ts`) and asserts what a visitor and the owner actually see: CMS copy,
   hidden rows, approved-only reviews, the custom-quote plan, a switched-off section, the Amharic page
-  and the dashboard inbox (32 checks).
+  and the dashboard inbox (48 checks).
+- `scripts/test/design.test.mjs` — a design lint: every colour token exists, every `group-hover/x:`
+  has its `group/x` marker, no giant blur filters, the hero is gated, the admin path is unguessable,
+  unknown URLs fall through to the 404 (12 checks).
 
 ## 7. Owner account
 
@@ -152,7 +156,12 @@ Static build, no server: `npm run build` → publish `dist/`. On Vercel, set `VI
 (Site URL + redirect allow-list).
 
 `vercel.json` pins the build (`npm run build` → `dist`) and rewrites every unknown path to
-`index.html`, so `/admin` works on the static deployment.
+`index.html`, so the dashboard path works on the static deployment.
+
+`/admin` itself is **not** a valid route: it renders the site's 404 page. The real
+path is only ever in the build (and in your password manager), so nobody can find
+it by guessing. Changing it is one line — set `VITE_ADMIN_PATH=/your/own/path`
+locally and in Vercel, then redeploy.
 
 The live project is `firstformweb` (team *imadmohammed7219-3207's projects*), serving
 **firstform.pro.et**, **ethioweb.pro.et** and `firstformweb.vercel.app`. It was last deployed from

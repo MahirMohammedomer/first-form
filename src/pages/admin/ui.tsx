@@ -305,7 +305,7 @@ export function ImagePicker({
           <input
             className={inputCls}
             value={value}
-            placeholder="/hero-devices.png or https://…"
+            placeholder="/hero-devices.webp or https://…"
             onChange={(e) => onChange(e.target.value)}
           />
           <div className="flex flex-wrap items-center gap-2">

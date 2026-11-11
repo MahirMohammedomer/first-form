@@ -142,25 +142,34 @@ export function Footer() {
         </div>
       </div>
 
-      {/* watercolour band — masked top and bottom so it melts into the footer,
-          with the artwork drifting a little slower than the page */}
-      <div className="relative mt-12 h-[clamp(210px,26vw,330px)] overflow-hidden">
-        <div ref={artRef} aria-hidden className="absolute inset-x-0 -inset-y-[18%]">
+      {/* Watercolour band.
+          The artwork is scaled up and drifts inside a fixed frame; both ends are
+          covered by opaque gradients in the footer's own colour, so no edge of
+          the picture can ever show up as a line. */}
+      <div className="relative mt-12 h-[clamp(220px,26vw,320px)] overflow-hidden bg-[#f8f7f1]">
+        <div ref={artRef} aria-hidden className="absolute inset-0 scale-[1.08]">
           <img
-            src={images.footer?.url || "/footer-watercolor.jpg"}
+            src={images.footer?.url || "/footer-watercolor.webp"}
             alt=""
-            className="h-full w-full object-cover object-bottom opacity-90"
-            style={{
-              maskImage: "linear-gradient(to bottom, transparent 0%, #000 26%, #000 86%, transparent 100%)",
-              WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 26%, #000 86%, transparent 100%)",
-            }}
+            className="h-full w-full object-cover object-bottom"
+            draggable={false}
           />
         </div>
+
+        {/* One continuous melt across the whole band: the picture has no edge to show. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, #f8f7f1 0%, rgba(248,247,241,0.92) 11%, rgba(248,247,241,0.48) 29%, rgba(248,247,241,0.06) 46%, rgba(248,247,241,0.08) 60%, rgba(248,247,241,0.52) 81%, rgba(248,247,241,0.93) 94%, #f8f7f1 100%)",
+          }}
+        />
 
         <p
           ref={wordmarkRef}
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[clamp(3rem,11.5vw,10rem)] leading-[0.8] font-semibold tracking-[-0.045em] text-ink-950/85 select-none sm:bottom-4"
+          className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[clamp(3rem,11.5vw,10rem)] leading-[0.8] font-semibold tracking-[-0.045em] text-ink-950/85 select-none sm:bottom-3"
         >
           {t.footer.wordmark}
         </p>

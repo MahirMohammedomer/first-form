@@ -78,7 +78,7 @@ await build({
   logLevel: "warning",
 });
 
-const { mount } = await import(`file://${outfile}?t=${Date.now()}`);
+const { mount, ADMIN_PATH, isAdminLoginPath, isAdminPath } = await import(`file://${outfile}?t=${Date.now()}`);
 
 /* ----------------------------------------------------------------- checks */
 const results = [];
@@ -128,12 +128,16 @@ function expectAbsent(html, text, name) {
   expectAbsent(html, "Hidden Project", "invisible projects stay hidden");
   expectAbsent(html, "Why businesses choose Firstform.", "switched-off section is not rendered");
 
-  // feature cards: artwork, action label, drifting frame
-  expectText(html, "/features/custom-design.webp", "feature artwork is referenced");
-  expectText(html, "/features/easy-updates.webp", "every feature card gets its own picture");
+  // feature cards: artwork drawn in code, action label
+  check("all eight cards draw their artwork", (html.match(/media-frame/g) ?? []).length >= 8);
+  check("bilingual scene renders", html.includes("yourbusiness.et") || html.includes("Aa"));
   expectText(html, "Start your design", "feature card action label renders");
+  check("works row exposes hover arrows", html.includes("Next project") && html.includes("Previous project"));
+  check("works row has no hard fade strips", !html.includes("bg-gradient-to-r from-ink-50/70"));
+  check("hero entrance flips its class on mount", html.includes("hero-ready"));
+  check("footer band is not mask-cut", !html.includes("footer-art"));
   check("parallax layers mount", html.includes("ff-parallax"));
-  check("footer artwork band renders", html.includes("footer-watercolor.jpg"));
+  check("footer artwork band renders", html.includes("footer-watercolor.webp"));
   expectText(html, "Firstform", "footer wordmark renders");
 
   // structural sanity
@@ -155,9 +159,26 @@ function expectAbsent(html, text, name) {
   site.unmount();
 }
 
+/* ------------------------------------------------------- hidden admin path */
+{
+  const decoy = await mount("/admin", "en");
+  const html = decoy.html();
+  expectText(html, "404", "the old /admin URL shows a dead end");
+  expectAbsent(html, "Prototype requests", "the old /admin URL never exposes the dashboard");
+  decoy.unmount();
+}
+
+/* ---------------------------------------------------- routing predicates */
+{
+  check("secret sign-in path is recognised", isAdminLoginPath(`${ADMIN_PATH}/login`));
+  check("the dashboard path opens the dashboard", isAdminPath(ADMIN_PATH) && !isAdminLoginPath(ADMIN_PATH));
+  check("sub-pages stay inside the secret path", isAdminPath(`${ADMIN_PATH}/projects`));
+  check("/admin is not an admin route", !isAdminPath("/admin") && !isAdminLoginPath("/admin/login"));
+}
+
 /* -------------------------------------------------------------- dashboard */
 {
-  const admin = await mount("/admin", "en");
+  const admin = await mount(ADMIN_PATH, "en");
   const html = admin.html();
   expectText(html, "Firstform dashboard", "dashboard shell renders");
   expectText(html, "Prototype requests", "inbox pane is the default tab");

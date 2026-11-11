@@ -101,7 +101,7 @@ export function ProjectsPane() {
             const isOpen = open === row.id;
             const thumb = draft.image_url || "";
             return (
-              <li key={row.id} className="rounded-xl border border-ink-150">
+              <li key={row.id} className="rounded-xl border border-ink-200">
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? null : row.id)}
@@ -125,7 +125,7 @@ export function ProjectsPane() {
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-ink-150 p-4">
+                  <div className="border-t border-ink-200 p-4">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <Field label="Name · English">
                         <input className={inputCls} value={draft.name_en} onChange={(e) => patch(row.id, { name_en: e.target.value })} />
@@ -307,7 +307,7 @@ export function PlansPane() {
             const draft = drafts[row.id] ?? row;
             const isOpen = open === row.id;
             return (
-              <li key={row.id} className="rounded-xl border border-ink-150">
+              <li key={row.id} className="rounded-xl border border-ink-200">
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? null : row.id)}
@@ -329,7 +329,7 @@ export function PlansPane() {
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-ink-150 p-4">
+                  <div className="border-t border-ink-200 p-4">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <Field label="Name • English">
                         <input className={inputCls} value={draft.name_en} onChange={(e) => patch(row.id, { name_en: e.target.value })} />
@@ -491,7 +491,7 @@ export function FaqPane() {
             const draft = drafts[row.id] ?? row;
             const isOpen = open === row.id;
             return (
-              <li key={row.id} className="rounded-xl border border-ink-150">
+              <li key={row.id} className="rounded-xl border border-ink-200">
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? null : row.id)}
@@ -509,7 +509,7 @@ export function FaqPane() {
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-ink-150 p-4">
+                  <div className="border-t border-ink-200 p-4">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <Field label="Question • English">
                         <input className={inputCls} value={draft.question_en} onChange={(e) => patch(row.id, { question_en: e.target.value })} />

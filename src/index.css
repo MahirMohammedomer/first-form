@@ -17,9 +17,11 @@
   --color-ink-50: #f6f6f8;
 
   --color-accent-50: #eef4ff;
+  --color-accent-200: #c9d7fd;
   --color-accent-100: #dbe6ff;
   --color-accent-400: #5b8cff;
   --color-accent-500: #3b6cf6;
+  --color-accent-700: #2340b4;
   --color-accent-600: #2f56d6;
 
   --color-wa: #25d366;
@@ -40,6 +42,17 @@ img,
 svg,
 video {
   max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+li,
+a,
+button {
+  overflow-wrap: break-word;
 }
 
 body {
@@ -84,14 +97,14 @@ body {
     @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
   }
   .glass {
-    background: rgb(255 255 255 / 0.72);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
+    background: rgb(255 255 255 / 0.82);
+    -webkit-backdrop-filter: saturate(170%) blur(12px);
+    backdrop-filter: saturate(170%) blur(12px);
   }
   .glass-dark {
-    background: rgb(20 20 22 / 0.6);
-    -webkit-backdrop-filter: saturate(160%) blur(20px);
-    backdrop-filter: saturate(160%) blur(20px);
+    background: rgb(20 20 22 / 0.72);
+    -webkit-backdrop-filter: saturate(150%) blur(12px);
+    backdrop-filter: saturate(150%) blur(12px);
   }
   .shadow-soft {
     box-shadow: var(--shadow-soft);
@@ -138,6 +151,10 @@ body {
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
+.reveal.is-visible,
+.hero-ready .rise {
+  will-change: auto;
+}
 .reveal[data-dir="left"] {
   transform: translate3d(-32px, 0, 0);
 }
@@ -152,41 +169,20 @@ body {
   transform: none;
 }
 
-/* ---------- Hero entrance ---------- */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 24px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
+/* ---------- Hero entrance ----------
+   A class flip (added one frame after mount) drives a transition, so the hero
+   always plays — even when the first paint is slow or content arrives late. */
 .rise {
   opacity: 0;
-  animation: rise 1s var(--ease-out-expo) forwards;
-  animation-delay: var(--d, 0ms);
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
 }
-
-/* ---------- Ambient motion ---------- */
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  33% {
-    transform: translate3d(4%, -6%, 0) scale(1.06);
-  }
-  66% {
-    transform: translate3d(-3%, 4%, 0) scale(0.97);
-  }
-}
-.drift {
-  animation: drift 18s ease-in-out infinite;
-}
-.drift-slow {
-  animation: drift 26s ease-in-out infinite reverse;
+.hero-ready .rise {
+  opacity: 1;
+  transform: none;
 }
 
 @keyframes float {
@@ -323,10 +319,13 @@ body {
 }
 
 .screenshot-scroll {
-  transition: object-position 6s ease-in-out;
+  transition: transform 7s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
 }
-.group:hover .screenshot-scroll {
-  object-position: center bottom;
+@media (hover: hover) {
+  .group:hover .screenshot-scroll {
+    transform: scale(1.06) translateY(-1.5%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
