@@ -81,6 +81,8 @@ check("no large blur filters left in the markup", heavyBlur.length === 0, heavyB
 
 /* ------------------------------- long copy is allowed to wrap anywhere */
 check("headings can break long words", /overflow-wrap:\s*break-word/.test(css));
+check("card rails fade out at both edges", /\.edge-rail\s*\{[\s\S]*?mask-image/.test(css));
+check("rail padding matches the container", /\.edge-rail[\s\S]*?calc\(\(100% - 80rem\) \/ 2/.test(css));
 check(
   "panels are clipped instead of widening the page",
   /overflow-x:\s*clip/.test(css),
