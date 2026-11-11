@@ -153,7 +153,7 @@ export function Pricing() {
   if (!plans.length) return null;
 
   return (
-    <section id="pricing" className="relative scroll-mt-32 overflow-hidden bg-ink-50/70 py-20 sm:py-28">
+    <section id="pricing" className="relative scroll-mt-32 overflow-hidden bg-gradient-to-b from-white via-ink-50/80 to-white py-20 sm:py-28">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ink-900/10 to-transparent" aria-hidden />
       <div className="container-x">
         <Reveal>

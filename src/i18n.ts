@@ -133,6 +133,8 @@ const en = {
     eyebrow: "What you get",
     title: "Everything a good website needs. Nothing you don't.",
     subtitle: "A site that looks professional, loads fast, and makes it easy for customers to reach you.",
+    prev: "Previous features",
+    next: "More features",
     items: [
       {
         title: "A design made for you",
@@ -718,6 +720,8 @@ const am: typeof en = {
         desc: "ዋጋ፣ ፎቶ ወይም የሥራ ሰዓት ለመቀየር መልእክት ብቻ ይላኩልን — እኛ እናደርግልዎታለን።",
       },
     ],
+    prev: "የቀድሞዎቹ",
+    next: "ተጨማሪ ጥቅሞች",
     cardCta: [
       "ንድፍዎን ይጀምሩ",
       "የቀጥታ ሥራዎችን ይመልከቱ",

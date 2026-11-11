@@ -186,7 +186,7 @@ export function Showcase() {
   const mid = (visible.length - 1) / 2;
 
   return (
-    <section id="work" className="group/work relative scroll-mt-32 bg-ink-50/70 py-20 sm:py-28">
+    <section id="work" className="group/work relative scroll-mt-32 bg-gradient-to-b from-white via-ink-50/70 to-white py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={t.showcase.eyebrow} title={t.showcase.title} subtitle={t.showcase.subtitle} />
@@ -195,11 +195,16 @@ export function Showcase() {
           <p className="mt-4 text-center text-[13px] text-ink-400">{t.showcase.scrollHint}</p>
         </Reveal>
 
-        <Reveal delay={120} dir="scale" className="mt-10 sm:mt-12">
-          <div ref={rowRef} className="relative -mx-5 sm:-mx-8 lg:-mx-12">
+      </div>
+
+      <Reveal delay={120} dir="scale" className="relative mt-10 sm:mt-12">
+          <div ref={rowRef} className="relative">
             <div
               ref={scroller}
-              className="no-scrollbar flex snap-x snap-mandatory items-end gap-4 overflow-x-auto overscroll-x-contain px-5 pt-10 pb-16 touch-pan-x scroll-px-5 sm:gap-5 sm:px-8 sm:scroll-px-8 lg:px-12 lg:scroll-px-12"
+              tabIndex={0}
+              role="region"
+              aria-label={t.showcase.title}
+              className="no-scrollbar edge-rail flex snap-x snap-mandatory items-end gap-4 overflow-x-auto overscroll-x-contain pt-10 pb-16 touch-pan-x outline-none focus-visible:ring-2 focus-visible:ring-ink-900/15 sm:gap-5"
             >
               {visible.map((p, i) => {
                 const name = localized(p, "name", lang);
@@ -273,7 +278,7 @@ export function Showcase() {
               className={cn(
                 "absolute top-1/2 left-1 z-40 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-900 shadow-lift ring-1 ring-ink-900/8 transition-all duration-300",
                 "hover:bg-ink-950 hover:text-white focus-visible:opacity-100",
-                "opacity-0 group-hover/work:opacity-100 pointer-coarse:opacity-100",
+                "pointer-coarse:hidden opacity-0 group-hover/work:opacity-100 focus-visible:opacity-100",
                 edges.start ? "pointer-events-none opacity-0" : "",
               )}
             >
@@ -287,15 +292,16 @@ export function Showcase() {
               className={cn(
                 "absolute top-1/2 right-1 z-40 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-900 shadow-lift ring-1 ring-ink-900/8 transition-all duration-300",
                 "hover:bg-ink-950 hover:text-white focus-visible:opacity-100",
-                "opacity-0 group-hover/work:opacity-100 pointer-coarse:opacity-100",
+                "pointer-coarse:hidden opacity-0 group-hover/work:opacity-100 focus-visible:opacity-100",
                 edges.end ? "pointer-events-none opacity-0" : "",
               )}
             >
               <ArrowRight width={18} height={18} />
             </button>
           </div>
-        </Reveal>
+      </Reveal>
 
+      <div className="container-x">
         <Reveal delay={180} className="mt-2 flex flex-col items-center justify-center gap-2 text-center sm:flex-row sm:gap-6">
           <p className="inline-flex items-center gap-2 text-[13px] text-ink-500">
             <Smartphone width={15} height={15} className="text-ink-400" /> {t.showcase.openPhone}

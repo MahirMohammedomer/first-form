@@ -282,7 +282,11 @@ export function FeatureArt({ index }: { index: number }) {
   return (
     <div
       aria-hidden
-      className="media-frame h-full w-full rounded-[20px] bg-[#eef1e7] ring-1 ring-inset ring-ink-900/5"
+      style={{
+        background:
+          "radial-gradient(130% 110% at 50% -10%, #f6f8f0 0%, #e9efe1 48%, #dfe7d4 100%)",
+      }}
+      className="media-frame h-full w-full rounded-[20px]"
     >
       <div className="absolute inset-0 transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
         <Scene />

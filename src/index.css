@@ -169,6 +169,42 @@ body {
   transform: none;
 }
 
+/* ---------- Edge rails ----------
+   A card row that runs past both sides of the screen and dissolves into the
+   page. Padding matches the container so the first card lines up with the
+   headings, while the row keeps going beyond the last visible card. */
+.edge-rail {
+  --rail-pad: 1.25rem;
+  --rail-fade: clamp(16px, 3.5vw, 56px);
+  width: 100%;
+  padding-inline: max(var(--rail-pad), calc((100% - 80rem) / 2 + var(--rail-pad)));
+  scroll-padding-inline: max(var(--rail-pad), calc((100% - 80rem) / 2 + var(--rail-pad)));
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--rail-fade),
+    #000 calc(100% - var(--rail-fade)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--rail-fade),
+    #000 calc(100% - var(--rail-fade)),
+    transparent 100%
+  );
+}
+@media (min-width: 640px) {
+  .edge-rail {
+    --rail-pad: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .edge-rail {
+    --rail-pad: 3rem;
+  }
+}
+
 /* ---------- Hero entrance ----------
    A class flip (added one frame after mount) drives a transition, so the hero
    always plays — even when the first paint is slow or content arrives late. */

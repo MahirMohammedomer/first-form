@@ -1,9 +1,22 @@
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "../context/LanguageContext";
 import { useSite } from "../lib/useSite";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./ui";
 import { FeatureArt } from "./FeatureArt";
-import { ArrowUpRight, Pen, Smartphone, MessageCircle, Search, Languages, Zap, Globe, RefreshCw } from "./Icons";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Pen,
+  Smartphone,
+  MessageCircle,
+  Search,
+  Languages,
+  Zap,
+  Globe,
+  RefreshCw,
+} from "./Icons";
 import type { ComponentType } from "react";
 import type { SiteImage } from "../lib/cms";
 import { cn } from "../utils/cn";
@@ -34,7 +47,7 @@ function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage
   const uploaded = media?.url?.trim();
 
   return (
-    <div className="media-frame relative aspect-[11/7] w-full rounded-[20px] ring-1 ring-inset ring-ink-900/5">
+    <div className="media-frame relative aspect-[11/7] w-full rounded-[20px]">
       {uploaded ? (
         media?.kind === "video" ? (
           <video
@@ -59,7 +72,7 @@ function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage
         <FeatureArt index={index} />
       )}
 
-      <span className="absolute top-3 left-3 grid h-9 w-9 place-items-center rounded-xl bg-white/85 text-ink-900 shadow-soft ring-1 ring-ink-900/5 backdrop-blur transition-colors duration-500 group-hover:bg-ink-950 group-hover:text-white">
+      <span className="absolute top-3 left-3 grid h-9 w-9 place-items-center rounded-xl bg-white/80 text-ink-900 shadow-soft ring-1 ring-white/60 backdrop-blur transition-colors duration-500 group-hover:bg-ink-950 group-hover:text-white">
         <Icon width={16} height={16} />
       </span>
     </div>
@@ -69,15 +82,57 @@ function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage
 export function Features() {
   const { t } = useLang();
   const { wa, images } = useSite();
+  const rail = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+
+  // Arrows follow the rail; the row itself fades at both edges so it reads as
+  // one continuous strip rather than a box that stops.
+  useEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const max = el.scrollWidth - el.clientWidth;
+      setEdges({ start: el.scrollLeft <= 8, end: max <= 8 || el.scrollLeft >= max - 8 });
+    };
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(read);
+    };
+    read();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const page = (direction: 1 | -1) => {
+    const el = rail.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>("[data-feature-card]");
+    const step = card ? card.offsetWidth + 20 : el.clientWidth * 0.8;
+    el.scrollBy({ left: step * direction, behavior: "smooth" });
+  };
 
   return (
-    <section id="services" className="scroll-mt-32 py-20 sm:py-28">
+    <section id="services" className="group/features relative scroll-mt-32 py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={t.features.eyebrow} title={t.features.title} subtitle={t.features.subtitle} />
         </Reveal>
+      </div>
 
-        <ul className="mt-12 grid list-none grid-cols-1 gap-5 p-0 sm:mt-16 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+      <div className="relative mt-11 sm:mt-14">
+        <ul
+          ref={rail}
+          tabIndex={0}
+          aria-label={t.features.title}
+          className="no-scrollbar edge-rail flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overscroll-x-contain pb-2 outline-none focus-visible:ring-2 focus-visible:ring-ink-900/15 sm:gap-5"
+        >
           {t.features.items.map((f, i) => {
             const slot = slots[i % slots.length];
             const href = slot.href === "whatsapp" ? wa() : slot.href;
@@ -85,8 +140,16 @@ export function Features() {
             const media = images[`feature-${i + 1}`];
 
             return (
-              <Reveal as="li" key={f.title} delay={(i % 4) * 70} className="h-full">
-                <article className="group card-lift flex h-full flex-col rounded-[26px] border border-ink-900/8 bg-white p-2.5 shadow-soft">
+              <Reveal
+                as="li"
+                key={f.title}
+                delay={Math.min(i, 3) * 70}
+                className="w-[82vw] max-w-[340px] shrink-0 snap-start sm:w-[19rem] lg:w-[18rem]"
+              >
+                <article
+                  data-feature-card
+                  className="group card-lift flex h-full flex-col rounded-[26px] bg-white p-2.5 shadow-[0_1px_2px_rgba(10,10,11,0.04),0_12px_32px_-24px_rgba(10,10,11,0.5)]"
+                >
                   <FeatureMedia index={i} media={media} Icon={slot.Icon} />
 
                   <div className="flex flex-1 flex-col px-3 pt-4 pb-2.5">
@@ -120,6 +183,35 @@ export function Features() {
             );
           })}
         </ul>
+
+        <button
+          type="button"
+          onClick={() => page(-1)}
+          disabled={edges.start}
+          aria-label={t.features.prev}
+          className={cn(
+            "absolute top-1/2 left-1 z-40 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-900 shadow-lift ring-1 ring-ink-900/8 transition-all duration-300 sm:left-3",
+            "hover:bg-ink-950 hover:text-white",
+            "pointer-coarse:hidden opacity-0 group-hover/features:opacity-100 focus-visible:opacity-100",
+            edges.start && "pointer-events-none opacity-0",
+          )}
+        >
+          <ArrowLeft width={18} height={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => page(1)}
+          disabled={edges.end}
+          aria-label={t.features.next}
+          className={cn(
+            "absolute top-1/2 right-1 z-40 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-900 shadow-lift ring-1 ring-ink-900/8 transition-all duration-300 sm:right-3",
+            "hover:bg-ink-950 hover:text-white",
+            "pointer-coarse:hidden opacity-0 group-hover/features:opacity-100 focus-visible:opacity-100",
+            edges.end && "pointer-events-none opacity-0",
+          )}
+        >
+          <ArrowRight width={18} height={18} />
+        </button>
       </div>
     </section>
   );
