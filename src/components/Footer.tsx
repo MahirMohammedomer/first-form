@@ -153,6 +153,13 @@ export function Footer() {
             alt=""
             className="h-full w-full object-cover object-bottom"
             draggable={false}
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.dataset.fallback) {
+                img.dataset.fallback = "1";
+                img.src = "/footer-watercolor.webp";
+              }
+            }}
           />
         </div>
 

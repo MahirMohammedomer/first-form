@@ -116,6 +116,14 @@ export function Hero() {
               loading="eager"
               fetchPriority="high"
               decoding="async"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (!img.dataset.fallback) {
+                  img.dataset.fallback = "1";
+                  img.removeAttribute("srcset");
+                  img.src = "/hero-devices.webp";
+                }
+              }}
               className="mx-auto block h-auto w-full max-w-full select-none"
             />
           </div>

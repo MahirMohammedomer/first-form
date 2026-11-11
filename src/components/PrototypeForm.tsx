@@ -95,7 +95,7 @@ export function PrototypeForm() {
   }
 
   return (
-    <section id="prototype" className="cv-auto scroll-mt-32 py-20 sm:py-28">
+    <section id="prototype" className="scroll-mt-32 py-20 sm:py-28">
       <div className="container-x">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16">
           <div>
