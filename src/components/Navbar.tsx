@@ -235,7 +235,6 @@ export function Navbar() {
                       <Link
                         to={l.href}
                         aria-current={active ? "page" : undefined}
-                        aria-expanded={servicesOpen}
                         onFocus={() => setServicesOpen(true)}
                         className={cn(
                           "relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors duration-300",

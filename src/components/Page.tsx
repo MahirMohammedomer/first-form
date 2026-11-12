@@ -64,7 +64,7 @@ export function PageHero({
   const { t, lang } = useSite();
 
   return (
-    <header className="relative isolate overflow-hidden pt-28 pb-12 sm:pt-36 sm:pb-16">
+    <section aria-labelledby="page-title" className="relative isolate overflow-hidden pt-28 pb-12 sm:pt-36 sm:pb-16">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"
@@ -78,7 +78,7 @@ export function PageHero({
         <div className={cn("mt-6 grid items-center gap-10", art !== undefined && "lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]")}>
           <div>
             <Eyebrow>{eyebrow}</Eyebrow>
-            <h1 className="mt-4 max-w-3xl text-balance text-[clamp(2.15rem,5.2vw,3.65rem)] leading-[1.03] font-semibold tracking-[-0.035em] text-ink-950">
+            <h1 id="page-title" className="mt-4 max-w-3xl text-balance text-[clamp(2.15rem,5.2vw,3.65rem)] leading-[1.03] font-semibold tracking-[-0.035em] text-ink-950">
               {title}
             </h1>
             <p className="mt-5 max-w-2xl text-[16.5px] leading-relaxed text-ink-600">{intro}</p>
@@ -106,7 +106,7 @@ export function PageHero({
           )}
         </div>
       </div>
-    </header>
+    </section>
   );
 }
 
