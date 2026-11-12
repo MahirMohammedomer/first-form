@@ -169,7 +169,6 @@ export function Features() {
   const ghost = useParallax<HTMLDivElement>(64);
   const orbA = useParallax<HTMLDivElement>(52, "x");
   const orbB = useParallax<HTMLDivElement>(-38, "x");
-  const railShift = useParallax<HTMLUListElement>(26, "x");
   const rail = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -235,10 +234,7 @@ export function Features() {
 
       <div className="relative mt-11 sm:mt-14">
         <ul
-          ref={(node) => {
-            rail.current = node;
-            railShift.current = node;
-          }}
+          ref={rail}
           tabIndex={0}
           aria-label={t.features.title}
           className="no-scrollbar edge-rail flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overscroll-x-contain py-9 outline-none focus-visible:ring-2 focus-visible:ring-ink-900/15 sm:gap-5"
