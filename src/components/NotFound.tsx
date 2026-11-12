@@ -1,15 +1,17 @@
 import { useLang } from "../context/LanguageContext";
+import { Link } from "../lib/router";
+import { withLang } from "../lib/routes";
 import { useSite } from "../lib/useSite";
 import { ArrowRight, Sparkle } from "./Icons";
 
 /** Deliberately quiet: a wrong link should look like a dead end, not a clue. */
 export function NotFound() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { wa } = useSite();
   const copy = t.notFound;
 
   return (
-    <main id="main" className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-white">
+    <div className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-white">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 opacity-70"
@@ -28,14 +30,14 @@ export function NotFound() {
         <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-ink-500">{copy.body}</p>
 
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a
-            href="/"
+          <Link
+            to={withLang("/", lang)}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink-950 px-5 text-sm font-semibold text-white transition-colors hover:bg-ink-800"
           >
             <Sparkle width={14} height={14} style={{ color: "#fcd34d" }} />
             {copy.home}
             <ArrowRight width={15} height={15} />
-          </a>
+          </Link>
           <a
             href={wa()}
             target="_blank"
@@ -46,6 +48,6 @@ export function NotFound() {
           </a>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

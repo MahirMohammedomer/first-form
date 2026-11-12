@@ -53,4 +53,15 @@ export async function typeInto(value: string, next: string): Promise<boolean> {
   return true;
 }
 
+/** Click the first anchor pointing at `href`, the way a visitor would. */
+export async function clickLink(href: string): Promise<boolean> {
+  const link = [...document.querySelectorAll("a")].find((node) => node.getAttribute("href") === href);
+  if (!link) return false;
+  await act(async () => {
+    link.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+    await new Promise((resolve) => setTimeout(resolve, 40));
+  });
+  return true;
+}
+
 export { ADMIN_PATH, isAdminLoginPath, isAdminPath } from "../../src/lib/adminPath";

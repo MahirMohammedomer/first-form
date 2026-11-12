@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSite } from "../lib/useSite";
+import { Link } from "../lib/router";
+import { withLang } from "../lib/routes";
 import { useOffer } from "../context/OfferContext";
 import { PhoneIcon, TelegramIcon, WhatsAppIcon } from "./Icons";
 import { CountdownInline } from "./Countdown";
@@ -13,7 +15,7 @@ import { cn } from "../utils/cn";
  * action, the footer) so it never sits on top of a button the visitor wants.
  */
 export function FloatingContact() {
-  const { t, contact, wa, tg, tel } = useSite();
+  const { t, lang, contact, wa, tg, tel } = useSite();
   const { offer, endsAt } = useOffer();
   const [visible, setVisible] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -82,12 +84,12 @@ export function FloatingContact() {
     >
       <div className="glass relative flex items-center gap-1.5 rounded-full border border-ink-900/8 p-1.5 shadow-lift">
         {offer && (
-          <a
-            href="#pricing"
+          <Link
+            to={withLang("/pricing", lang)}
             className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 to-orange-400 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap text-ink-950 shadow-md sm:left-auto sm:right-4 sm:translate-x-0"
           >
             {t.offer.dockBadge} · <CountdownInline endsAt={endsAt} />
-          </a>
+          </Link>
         )}
         <span className="hidden pr-1 pl-3 text-[13px] font-medium text-ink-700 sm:inline">{t.floating.label}</span>
         <a

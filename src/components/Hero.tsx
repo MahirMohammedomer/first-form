@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSite } from "../lib/useSite";
+import { Link } from "../lib/router";
+import { withLang } from "../lib/routes";
 import { fill, holidayName } from "../lib/links";
 import { Sparkle } from "./Icons";
 import { CallButton, TelegramButton, WhatsAppButton } from "./ui";
@@ -9,7 +11,7 @@ import { cn } from "../utils/cn";
 import { useParallax } from "../lib/parallax";
 
 export function Hero() {
-  const { t, images } = useSite();
+  const { t, images, lang } = useSite();
   const { offer, endsAt } = useOffer();
   const heroImage = images.hero;
   // The slot usually still holds the bundled artwork — that case keeps the
@@ -53,8 +55,8 @@ export function Hero() {
       <div className="container-x">
         <div className="mx-auto max-w-4xl text-center">
           {offer ? (
-            <a
-              href="#pricing"
+            <Link
+              to={withLang("/pricing", lang)}
               className="rise inline-flex max-w-full items-center gap-2 rounded-full border border-amber-300/60 bg-gradient-to-r from-amber-50 to-orange-50 py-1.5 pr-4 pl-1.5 text-[13px] font-medium text-ink-800 shadow-soft transition-transform hover:scale-[1.02]"
               style={{ ["--d" as string]: "0ms" }}
             >
@@ -65,7 +67,7 @@ export function Hero() {
               <span className="hidden shrink-0 items-center gap-1 text-ink-500 sm:inline-flex">
                 · <CountdownInline endsAt={endsAt} className="font-semibold text-ink-900" />
               </span>
-            </a>
+            </Link>
           ) : (
             <div className="rise inline-flex items-center gap-2 rounded-full border border-ink-900/8 bg-white/70 py-1.5 pr-4 pl-1.5 text-[13px] font-medium text-ink-700 shadow-soft backdrop-blur" style={{ ["--d" as string]: "0ms" }}>
               <span className="inline-flex items-center gap-1 rounded-full bg-ink-950 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
@@ -98,9 +100,9 @@ export function Hero() {
           </div>
           <p className="rise mt-4 text-[13px] text-ink-400" style={{ ["--d" as string]: "620ms" }}>
             {t.hero.note}{" "}
-            <a href="#work" className="link-underline font-medium text-ink-700 hover:text-ink-950">
-              {t.nav.work} ↓
-            </a>
+            <Link to={withLang("/work", lang)} className="link-underline font-medium text-ink-700 hover:text-ink-950">
+              {t.nav.work} →
+            </Link>
           </p>
         </div>
 

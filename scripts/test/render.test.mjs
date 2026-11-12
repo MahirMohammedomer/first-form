@@ -78,7 +78,7 @@ await build({
   logLevel: "warning",
 });
 
-const { mount, clickButton, ADMIN_PATH, isAdminLoginPath, isAdminPath } = await import(`file://${outfile}?t=${Date.now()}`);
+const { mount, clickButton, clickLink, ADMIN_PATH, isAdminLoginPath, isAdminPath } = await import(`file://${outfile}?t=${Date.now()}`);
 
 /* ----------------------------------------------------------------- checks */
 const results = [];
@@ -154,12 +154,72 @@ function expectAbsent(html, text, name) {
 
 /* ------------------------------------------------------------- Amharic UI */
 {
-  const site = await mount("/", "am");
+  const site = await mount("/am/", "am");
   const html = site.html();
   expectText(html, "ሰላም ፈርኒቸር።", "Amharic document override renders");
   expectText(html, "ናሙናው ነጻ ነው?", "Amharic FAQ renders from the table");
   expectAbsent(html, "Edited in the dashboard", "Amharic page does not leak English CMS copy");
   site.unmount();
+}
+
+/* -------------------------------------------------------- multipage routing */
+{
+  const services = await mount("/services", "en");
+  let html = services.html();
+  expectText(html, "Websites, software and apps that actually run your business.", "services hub renders its own h1");
+  expectText(html, 'href="/services/school-management-system"', "services hub links to every service page");
+  check("services hub is indexable", !document.head.innerHTML.includes("noindex"));
+  expectText(document.title, "Services —", "services hub sets its own title");
+  services.unmount();
+
+  const cms = await mount("/services/cms", "en");
+  html = cms.html();
+  expectText(html, "CMS development: a website you can change yourself", "service page renders its own copy");
+  expectText(html, "Questions about this", "service page renders its FAQ");
+  expectText(html, "Related services", "service page links to related services");
+  check("service page canonical", document.head.innerHTML.includes('rel="canonical" href="https://firstform.pro.et/services/cms"'));
+  check("service page hreflang pair", document.head.innerHTML.includes('hreflang="am" href="https://firstform.pro.et/am/services/cms"'));
+  check("service page schema", document.head.innerHTML.includes('"@type":"Service"'));
+  cms.unmount();
+
+  const amh = await mount("/am/services/school-management-system", "am");
+  html = amh.html();
+  expectText(html, "የትምህርት ቤት አስተዳደር", "Amharic service page renders in Amharic");
+  check("Amharic canonical", document.head.innerHTML.includes('href="https://firstform.pro.et/am/services/school-management-system"'));
+  check("Amharic html lang", document.documentElement.lang === "am");
+  amh.unmount();
+
+  const rolldesk = await mount("/work/rolldesk", "en");
+  html = rolldesk.html();
+  expectText(html, "Rolldesk", "the Rolldesk case study renders");
+  expectText(html, "Check-out in three taps", "the case study lists its features");
+  expectText(html, "React Native", "the case study lists its stack");
+  expectText(document.title, "Rolldesk", "the case study sets its own title");
+  check("case study schema", document.head.innerHTML.includes('"@type":"MobileApplication"'));
+  rolldesk.unmount();
+
+  for (const [path, text] of [
+    ["/pricing", "Clear prices."],
+    ["/about", "A small studio"],
+    ["/faq", "The questions we get"],
+    ["/contact", "Ask for your prototype."],
+    ["/work", "Websites and apps, live right now."],
+  ]) {
+    const page = await mount(path, "en");
+    expectText(page.html(), text, `${path} renders its own page`);
+    page.unmount();
+  }
+
+  const unknown = await mount("/nope", "en");
+  expectText(unknown.html(), "404", "unknown URLs still render the 404 page");
+  check("404 is noindex", document.head.innerHTML.includes("noindex"));
+  unknown.unmount();
+
+  const nav = await mount("/", "en");
+  const navigated = await clickLink("/services/cms");
+  check("nav link navigates client-side", navigated && window.location.pathname === "/services/cms", window.location.pathname);
+  expectText(nav.html(), "CMS development: a website you can change yourself", "the routed page renders after navigation");
+  nav.unmount();
 }
 
 /* ------------------------------------------------------- hidden admin path */

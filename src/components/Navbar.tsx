@@ -6,15 +6,21 @@ import { Button, TelegramButton, WhatsAppButton } from "./ui";
 import { Menu, X } from "./Icons";
 import { useOffer } from "../context/OfferContext";
 import { OfferBar } from "./OfferBar";
+import { Link, useRouter } from "../lib/router";
+import { otherLangPath, withLang } from "../lib/routes";
+import { SERVICES } from "../content/services";
+import { SERVICE_IDS } from "../lib/routes";
+import { isAdminPath } from "../lib/adminPath";
+import { ArrowRight } from "./Icons";
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
-  const { t, images } = useSite();
+  const { t, images, lang } = useSite();
   const first = light ? "#50c8ff" : "#0750ef"; // "First" wordmark — brand blue
   const form = light ? "#ffffff" : "#080d1b"; // "Form" wordmark — navy (white on dark)
   const custom = images.logo?.url?.trim();
 
   return (
-    <a href="#top" className={cn("group inline-flex items-center", className)} aria-label={t.a11y.home}>
+    <Link to={withLang("/", lang)} className={cn("group inline-flex items-center", className)} aria-label={t.a11y.home}>
       {custom ? (
         <img
           src={custom}
@@ -54,12 +60,21 @@ export function Logo({ className, light }: { className?: string; light?: boolean
         <path fill={form} transform="translate(228.345 51) scale(0.01708984 -0.01708984)" d="M1210 934Q1278 1038 1371.5 1092.5Q1465 1147 1577 1147Q1770 1147 1871.0 1028.0Q1972 909 1972 682V0H1612V584Q1613 597 1613.5 611.0Q1614 625 1614 651Q1614 770 1579.0 823.5Q1544 877 1466 877Q1364 877 1308.5 793.0Q1253 709 1251 550V0H891V584Q891 770 859.0 823.5Q827 877 745 877Q642 877 586.0 792.5Q530 708 530 551V0H170V1120H530V956Q596 1051 681.5 1099.0Q767 1147 870 1147Q986 1147 1075.0 1091.0Q1164 1035 1210 934Z" />
       </svg>
       )}
-    </a>
+    </Link>
   );
 }
 
 export function LangToggle({ className, light, compact }: { className?: string; light?: boolean; compact?: boolean }) {
   const { lang, setLang, t } = useLang();
+  const { navigate, pathname } = useRouter();
+
+  // The language switch is a real URL change, so a shared link keeps its language.
+  const choose = (next: "en" | "am") => {
+    if (next === lang) return;
+    setLang(next);
+    if (!isAdminPath(pathname)) navigate(otherLangPath(pathname, next));
+  };
+
   return (
     <div
       role="group"
@@ -82,7 +97,7 @@ export function LangToggle({ className, light, compact }: { className?: string; 
       />
       <button
         type="button"
-        onClick={() => setLang("en")}
+        onClick={() => choose("en")}
         aria-pressed={lang === "en"}
         className={cn(
           "relative z-10 h-7 w-12 rounded-full transition-colors",
@@ -94,7 +109,7 @@ export function LangToggle({ className, light, compact }: { className?: string; 
       </button>
       <button
         type="button"
-        onClick={() => setLang("am")}
+        onClick={() => choose("am")}
         aria-pressed={lang === "am"}
         lang="am"
         className={cn(
@@ -110,12 +125,13 @@ export function LangToggle({ className, light, compact }: { className?: string; 
 }
 
 export function Navbar() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { wa } = useSite();
   const { offer } = useOffer();
+  const { route } = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState<string>("");
+  const [servicesOpen, setServicesOpen] = useState(false);
   // The scroll-progress bar is written straight to the DOM: no React render per frame.
   const progressBar = useRef<HTMLDivElement>(null);
 
@@ -147,34 +163,32 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const ids = ["work", "services", "pricing", "why", "faq"];
-    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    if (!els.length) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(`#${visible.target.id}`);
-      },
-      { rootMargin: "-30% 0px -55% 0px", threshold: [0, 0.2, 0.5] },
-    );
-    els.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
-  }, []);
-
-  useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [open]);
 
+  // Close the menus whenever the route changes.
+  useEffect(() => {
+    setOpen(false);
+    setServicesOpen(false);
+  }, [route?.path]);
+
   const links = [
-    { href: "#work", label: t.nav.work },
-    { href: "#services", label: t.nav.services },
-    { href: "#pricing", label: t.nav.pricing },
-    { href: "#why", label: t.nav.why },
-    { href: "#faq", label: t.nav.faq },
+    { href: withLang("/services", lang), label: t.nav.services, key: "services" },
+    { href: withLang("/work", lang), label: t.nav.work, key: "work" },
+    { href: withLang("/pricing", lang), label: t.nav.pricing, key: "pricing" },
+    { href: withLang("/about", lang), label: lang === "am" ? "ስለ እኛ" : "About", key: "about" },
+    { href: withLang("/faq", lang), label: t.nav.faq, key: "faq" },
   ];
+
+  const isActive = (key: string) => {
+    if (!route) return false;
+    if (key === "services") return route.key === "services" || route.key === "service";
+    if (key === "work") return route.key === "work" || route.key === "case-rolldesk";
+    return route.key === key;
+  };
 
   return (
     <>
@@ -209,19 +223,71 @@ export function Navbar() {
 
             <ul className="hidden items-center gap-1 lg:flex">
               {links.map((l) => {
-                const isActive = active === l.href;
+                const active = isActive(l.key);
+                if (l.key === "services") {
+                  return (
+                    <li
+                      key={l.key}
+                      className="relative"
+                      onMouseEnter={() => setServicesOpen(true)}
+                      onMouseLeave={() => setServicesOpen(false)}
+                    >
+                      <Link
+                        to={l.href}
+                        aria-current={active ? "page" : undefined}
+                        aria-expanded={servicesOpen}
+                        onFocus={() => setServicesOpen(true)}
+                        className={cn(
+                          "relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors duration-300",
+                          active ? "bg-ink-950/[0.06] text-ink-950" : "text-ink-600 hover:text-ink-950",
+                        )}
+                      >
+                        {l.label}
+                        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className={cn("transition-transform duration-300", servicesOpen && "rotate-180")}>
+                          <path d="M1 3.5 5 7l4-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </Link>
+                      <div
+                        className={cn(
+                          "absolute top-full left-1/2 w-[520px] -translate-x-1/2 pt-3 transition-all duration-200",
+                          servicesOpen ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0",
+                        )}
+                      >
+                        <div className="grid grid-cols-2 gap-1 rounded-[22px] border border-ink-900/8 bg-white p-2.5 shadow-lift">
+                          {SERVICE_IDS.map((id) => (
+                            <Link
+                              key={id}
+                              to={withLang(`/services/${id}`, lang)}
+                              className="rounded-2xl px-3 py-2.5 transition-colors hover:bg-ink-50"
+                            >
+                              <span className="block text-[13.5px] font-semibold text-ink-950">{SERVICES[lang][id].name}</span>
+                              <span className="mt-0.5 block text-[11.5px] leading-snug text-ink-500">{SERVICES[lang][id].summary}</span>
+                            </Link>
+                          ))}
+                          <Link
+                            to={withLang("/services", lang)}
+                            className="col-span-2 mt-1 inline-flex items-center justify-between rounded-2xl bg-[#f6f5f0] px-3 py-2.5 text-[13px] font-medium text-ink-900"
+                          >
+                            {lang === "am" ? "ሁሉንም አገልግሎቶች" : "All services"}
+                            <ArrowRight width={14} height={14} />
+                          </Link>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                }
                 return (
-                  <li key={l.href}>
-                    <a
-                      href={l.href}
-                      aria-current={isActive ? "true" : undefined}
+                  <li key={l.key}>
+                    <Link
+                      to={l.href}
+                      aria-current={active ? "page" : undefined}
                       className={cn(
                         "relative rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors duration-300",
-                        isActive ? "bg-ink-950/[0.06] text-ink-950" : "text-ink-600 hover:text-ink-950",
+                        active ? "bg-ink-950/[0.06] text-ink-950" : "text-ink-600 hover:text-ink-950",
                       )}
                     >
                       {l.label}
-                    </a>
+                    </Link>
                   </li>
                 );
               })}
@@ -269,7 +335,7 @@ export function Navbar() {
         <div className="absolute inset-0 bg-ink-950/30 backdrop-blur-sm" onClick={() => setOpen(false)} />
         <div
           className={cn(
-            "absolute inset-x-3 top-3 rounded-[28px] bg-white p-5 shadow-lift transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+            "absolute inset-x-3 top-3 max-h-[calc(100dvh-24px)] overflow-y-auto rounded-[28px] bg-white p-5 shadow-lift transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
             open ? "translate-y-0 scale-100" : "-translate-y-4 scale-[0.98]",
           )}
           role="dialog"
@@ -287,23 +353,53 @@ export function Navbar() {
               <X />
             </button>
           </div>
-          <ul className="mt-6 space-y-1">
-            {links.map((l, i) => (
+
+          <p className="mt-6 px-4 text-[11px] font-semibold tracking-[0.16em] text-ink-400 uppercase">
+            {lang === "am" ? "አገልግሎቶች" : "Services"}
+          </p>
+          <ul className="mt-2 grid gap-1">
+            {SERVICE_IDS.map((id, i) => (
               <li
-                key={l.href}
-                style={{ transitionDelay: open ? `${80 + i * 40}ms` : "0ms" }}
+                key={id}
+                style={{ transitionDelay: open ? `${60 + i * 30}ms` : "0ms" }}
                 className={cn("transition-all duration-500", open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")}
               >
-                <a
-                  href={l.href}
+                <Link
+                  to={withLang(`/services/${id}`, lang)}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between rounded-2xl px-4 py-3.5 text-[19px] font-medium text-ink-900 transition hover:bg-ink-50"
+                  className="flex items-center justify-between rounded-2xl px-4 py-2.5 text-[15px] font-medium text-ink-800 transition hover:bg-ink-50"
                 >
-                  {l.label}
-                </a>
+                  {SERVICES[lang][id].name}
+                  <ArrowRight width={14} height={14} className="text-ink-400" />
+                </Link>
               </li>
             ))}
           </ul>
+
+          <ul className="mt-3 space-y-1 border-t border-ink-100 pt-3">
+            {[
+              { href: withLang("/work", lang), label: t.nav.work },
+              { href: withLang("/pricing", lang), label: t.nav.pricing },
+              { href: withLang("/about", lang), label: lang === "am" ? "ስለ እኛ" : "About" },
+              { href: withLang("/faq", lang), label: t.nav.faq },
+              { href: withLang("/contact", lang), label: lang === "am" ? "ግንኙነት" : "Contact" },
+            ].map((l, i) => (
+              <li
+                key={l.href}
+                style={{ transitionDelay: open ? `${220 + i * 30}ms` : "0ms" }}
+                className={cn("transition-all duration-500", open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")}
+              >
+                <Link
+                  to={l.href}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-between rounded-2xl px-4 py-3 text-[18px] font-medium text-ink-900 transition hover:bg-ink-50"
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
           <div className="mt-6 flex flex-col gap-2.5 border-t border-ink-100 pt-5">
             <WhatsAppButton size="lg" className="w-full" />
             <TelegramButton size="lg" className="w-full" />

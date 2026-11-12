@@ -123,7 +123,7 @@ const adminPath = readFileSync("src/lib/adminPath.ts", "utf8");
 const adminRoute = adminPath.match(/fallback = "([^"]+)"/)?.[1] ?? "";
 check("admin route is long and random-looking", /^\/[a-z]+\/[a-z0-9]{8,}$/.test(adminRoute), adminRoute);
 
-const app = readFileSync("src/App.tsx", "utf8");
+const app = readFileSync("src/App.tsx", "utf8") + readFileSync("src/pages/site/Site.tsx", "utf8");
 check("unknown URLs render the 404 page", /<NotFound \/>/.test(app));
 check("the dashboard is only mounted on the secret path", /isAdminPath\(pathname\)/.test(app));
 

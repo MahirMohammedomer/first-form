@@ -20,6 +20,9 @@ import {
 import type { ComponentType } from "react";
 import type { SiteImage } from "../lib/cms";
 import { cn } from "../utils/cn";
+import { useParallax } from "../lib/parallax";
+import { Link } from "../lib/router";
+import { withLang } from "../lib/routes";
 
 type Slot = {
   Icon: ComponentType<{ width?: number; height?: number; className?: string }>;
@@ -29,14 +32,14 @@ type Slot = {
 
 /** The eight promises, in the order the copy lists them. */
 const slots: Slot[] = [
-  { Icon: Pen, href: "#prototype" },
-  { Icon: Smartphone, href: "#work" },
+  { Icon: Pen, href: "/contact" },
+  { Icon: Smartphone, href: "/work" },
   { Icon: MessageCircle, href: "whatsapp", external: true },
-  { Icon: Search, href: "#process" },
-  { Icon: Languages, href: "#prototype" },
-  { Icon: Zap, href: "#pricing" },
-  { Icon: Globe, href: "#pricing" },
-  { Icon: RefreshCw, href: "#prototype" },
+  { Icon: Search, href: "/services" },
+  { Icon: Languages, href: "/contact" },
+  { Icon: Zap, href: "/pricing" },
+  { Icon: Globe, href: "/pricing" },
+  { Icon: RefreshCw, href: "/contact" },
 ];
 
 /**
@@ -45,9 +48,13 @@ const slots: Slot[] = [
  */
 function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage; Icon: Slot["Icon"] }) {
   const uploaded = media?.url?.trim();
+  // Each card's artwork drifts at its own speed, inside a frame that clips it:
+  // as the row passes the viewport the cards separate into layers.
+  const drift = useParallax<HTMLDivElement>(12 + (index % 3) * 7);
 
   return (
     <div className="media-frame relative aspect-[11/7] w-full rounded-[20px]">
+      <div ref={drift} className="absolute inset-[-7%]">
       {uploaded ? (
         media?.kind === "video" ? (
           <video
@@ -71,6 +78,7 @@ function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage
       ) : (
         <FeatureArt index={index} />
       )}
+      </div>
 
       <span className="absolute top-3 left-3 grid h-9 w-9 place-items-center rounded-xl bg-white/80 text-ink-900 shadow-soft ring-1 ring-white/60 backdrop-blur transition-colors duration-500 group-hover:bg-ink-950 group-hover:text-white">
         <Icon width={16} height={16} />
@@ -80,8 +88,11 @@ function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage
 }
 
 export function Features() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { wa, images } = useSite();
+  const ghost = useParallax<HTMLDivElement>(64);
+  const orbA = useParallax<HTMLDivElement>(52, "x");
+  const orbB = useParallax<HTMLDivElement>(-38, "x");
   const rail = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -119,7 +130,26 @@ export function Features() {
   };
 
   return (
-    <section id="services" className="group/features relative scroll-mt-32 py-20 sm:py-28">
+    <section id="features" className="group/features relative isolate scroll-mt-32 overflow-hidden py-20 sm:py-28">
+      {/* Depth layers: two soft lights drifting sideways, one ghost wordmark behind the cards. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div
+          ref={orbA}
+          className="absolute -top-24 -left-32 h-[420px] w-[420px] rounded-full opacity-70 blur-3xl"
+          style={{ background: "radial-gradient(circle, rgba(186,212,255,0.55), transparent 68%)" }}
+        />
+        <div
+          ref={orbB}
+          className="absolute -right-24 bottom-0 h-[460px] w-[460px] rounded-full opacity-60 blur-3xl"
+          style={{ background: "radial-gradient(circle, rgba(255,214,164,0.55), transparent 68%)" }}
+        />
+        <div ref={ghost} className="absolute inset-x-0 top-[38%] flex justify-center">
+          <span className="text-[clamp(4.5rem,17vw,15rem)] leading-none font-semibold tracking-[-0.06em] whitespace-nowrap text-ink-950/[0.035] select-none">
+            {lang === "am" ? "ፈርስትፎርም" : "FIRSTFORM"}
+          </span>
+        </div>
+      </div>
+
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={t.features.eyebrow} title={t.features.title} subtitle={t.features.subtitle} />
@@ -135,7 +165,7 @@ export function Features() {
         >
           {t.features.items.map((f, i) => {
             const slot = slots[i % slots.length];
-            const href = slot.href === "whatsapp" ? wa() : slot.href;
+            const href = slot.href === "whatsapp" ? wa() : withLang(slot.href, lang);
             const label = t.features.cardCta?.[i] ?? t.features.items[i].title;
             const media = images[`feature-${i + 1}`];
 
@@ -159,8 +189,8 @@ export function Features() {
                     <p className="mt-2 text-[14.5px] leading-relaxed text-ink-500">{f.desc}</p>
 
                     <div className="mt-auto pt-5">
-                      <a
-                        href={href}
+                      <Link
+                        to={href}
                         target={slot.external ? "_blank" : undefined}
                         rel={slot.external ? "noopener noreferrer" : undefined}
                         className={cn(
@@ -175,7 +205,7 @@ export function Features() {
                           height={14}
                           className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                         />
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 </article>

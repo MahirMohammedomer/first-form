@@ -24,39 +24,25 @@ function detectInitial(): Lang {
   return nav.startsWith("am") ? "am" : "en";
 }
 
-/** Keep the document head in sync with the editable SEO copy. */
-function applyMeta(title: string, description: string) {
-  if (typeof document === "undefined") return;
-  if (title) document.title = title;
-  const set = (selector: string, attr: string, value: string) => {
-    if (!value) return;
-    let el = document.head.querySelector(selector);
-    if (!el) {
-      el = document.createElement("meta");
-      const [key, val] = selector.replace(/^meta\[|\]$/g, "").split("=");
-      el.setAttribute(key, val.replace(/["']/g, ""));
-      document.head.appendChild(el);
-    }
-    el.setAttribute(attr, value);
-  };
-  set('meta[name="description"]', "content", description);
-  set('meta[property="og:title"]', "content", title);
-  set('meta[property="og:description"]', "content", description);
-  set('meta[name="twitter:title"]', "content", title);
-  set('meta[name="twitter:description"]', "content", description);
-}
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
+export function LanguageProvider({ children, initialLang }: { children: ReactNode; initialLang?: Lang }) {
   const { doc, images } = useCMS();
-  const [lang, setLangState] = useState<Lang>(detectInitial);
+  const [lang, setLangState] = useState<Lang>(() => initialLang ?? detectInitial());
 
   const t = doc[lang] ?? dict[lang];
 
+  // The URL decides the language of a page (`/am/...`); the toggle changes both.
+  useEffect(() => {
+    if (initialLang && initialLang !== lang) setLangState(initialLang);
+  }, [initialLang, lang]);
+
   useEffect(() => {
     document.documentElement.lang = lang;
-    window.localStorage.setItem(STORAGE_KEY, lang);
-    applyMeta(t.meta?.title ?? "", t.meta?.description ?? "");
-  }, [lang, t.meta?.title, t.meta?.description]);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, lang);
+    } catch {
+      /* private mode */
+    }
+  }, [lang]);
 
   // Editable favicon
   useEffect(() => {

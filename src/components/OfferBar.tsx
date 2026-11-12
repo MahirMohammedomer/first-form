@@ -1,4 +1,6 @@
 import { useSite } from "../lib/useSite";
+import { Link } from "../lib/router";
+import { withLang } from "../lib/routes";
 import { fill, holidayGreeting, holidayName } from "../lib/links";
 import { useOffer } from "../context/OfferContext";
 import { CountdownInline } from "./Countdown";
@@ -6,7 +8,7 @@ import { ArrowRight } from "./Icons";
 
 /** Slim announcement bar shown above the navbar while a holiday offer is live. */
 export function OfferBar() {
-  const { t } = useSite();
+  const { t, lang } = useSite();
   const { offer, endsAt } = useOffer();
   if (!offer) return null;
 
@@ -16,8 +18,8 @@ export function OfferBar() {
       : fill(t.offer.duringTitle, { greeting: holidayGreeting(t, offer.holiday.id) });
 
   return (
-    <a
-      href="#pricing"
+    <Link
+      to={withLang("/pricing", lang)}
       className="group mb-2 flex items-center justify-center gap-x-3 gap-y-1 rounded-full bg-ink-950 px-4 py-2 text-[12.5px] font-medium text-white shadow-lift ring-1 ring-white/10 transition-colors hover:bg-ink-800 sm:text-[13px]"
       aria-label={`${headline} — ${t.offer.offAll}. ${t.offer.claim}`}
     >
@@ -36,6 +38,6 @@ export function OfferBar() {
         <span className="hidden sm:inline">{t.offer.claim}</span>
         <ArrowRight width={14} height={14} />
       </span>
-    </a>
+    </Link>
   );
 }

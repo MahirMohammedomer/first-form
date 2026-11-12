@@ -2,6 +2,10 @@ import type { ReactNode } from "react";
 import { useSite } from "../lib/useSite";
 import { useParallax } from "../lib/parallax";
 import { LangToggle, Logo } from "./Navbar";
+import { Link } from "../lib/router";
+import { withLang } from "../lib/routes";
+import { SERVICE_IDS } from "../lib/routes";
+import { SERVICES } from "../content/services";
 import { ArrowRight, MapPin, PhoneIcon, Sparkle, TelegramIcon, WhatsAppIcon } from "./Icons";
 
 type FooterItem = {
@@ -12,21 +16,30 @@ type FooterItem = {
 };
 
 function FooterColumn({ title, items }: { title: string; items: FooterItem[] }) {
+  const className =
+    "inline-flex max-w-full items-center gap-2 text-[14px] font-semibold text-ink-950 transition-colors hover:text-accent-600";
   return (
     <nav aria-label={title} className="min-w-0">
       <p className="text-[11px] font-bold tracking-[0.18em] text-ink-500 uppercase">{title}</p>
       <ul className="mt-4 grid list-none gap-2.5 p-0">
         {items.map((item) => (
           <li key={`${item.href}-${item.label}`}>
-            <a
-              href={item.href}
-              target={item.external ? "_blank" : undefined}
-              rel={item.external ? "noopener noreferrer" : undefined}
-              className="inline-flex max-w-full items-center gap-2 text-[14px] font-semibold text-ink-950 transition-colors hover:text-accent-600"
-            >
-              {item.icon}
-              <span className="truncate">{item.label}</span>
-            </a>
+            {item.external || !item.href.startsWith("/") ? (
+              <a
+                href={item.href}
+                target={item.external ? "_blank" : undefined}
+                rel={item.external ? "noopener noreferrer" : undefined}
+                className={className}
+              >
+                {item.icon}
+                <span className="truncate">{item.label}</span>
+              </a>
+            ) : (
+              <Link to={item.href} className={className}>
+                {item.icon}
+                <span className="truncate">{item.label}</span>
+              </Link>
+            )}
           </li>
         ))}
       </ul>
@@ -35,18 +48,26 @@ function FooterColumn({ title, items }: { title: string; items: FooterItem[] }) 
 }
 
 export function Footer() {
-  const { t, contact, wa, tg, tel, images } = useSite();
+  const { t, lang, contact, wa, tg, tel, images } = useSite();
   const artRef = useParallax<HTMLDivElement>(34);
   const wordmarkRef = useParallax<HTMLParagraphElement>(14);
 
+  const am = lang === "am";
+  const serviceItems: FooterItem[] = SERVICE_IDS.map((id) => ({
+    href: withLang(`/services/${id}`, lang),
+    label: SERVICES[lang][id].name,
+  }));
+  serviceItems.push({ href: withLang("/services", lang), label: am ? "ሁሉም አገልግሎቶች" : "All services" });
+
   const topLinks: FooterItem[] = [
-    { href: "#work", label: t.nav.work },
-    { href: "#services", label: t.nav.services },
-    { href: "#pricing", label: t.nav.pricing },
-    { href: "#why", label: t.nav.why },
-    { href: "#faq", label: t.nav.faq },
-    { href: "#reviews", label: t.reviews.eyebrow },
-    { href: "#contact", label: t.nav.contact },
+    { href: withLang("/", lang), label: am ? "መግቢያ" : "Home" },
+    { href: withLang("/services", lang), label: t.nav.services },
+    { href: withLang("/work", lang), label: t.nav.work },
+    { href: withLang("/work/rolldesk", lang), label: "Rolldesk" },
+    { href: withLang("/pricing", lang), label: t.nav.pricing },
+    { href: withLang("/about", lang), label: am ? "ስለ እኛ" : "About" },
+    { href: withLang("/faq", lang), label: t.nav.faq },
+    { href: withLang("/contact", lang), label: t.nav.contact },
   ];
 
   const connectItems: FooterItem[] = [
@@ -71,18 +92,16 @@ export function Footer() {
 
   const contactItems: FooterItem[] = [
     {
-      href: "#contact",
+      href: withLang("/contact", lang),
       label: t.footer.location,
       icon: <MapPin width={14} height={14} style={{ color: "#2f56d6" }} />,
     },
     {
-      href: "#prototype",
+      href: withLang("/contact", lang),
       label: t.footer.cta,
       icon: <Sparkle width={14} height={14} style={{ color: "#d97706" }} />,
     },
   ];
-
-  const menuItems: FooterItem[] = topLinks.slice(0, 6);
 
   return (
     <footer className="relative isolate overflow-hidden bg-[#f8f7f1] text-ink-900">
@@ -114,13 +133,13 @@ export function Footer() {
             className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5"
           >
             {topLinks.map((link) => (
-              <a
+              <Link
                 key={`${link.href}-${link.label}`}
-                href={link.href}
+                to={link.href}
                 className="text-[13px] font-semibold text-ink-600 transition-colors hover:text-ink-950"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -130,18 +149,19 @@ export function Footer() {
               {t.footer.headline}
             </p>
             <p className="mt-3 max-w-[560px] text-[14px] leading-relaxed text-ink-600">{t.footer.tagline}</p>
-            <a
-              href="#prototype"
+            <Link
+              to={withLang("/contact", lang)}
               className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink-950 px-5 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-ink-800"
             >
               <Sparkle width={15} height={15} style={{ color: "#fcd34d" }} />
               {t.footer.cta}
               <ArrowRight width={15} height={15} />
-            </a>
+            </Link>
           </div>
 
-          <div className="grid gap-9 pt-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
-            <FooterColumn title={t.footer.explore} items={menuItems} />
+          <div className="grid gap-9 pt-16 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+            <FooterColumn title={am ? "አገልግሎቶች" : "Services"} items={serviceItems} />
+            <FooterColumn title={t.footer.explore} items={topLinks.slice(1, 5)} />
             <FooterColumn title={t.footer.connect} items={connectItems} />
             <FooterColumn title={t.footer.contact} items={contactItems} />
           </div>

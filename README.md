@@ -30,24 +30,49 @@ Without `.env.local` the site still runs: it renders the bundled defaults in `sr
 dashboard shows “Database not configured”.
 
 ```bash
-npm run build      # dist/ — 135 kB gzip on the critical path
+npm run build      # 26 prerendered pages + sitemap.xml + robots.txt in dist/
+npm run build:vite # assets only (no prerender) — used by the tests
 npm run build:single  # optional: one self-contained index.html
 npm run icons      # regenerate favicon + home-screen PNGs from public/*.svg
-npm run preview    # serve the built file
-npm test           # 126 checks: edge function, content merge, full render, design lint
+npm run og         # regenerate public/og-image.png (1200 × 630 social card)
+npm run preview    # serve the built files
+npm test           # 180 checks: edge function, content merge, full render, design lint
+npm run test:seo   # 297 checks on the built HTML (run after `npm run build`)
 npm run seed       # regenerate supabase/seed/records.sql from the bundled copy
 ```
 
 ## 2. Pages
 
+The site is multipage. Every route below is a real URL with its own `<title>`, description,
+canonical, `hreflang` pair and JSON-LD, prerendered to static HTML at build time (`scripts/prerender.mjs`).
+The Amharic mirror is the same path under `/am`.
+
 | Route | What it is |
 | --- | --- |
-| `/` | the marketing site |
+| `/` | hub: hero, proof, live projects, the five services, features, process, reviews, pricing, FAQ, prototype form |
+| `/services` | the services index |
+| `/services/business-websites` | business & brochure websites — “free sample website” intent |
+| `/services/custom-software` | custom software, internal tools, integrations |
+| `/services/cms` | content management — edit the site without a developer |
+| `/services/school-management-system` | students, marks, fees, attendance |
+| `/services/mobile-apps` | iOS/Android apps (with the Rolldesk case study) |
+| `/work` | live client projects + Rolldesk |
+| `/work/rolldesk` | the Rolldesk app case study |
+| `/pricing` | plans, comparison table, what moves the price |
+| `/about` | the studio, in plain words |
+| `/faq` | the questions, answered |
+| `/contact` | prototype request form + direct channels |
+| `/am/...` | the Amharic version of any of the above |
 | `/studio/8f3c2a91d7` | owner sign-in (the path is set by `VITE_ADMIN_PATH`); everything else 404s |
 
-Site sections, in order: hero → proof strip → trust → showcase (projects) → features → how it works
-→ compare table → pricing → reviews → FAQ → offer bar → prototype form → CTA → footer. Every section
-can be switched off in **Settings**, hidden from the nav, and re-ordered copy lives in **Pages**.
+The route map lives in `src/lib/routes.ts` (one list drives the router, the sitemap and the tests),
+the page copy in `src/content/services.ts` and `src/content/caseStudy.ts`, and the head data in
+`src/lib/seo.ts`. Home sections can still be switched off in **Settings**; their copy lives in **Pages**.
+
+`npm run build` runs Vite and then `scripts/prerender.mjs`, which renders each route with
+`react-dom/server` into `dist/<route>/index.html` (plus `dist/404.html`, a sitemap with `hreflang`
+alternates, and `robots.txt`). The browser mounts the same components over that HTML, so navigation
+stays instant and the first view — and every crawler — gets the complete page.
 
 ## 3. Artwork & motion
 
@@ -58,10 +83,12 @@ from `features.cardCta` (editable in the dashboard like any other copy).
 
 Scroll parallax lives in `src/lib/parallax.ts`: a single passive scroll listener
 feeds one rAF tick that writes `--ff-px` / `--ff-py` on every registered layer
-(`.ff-parallax` in `index.css`). Layers today: hero background wash (30px), hero
+(`.ff-parallax` in `index.css`). Layers today: the features section (two drifting
+light washes sideways, a ghost wordmark behind the cards, and each card's artwork
+drifting at its own speed inside its frame), hero background wash (30px), hero
 device shot (46px), project row (16px), pricing and process glows, the prototype
 form glow, the CTA panel, the footer watercolour (34px) and its wordmark (14px).
-It is disabled automatically under `prefers-reduced-motion`.
+It is disabled automatically under `prefers-reduced-motion` and on lite devices.
 
 ## 4. The dashboard
 
@@ -152,6 +179,10 @@ npm test          # all three suites
 - `scripts/test/design.test.mjs` — a design lint: every colour token exists, every `group-hover/x:`
   has its `group/x` marker, no giant blur filters, the hero is gated, the admin path is unguessable,
   unknown URLs fall through to the 404 (25 checks).
+- `scripts/test/seo.test.mjs` — reads the built `dist/` the way a crawler does: every route (EN and
+  AM) has a unique title and description, a self-referencing canonical, an `hreflang` pair, exactly
+  one `<h1>`, real body content, valid JSON-LD, and the sitemap lists them all (297 checks, run it
+  after `npm run build`).
 
 ## 7. Owner account
 
@@ -172,8 +203,10 @@ Static build, no server: `npm run build` → publish `dist/`. On Vercel, set `VI
 `VITE_SUPABASE_ANON_KEY` for Production + Preview. Supabase Auth must list the deployed domain
 (Site URL + redirect allow-list).
 
-`vercel.json` pins the build (`npm run build` → `dist`) and rewrites every unknown path to
-`index.html`, so the dashboard path works on the static deployment.
+`vercel.json` pins the build (`npm run build` → `dist`, which includes the prerender step). Each
+route is a real file, so no catch-all rewrite is needed; only `/studio/*` is rewritten to
+`index.html` so the dashboard still loads on the static deployment, and unknown paths get
+`dist/404.html` (noindex).
 
 `/admin` itself is **not** a valid route: it renders the site's 404 page. The real
 path is only ever in the build (and in your password manager), so nobody can find

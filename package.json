@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "build:single": "SINGLE_FILE=1 vite build",
     "icons": "node scripts/make-icons.mjs",
     "preview": "vite preview",
@@ -14,7 +14,10 @@
     "test:edge": "node scripts/test/edge.test.mjs",
     "test:merge": "node scripts/test/merge.test.mjs",
     "test:render": "node scripts/test/render.test.mjs",
-    "test:design": "node scripts/test/design.test.mjs"
+    "test:design": "node scripts/test/design.test.mjs",
+    "build:vite": "vite build",
+    "og": "node scripts/make-og.mjs",
+    "test:seo": "node scripts/test/seo.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
