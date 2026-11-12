@@ -115,7 +115,14 @@ check("the build ships cacheable assets by default", /SINGLE_FILE/.test(vite));
 const appSrc = readFileSync("src/App.tsx", "utf8");
 check("the dashboard is a lazy chunk", /lazy\(\(\) => import\("\.\/pages\/AdminApp"\)\)/.test(appSrc));
 check("low-power mode is decided before paint", /applyPerfMode/.test(readFileSync("src/main.tsx", "utf8")));
-check("off-screen sections skip layout work", /\.cv-auto\s*\{[^}]*content-visibility:\s*auto/.test(css));
+check(
+  "scroll-revealed sections are never skipped by content-visibility",
+  !/content-visibility:\s*auto/.test(css) && !/\bcv-auto\b/.test(readFileSync("src/components/Compare.tsx", "utf8")),
+);
+const features = readFileSync("src/components/Features.tsx", "utf8");
+check("feature cards are a parallax layer of their own", /useParallax<HTMLDivElement>\(CARD_DRIFT/.test(features));
+check("the card rail leaves room for the drift so nothing is clipped", /edge-rail[\s\S]{0,400}py-9/.test(features));
+check("the artwork bleed is wider than the drift", /inset-\[-14%\]/.test(features));
 check("lite mode disables blur and parallax", /\[data-perf="lite"\][\s\S]*backdrop-filter:\s*none/.test(css));
 
 /* --------------------------------------- admin route is not guessable */

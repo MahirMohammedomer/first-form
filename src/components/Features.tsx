@@ -43,41 +43,51 @@ const slots: Slot[] = [
 ];
 
 /**
+ * Vertical drift per card, in px. Neighbours move against each other, so the
+ * row opens into layers as it crosses the viewport. The first card stays put
+ * so it keeps lining up with the section heading.
+ */
+const CARD_DRIFT = [0, 24, -16, 30, -24, 16, -30, 20];
+const MEDIA_DRIFT = [8, -10, 12, -8, 10, -12, 8, -10];
+
+/**
  * Card artwork: an upload from the dashboard (image or video) wins; otherwise
- * the built-in code drawing for that slot is shown.
+ * the built-in code drawing for that slot is shown. The artwork drifts in the
+ * opposite direction to its card, at roughly a third of the speed — the classic
+ * two-layer parallax, without a scroll library.
  */
 function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage; Icon: Slot["Icon"] }) {
   const uploaded = media?.url?.trim();
-  // Each card's artwork drifts at its own speed, inside a frame that clips it:
-  // as the row passes the viewport the cards separate into layers.
-  const drift = useParallax<HTMLDivElement>(12 + (index % 3) * 7);
+  const drift = useParallax<HTMLDivElement>(MEDIA_DRIFT[index % MEDIA_DRIFT.length]);
 
   return (
     <div className="media-frame relative aspect-[11/7] w-full rounded-[20px]">
-      <div ref={drift} className="absolute inset-[-7%]">
-      {uploaded ? (
-        media?.kind === "video" ? (
-          <video
-            src={uploaded}
-            className="h-full w-full object-cover"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-          />
+      {/* The bleed is bigger than the largest drift, so the drawing can never
+          slide far enough to expose the frame's own edge. */}
+      <div ref={drift} className="absolute inset-[-14%]">
+        {uploaded ? (
+          media?.kind === "video" ? (
+            <video
+              src={uploaded}
+              className="h-full w-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+            />
+          ) : (
+            <img
+              src={uploaded}
+              alt={media?.alt_en ?? ""}
+              className="h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+              loading="lazy"
+              decoding="async"
+            />
+          )
         ) : (
-          <img
-            src={uploaded}
-            alt={media?.alt_en ?? ""}
-            className="h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-            loading="lazy"
-            decoding="async"
-          />
-        )
-      ) : (
-        <FeatureArt index={index} />
-      )}
+          <FeatureArt index={index} />
+        )}
       </div>
 
       <span className="absolute top-3 left-3 grid h-9 w-9 place-items-center rounded-xl bg-white/80 text-ink-900 shadow-soft ring-1 ring-white/60 backdrop-blur transition-colors duration-500 group-hover:bg-ink-950 group-hover:text-white">
@@ -87,12 +97,79 @@ function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage
   );
 }
 
+function FeatureCard({
+  index,
+  title,
+  desc,
+  label,
+  href,
+  external,
+  Icon,
+  media,
+}: {
+  index: number;
+  title: string;
+  desc: string;
+  label: string;
+  href: string;
+  external?: boolean;
+  Icon: Slot["Icon"];
+  media?: SiteImage;
+}) {
+  // The card itself is a parallax layer too: the row becomes a slow fan of
+  // cards that slide past each other while you scroll.
+  const drift = useParallax<HTMLDivElement>(CARD_DRIFT[index % CARD_DRIFT.length]);
+
+  return (
+    <Reveal
+      as="li"
+      delay={Math.min(index, 3) * 70}
+      className="w-[82vw] max-w-[340px] shrink-0 snap-start sm:w-[19rem] lg:w-[18rem]"
+    >
+      <div ref={drift} className="h-full">
+        <article
+          data-feature-card
+          className="group flex h-full flex-col rounded-[26px] bg-[#f4f4f0] p-2.5 transition-[transform,background-color] duration-500 ease-out hover:-translate-y-1 hover:bg-[#f0f0eb] motion-reduce:transform-none"
+        >
+          <FeatureMedia index={index} media={media} Icon={Icon} />
+
+          <div className="flex flex-1 flex-col px-3 pt-4 pb-2.5">
+            <h3 className="text-[17px] leading-snug font-semibold tracking-tight text-balance text-ink-950">{title}</h3>
+            <p className="mt-2 text-[14.5px] leading-relaxed text-ink-500">{desc}</p>
+
+            <div className="mt-auto pt-5">
+              <Link
+                to={href}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border border-ink-900/10 px-3.5 py-2",
+                  "text-[13px] font-medium text-ink-800 transition-all duration-300",
+                  "hover:border-ink-950 hover:bg-ink-950 hover:text-white",
+                )}
+              >
+                {label}
+                <ArrowUpRight
+                  width={14}
+                  height={14}
+                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </Link>
+            </div>
+          </div>
+        </article>
+      </div>
+    </Reveal>
+  );
+}
+
 export function Features() {
   const { t, lang } = useLang();
   const { wa, images } = useSite();
   const ghost = useParallax<HTMLDivElement>(64);
   const orbA = useParallax<HTMLDivElement>(52, "x");
   const orbB = useParallax<HTMLDivElement>(-38, "x");
+  const railShift = useParallax<HTMLUListElement>(26, "x");
   const rail = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -158,10 +235,13 @@ export function Features() {
 
       <div className="relative mt-11 sm:mt-14">
         <ul
-          ref={rail}
+          ref={(node) => {
+            rail.current = node;
+            railShift.current = node;
+          }}
           tabIndex={0}
           aria-label={t.features.title}
-          className="no-scrollbar edge-rail flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overscroll-x-contain pb-2 outline-none focus-visible:ring-2 focus-visible:ring-ink-900/15 sm:gap-5"
+          className="no-scrollbar edge-rail flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overscroll-x-contain py-9 outline-none focus-visible:ring-2 focus-visible:ring-ink-900/15 sm:gap-5"
         >
           {t.features.items.map((f, i) => {
             const slot = slots[i % slots.length];
@@ -170,46 +250,17 @@ export function Features() {
             const media = images[`feature-${i + 1}`];
 
             return (
-              <Reveal
-                as="li"
+              <FeatureCard
                 key={f.title}
-                delay={Math.min(i, 3) * 70}
-                className="w-[82vw] max-w-[340px] shrink-0 snap-start sm:w-[19rem] lg:w-[18rem]"
-              >
-                <article
-                  data-feature-card
-                  className="group flex h-full flex-col rounded-[26px] bg-[#f4f4f0] p-2.5 transition-[transform,background-color] duration-500 ease-out hover:-translate-y-1 hover:bg-[#f0f0eb] motion-reduce:transform-none"
-                >
-                  <FeatureMedia index={i} media={media} Icon={slot.Icon} />
-
-                  <div className="flex flex-1 flex-col px-3 pt-4 pb-2.5">
-                    <h3 className="text-[17px] leading-snug font-semibold tracking-tight text-balance text-ink-950">
-                      {f.title}
-                    </h3>
-                    <p className="mt-2 text-[14.5px] leading-relaxed text-ink-500">{f.desc}</p>
-
-                    <div className="mt-auto pt-5">
-                      <Link
-                        to={href}
-                        target={slot.external ? "_blank" : undefined}
-                        rel={slot.external ? "noopener noreferrer" : undefined}
-                        className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border border-ink-900/10 px-3.5 py-2",
-                          "text-[13px] font-medium text-ink-800 transition-all duration-300",
-                          "hover:border-ink-950 hover:bg-ink-950 hover:text-white",
-                        )}
-                      >
-                        {label}
-                        <ArrowUpRight
-                          width={14}
-                          height={14}
-                          className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        />
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              </Reveal>
+                index={i}
+                title={f.title}
+                desc={f.desc}
+                label={label}
+                href={href}
+                external={slot.external}
+                Icon={slot.Icon}
+                media={media}
+              />
             );
           })}
         </ul>

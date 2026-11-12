@@ -153,8 +153,7 @@ export function Pricing() {
   if (!plans.length) return null;
 
   return (
-    <section id="pricing" className="relative scroll-mt-32 overflow-hidden bg-gradient-to-b from-white via-ink-50/80 to-white py-20 sm:py-28">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ink-900/10 to-transparent" aria-hidden />
+    <section id="pricing" className="relative scroll-mt-32 bg-gradient-to-b from-white via-ink-50/80 to-white py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader
@@ -183,7 +182,7 @@ export function Pricing() {
                   className={cn(
                     "relative flex h-full flex-col rounded-[28px] p-7 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:p-8",
                     popular
-                      ? "bg-ink-950 text-white shadow-lift ring-1 ring-ink-950 lg:-my-3 lg:scale-[1.02] hover:lg:scale-[1.035]"
+                      ? "bg-ink-950 text-white shadow-lift ring-1 ring-ink-950 hover:-translate-y-1.5"
                       : "border border-ink-900/8 bg-white text-ink-950 hover:-translate-y-1.5 hover:shadow-lift",
                   )}
                 >

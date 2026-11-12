@@ -18,7 +18,7 @@ export function Why() {
   const { t } = useLang();
 
   return (
-    <section id="why" className="cv-auto scroll-mt-32 py-20 sm:py-28">
+    <section id="why" className="scroll-mt-32 py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={t.why.eyebrow} title={t.why.title} subtitle={t.why.subtitle} />

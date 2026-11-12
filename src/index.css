@@ -292,11 +292,9 @@ body {
 
 /* ---------- Low-power devices ----------
    Set by `applyPerfMode()` in src/lib/perf.ts. Everything decorative that keeps
-   a compositor busy is dropped; layout, colour and content stay the same. */
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 760px;
-}
+   a compositor busy is dropped; layout, colour and content stay the same.
+   (No `content-visibility` here: it made scroll-revealed sections paint late
+   and clipped their own shadows and badges.) */
 
 [data-perf="lite"] .ping-soft,
 [data-perf="lite"] .float,
@@ -318,8 +316,10 @@ body {
   background: rgb(20 20 22 / 0.97);
 }
 
+/* Low-power devices keep a gentler version of the same drift: cheap to
+   composite (a single translate per element) and still visible. */
 [data-perf="lite"] .ff-parallax {
-  transform: none !important;
+  transform: translate3d(calc(var(--ff-px, 0px) * 0.55), calc(var(--ff-py, 0px) * 0.55), 0);
   will-change: auto;
 }
 

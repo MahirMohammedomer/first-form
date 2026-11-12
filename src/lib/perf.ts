@@ -16,8 +16,11 @@ export function isLiteDevice(): boolean {
   const cores = navigator.hardwareConcurrency ?? 8;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (cores > 0 && cores <= 4) return true;
-  if (typeof memory === "number" && memory <= 4) return true;
+  // Only genuinely weak hardware: 4-core laptops and 4 GB phones still run the
+  // scroll parallax comfortably, and turning it off there was hiding the effect
+  // from most visitors.
+  if (cores > 0 && cores <= 2) return true;
+  if (typeof memory === "number" && memory <= 2) return true;
   if (saveData?.saveData) return true;
   if (saveData?.effectiveType && /^(slow-)?2g$/.test(saveData.effectiveType)) return true;
   return false;

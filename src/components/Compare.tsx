@@ -25,13 +25,13 @@ export function Compare() {
   const c = t.compare;
 
   return (
-    <section id="compare" className="cv-auto scroll-mt-32 py-20 sm:py-28">
+    <section id="compare" className="scroll-mt-32 py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} />
         </Reveal>
 
-        {/* Phones: one card per row, our answer first. No sideways scrolling. */}
+        {/* Phones: one card per row, our answer last and highlighted. No sideways scrolling. */}
         <div className="mt-10 grid gap-2.5 md:hidden">
           {c.rows.map((row, ri) => (
             <Reveal key={row.label} delay={Math.min(ri, 4) * 45}>
@@ -60,19 +60,26 @@ export function Compare() {
           ))}
         </div>
 
-        {/* Tablet and up: the table. */}
+        {/* Tablet and up: the table. The "Firstform" column is one continuous
+            dark ribbon — its row rules are white-on-dark, so nothing cuts it. */}
         <Reveal delay={120} dir="scale" className="mt-14 hidden md:block">
-          <div className="overflow-hidden rounded-[28px] border border-ink-900/8 bg-white shadow-soft">
-            <table className="w-full border-collapse text-left">
+          <div className="overflow-hidden rounded-[28px] bg-white ring-1 ring-ink-900/8 shadow-soft">
+            <table className="w-full table-fixed border-separate border-spacing-0">
+              <colgroup>
+                <col className="w-[34%]" />
+                <col className="w-[24%]" />
+                <col className="w-[21%]" />
+                <col className="w-[21%]" />
+              </colgroup>
               <thead>
-                <tr className="border-b border-ink-100">
+                <tr>
                   <th scope="col" className="px-6 py-5" />
                   {c.cols.map((col, i) => (
                     <th
                       key={col}
                       scope="col"
                       className={cn(
-                        "px-5 py-5 text-center text-[13px] font-semibold tracking-[0.12em] uppercase",
+                        "px-4 py-5 text-center text-[12px] font-semibold tracking-[0.1em] uppercase",
                         i === 0 ? "bg-ink-950 text-white" : "text-ink-500",
                       )}
                     >
@@ -82,14 +89,25 @@ export function Compare() {
                 </tr>
               </thead>
               <tbody>
-                {c.rows.map((row, ri) => (
-                  <tr key={row.label} className={cn(ri !== c.rows.length - 1 && "border-b border-ink-100")}>
-                    <th scope="row" className="px-6 py-5 text-[15px] font-medium text-ink-950">
+                {c.rows.map((row) => (
+                  <tr key={row.label}>
+                    <th
+                      scope="row"
+                      className="border-t border-ink-100 px-6 py-4 text-left text-[14.5px] font-medium text-ink-950"
+                    >
                       {row.label}
                     </th>
-                    {row.values.map((v, vi) => (
-                      <td key={vi} className={cn("px-5 py-5 text-center", vi === 0 ? "bg-ink-950" : undefined)}>
-                        <Value value={v} ours={vi === 0} />
+                    {row.values.map((value, vi) => (
+                      <td
+                        key={vi}
+                        className={cn(
+                          "px-4 py-4 text-center",
+                          vi === 0
+                            ? "border-t border-white/10 bg-ink-950"
+                            : "border-t border-ink-100 bg-white",
+                        )}
+                      >
+                        <Value value={value} ours={vi === 0} />
                       </td>
                     ))}
                   </tr>
