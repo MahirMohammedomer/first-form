@@ -31,23 +31,30 @@ export function Compare() {
           <SectionHeader eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} />
         </Reveal>
 
-        {/* Phones: one card per row, our answer last and highlighted. No sideways scrolling. */}
+        {/* Phones: the same three options, one card per row, so nothing is
+            dropped just because the screen is narrow. Our answer stays last and
+            highlighted, like the last column of the table. */}
         <div className="mt-10 grid gap-2.5 md:hidden">
           {c.rows.map((row, ri) => (
             <Reveal key={row.label} delay={Math.min(ri, 4) * 45}>
-              <div className="rounded-2xl border border-ink-900/8 bg-white px-4 py-3.5 shadow-soft">
+              <div className="rounded-2xl border border-ink-900/8 bg-white p-4 shadow-soft">
                 <p className="text-[13.5px] font-semibold text-ink-950">{row.label}</p>
-                <div className="mt-2.5 space-y-1.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="pt-0.5 text-[10.5px] font-semibold tracking-[0.1em] text-ink-300 uppercase">
-                      {c.cols[1]}
-                    </span>
-                    <span className="text-right">
-                      <Value value={row.values[1] ?? "—"} ours={false} />
-                    </span>
-                  </div>
-                  <div className="flex items-start justify-between gap-3 rounded-xl bg-ink-950 px-3 py-2">
-                    <span className="pt-0.5 text-[10.5px] font-semibold tracking-[0.1em] text-white/55 uppercase">
+                <div className="mt-3 space-y-1.5">
+                  {c.cols.slice(1).map((_, index) => {
+                    const column = index + 1;
+                    return (
+                      <div key={column} className="flex items-start justify-between gap-3 px-1">
+                        <span className="pt-0.5 text-[10.5px] font-semibold tracking-[0.08em] text-ink-300 uppercase">
+                          {c.cols[column]}
+                        </span>
+                        <span className="text-right">
+                          <Value value={row.values[column] ?? "—"} ours={false} />
+                        </span>
+                      </div>
+                    );
+                  })}
+                  <div className="flex items-start justify-between gap-3 rounded-xl bg-ink-950 px-3 py-2.5">
+                    <span className="pt-0.5 text-[10.5px] font-semibold tracking-[0.08em] text-white/55 uppercase">
                       {c.cols[0]}
                     </span>
                     <span className="text-right">
@@ -60,60 +67,63 @@ export function Compare() {
           ))}
         </div>
 
-        {/* Tablet and up: the table. The "Firstform" column is one continuous
-            dark ribbon — its row rules are white-on-dark, so nothing cuts it. */}
+        {/* Tablet and up: the table, on one continuous dark column. It keeps a
+            minimum width and scrolls inside its frame rather than squeezing the
+            cells into unreadable slivers. */}
         <Reveal delay={120} dir="scale" className="mt-14 hidden md:block">
           <div className="overflow-hidden rounded-[28px] bg-white ring-1 ring-ink-900/8 shadow-soft">
-            <table className="w-full table-fixed border-separate border-spacing-0">
-              <colgroup>
-                <col className="w-[34%]" />
-                <col className="w-[24%]" />
-                <col className="w-[21%]" />
-                <col className="w-[21%]" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th scope="col" className="px-6 py-5" />
-                  {c.cols.map((col, i) => (
-                    <th
-                      key={col}
-                      scope="col"
-                      className={cn(
-                        "px-4 py-5 text-center text-[12px] font-semibold tracking-[0.1em] uppercase",
-                        i === 0 ? "bg-ink-950 text-white" : "text-ink-500",
-                      )}
-                    >
-                      {col}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {c.rows.map((row) => (
-                  <tr key={row.label}>
-                    <th
-                      scope="row"
-                      className="border-t border-ink-100 px-6 py-4 text-left text-[14.5px] font-medium text-ink-950"
-                    >
-                      {row.label}
-                    </th>
-                    {row.values.map((value, vi) => (
-                      <td
-                        key={vi}
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] border-separate border-spacing-0">
+                <colgroup>
+                  <col className="w-[32%]" />
+                  <col className="w-[24%]" />
+                  <col className="w-[22%]" />
+                  <col className="w-[22%]" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col" className="px-6 py-5" />
+                    {c.cols.map((col, i) => (
+                      <th
+                        key={col}
+                        scope="col"
                         className={cn(
-                          "px-4 py-4 text-center",
-                          vi === 0
-                            ? "border-t border-white/10 bg-ink-950"
-                            : "border-t border-ink-100 bg-white",
+                          "px-4 py-5 text-center text-[12px] font-semibold tracking-[0.1em] uppercase",
+                          i === 0 ? "bg-ink-950 text-white" : "text-ink-500",
                         )}
                       >
-                        <Value value={value} ours={vi === 0} />
-                      </td>
+                        {col}
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {c.rows.map((row) => (
+                    <tr key={row.label}>
+                      <th
+                        scope="row"
+                        className="border-t border-ink-100 px-6 py-4 text-left text-[14.5px] font-medium text-ink-950"
+                      >
+                        {row.label}
+                      </th>
+                      {row.values.map((value, vi) => (
+                        <td
+                          key={vi}
+                          className={cn(
+                            "px-4 py-4 text-center",
+                            vi === 0
+                              ? "border-t border-white/10 bg-ink-950"
+                              : "border-t border-ink-100 bg-white",
+                          )}
+                        >
+                          <Value value={value} ours={vi === 0} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </Reveal>
       </div>

@@ -183,7 +183,7 @@ export function Pricing() {
                     "relative flex h-full flex-col rounded-[28px] p-7 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:p-8",
                     popular
                       ? "bg-ink-950 text-white shadow-lift ring-1 ring-ink-950 hover:-translate-y-1.5"
-                      : "border border-ink-900/8 bg-white text-ink-950 hover:-translate-y-1.5 hover:shadow-lift",
+                      : "border border-ink-900/8 bg-white text-ink-950 shadow-soft hover:-translate-y-1.5 hover:shadow-lift",
                   )}
                 >
                   <div className="absolute -top-3.5 left-7 flex gap-2">
@@ -214,7 +214,7 @@ export function Pricing() {
                         {discounted !== null ? fmtETB(discounted) : plan.price}
                       </span>
                       {plan.currency && <span className="text-lg font-medium opacity-60">{plan.currency}</span>}
-                      {!custom && <span className="w-full text-[13px] opacity-50 sm:w-auto">· {t.pricing.perProject}</span>}
+                      {!custom && <span className="text-[13px] opacity-50">· {t.pricing.perProject}</span>}
                     </div>
                     {saved > 0 && (
                       <span className={cn("mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold", popular ? "bg-emerald-400/15 text-emerald-300" : "bg-emerald-50 text-emerald-700")}>
