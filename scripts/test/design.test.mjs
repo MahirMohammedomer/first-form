@@ -123,6 +123,17 @@ const features = readFileSync("src/components/Features.tsx", "utf8");
 check("feature cards are a parallax layer of their own", /useParallax<HTMLDivElement>\(CARD_DRIFT/.test(features));
 check("the card rail leaves room for the drift so nothing is clipped", /edge-rail[\s\S]{0,400}py-9/.test(features));
 check("the artwork bleed is wider than the drift", /inset-\[-14%\]/.test(features));
+
+/* ------------------------------- pricing + comparison stay swipeable on phones */
+const pricing = readFileSync("src/components/Pricing.tsx", "utf8");
+const compare = readFileSync("src/components/Compare.tsx", "utf8");
+check(
+  "pricing plans swipe sideways on phones",
+  /-mx-5 flex snap-x snap-mandatory[\s\S]{0,200}sm:grid sm:grid-cols-2/.test(pricing),
+);
+check("comparison is one table that scrolls sideways, not stacked cards", /min-w-\[600px\]/.test(compare) && /overflow-x-auto/.test(compare));
+check("the comparison keeps our column pinned while it scrolls", /sticky left-0/.test(compare));
+check("no comparison layout is hidden on phones", !/md:hidden[\s\S]{0,80}c\.rows/.test(compare));
 check("lite mode disables blur and parallax", /\[data-perf="lite"\][\s\S]*backdrop-filter:\s*none/.test(css));
 
 /* --------------------------------------- admin route is not guessable */
