@@ -7,6 +7,7 @@ import { SectionHeader } from "./ui";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Smartphone } from "./Icons";
 import { cn } from "../utils/cn";
 import { useParallax } from "../lib/parallax";
+import { useLiveShot } from "../lib/liveShot";
 
 /** Shown only if the picture itself cannot be decoded. */
 function Fallback({ name, host }: { name: string; host: string }) {
@@ -22,9 +23,13 @@ function Fallback({ name, host }: { name: string; host: string }) {
 }
 
 /**
- * The project picture. A screenshot uploaded in the dashboard wins; otherwise
- * we serve the compressed WebP in `public/shots` — our own file, our own CDN,
- * no third-party capture service in the critical path.
+ * The project picture.
+ *
+ * Three layers, best first: a screenshot the owner uploaded in the dashboard,
+ * then the live capture of the site taken right now, then the compressed WebP
+ * poster that is already on disk. The poster paints on the first frame so the
+ * carousel never looks empty, and the live capture fades over it once the
+ * capture service answers.
  */
 function ProjectShot({
   project,
@@ -32,17 +37,18 @@ function ProjectShot({
   name,
   host,
 }: {
-  project: { id: string; image_url?: string; accent: string };
+  project: { id: string; url: string; image_url?: string; accent: string };
   alt: string;
   name: string;
   host: string;
 }) {
-  const [failed, setFailed] = useState(false);
   const uploaded = project.image_url?.trim();
+  const [posterFailed, setPosterFailed] = useState(false);
+  const { src: liveSrc, status, onLoad, onError } = useLiveShot(project.url, 600);
 
   return (
     <div className={cn("relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-br", project.accent)}>
-      {failed ? (
+      {posterFailed ? (
         <Fallback name={name} host={host} />
       ) : (
         <img
@@ -52,8 +58,26 @@ function ProjectShot({
           decoding="async"
           width={720}
           height={900}
-          onError={() => setFailed(true)}
+          onError={() => setPosterFailed(true)}
           className="absolute inset-0 h-full w-full object-cover object-top"
+        />
+      )}
+
+      {!uploaded && liveSrc && status !== "failed" && (
+        <img
+          src={liveSrc}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={onLoad}
+          onError={onError}
+          data-live-shot
+          className={cn(
+            "absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-700",
+            status === "ready" ? "opacity-100" : "opacity-0",
+          )}
         />
       )}
     </div>

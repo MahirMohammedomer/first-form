@@ -16,6 +16,12 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
 
+    <!-- Live captures of the client sites (mshots, then thum.io). Warming the
+         connection keeps the screenshot off the critical path. -->
+    <link rel="preconnect" href="https://s0.wp.com" />
+    <link rel="dns-prefetch" href="https://s0.wp.com" />
+    <link rel="preconnect" href="https://image.thum.io" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Fonts load after the first paint: a third-party stylesheet must never

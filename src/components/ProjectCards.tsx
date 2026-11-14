@@ -5,6 +5,54 @@ import { withLang } from "../lib/routes";
 import { useSite } from "../lib/useSite";
 import { Reveal } from "./Reveal";
 import { ArrowUpRight, Smartphone } from "./Icons";
+import { useLiveShot } from "../lib/liveShot";
+import { cn } from "../utils/cn";
+
+/**
+ * The card picture: the poster on disk paints instantly, the live capture of
+ * the site fades in over it as soon as the capture service answers.
+ */
+function CardThumb({
+  project,
+  alt,
+}: {
+  project: { id: string; url: string; image_url?: string };
+  alt: string;
+}) {
+  const uploaded = project.image_url?.trim();
+  const { src, status, onLoad, onError } = useLiveShot(project.url, 640);
+
+  return (
+    <>
+      <img
+        src={uploaded || `/shots/${project.id}-card.webp`}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        width={640}
+        height={400}
+        className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+      />
+      {!uploaded && src && status !== "failed" && (
+        <img
+          src={src}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={onLoad}
+          onError={onError}
+          data-live-shot
+          className={cn(
+            "absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-700 group-hover:scale-[1.03]",
+            status === "ready" ? "opacity-100" : "opacity-0",
+          )}
+        />
+      )}
+    </>
+  );
+}
 
 /** Real projects from the CMS, as cards that link out to the live site. */
 export function ProjectCards({ limit = 6, exclude }: { limit?: number; exclude?: string }) {
@@ -43,15 +91,7 @@ export function ProjectCards({ limit = 6, exclude }: { limit?: number; exclude?:
                 className="relative block aspect-[16/10] overflow-hidden bg-[#eef1e7]"
                 aria-label={`${name} — ${host}`}
               >
-                <img
-                  src={project.image_url || `/shots/${project.id}-card.webp`}
-                  alt={`${name} ${lang === "am" ? "ድረ-ገጽ" : "website"}`}
-                  loading="lazy"
-                  decoding="async"
-                  width={640}
-                  height={400}
-                  className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                />
+                <CardThumb project={project} alt={`${name} ${lang === "am" ? "ድረ-ገጽ" : "website"}`} />
                 <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink-800 backdrop-blur">
                   {lang === "am" ? "በስራ ላይ" : "Live"}
                 </span>
