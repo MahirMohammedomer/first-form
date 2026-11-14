@@ -32,6 +32,21 @@ export const PhoneIcon = (props: P) => (
   </svg>
 );
 
+export const Cart = (props: P) => (
+  <svg {...base(props)}>
+    <circle cx="9" cy="20" r="1.4" />
+    <circle cx="18" cy="20" r="1.4" />
+    <path d="M2 3h2.2l2.4 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.55L21 7H6" />
+  </svg>
+);
+
+export const Calendar = (props: P) => (
+  <svg {...base(props)}>
+    <rect x="3" y="4.5" width="18" height="16" rx="3" />
+    <path d="M8 2.5v4M16 2.5v4M3 10h18M8 14h3M8 17.5h6" />
+  </svg>
+);
+
 export const ArrowRight = (props: P) => (
   <svg {...base(props)}>
     <path d="M5 12h14" />

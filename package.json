@@ -17,6 +17,7 @@
     "test:design": "node scripts/test/design.test.mjs",
     "build:vite": "vite build",
     "og": "node scripts/make-og.mjs",
+    "shots": "node scripts/make-shots.mjs",
     "test:seo": "node scripts/test/seo.test.mjs"
   },
   "dependencies": {

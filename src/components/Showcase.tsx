@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSite } from "../lib/useSite";
 import { fill } from "../lib/links";
 import { localized } from "../lib/cms";
@@ -8,109 +8,54 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Smartphone } from "./Icons";
 import { cn } from "../utils/cn";
 import { useParallax } from "../lib/parallax";
 
-/* Live screenshots, with a lightweight fallback if the capture service fails. */
-const mshots = (url: string, bust: number) =>
-  `https://s0.wp.com/mshots/v1/${encodeURIComponent(url)}?w=600&vpw=1280&vph=900${bust ? `&r=${bust}` : ""}`;
-
-const thum = (url: string) => `https://image.thum.io/get/width/600/crop/740/noanimate/${url}`;
-
-function useLiveShot(url: string) {
-  const sources = [(b: number) => mshots(url, b), () => thum(url)];
-  const [srcIdx, setSrcIdx] = useState(0);
-  const [bust, setBust] = useState(0);
-  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
-  const retries = useRef(0);
-  const timer = useRef<number | null>(null);
-
-  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
-
-  const src = srcIdx < sources.length ? sources[srcIdx](bust) : null;
-
-  const onLoad = (e: SyntheticEvent<HTMLImageElement>) => {
-    const img = e.currentTarget;
-    if (srcIdx === 0 && img.naturalWidth < 520 && retries.current < 3) {
-      retries.current += 1;
-      timer.current = window.setTimeout(() => setBust(Date.now()), 2600);
-      return;
-    }
-    if (img.naturalWidth < 200) {
-      onError();
-      return;
-    }
-    setStatus("ready");
-  };
-
-  const onError = () => {
-    if (srcIdx + 1 < sources.length) {
-      setSrcIdx((i) => i + 1);
-      setStatus("loading");
-    } else {
-      setStatus("failed");
-    }
-  };
-
-  return { src, status, onLoad, onError };
-}
-
+/** Shown only if the picture itself cannot be decoded. */
 function Fallback({ name, host }: { name: string; host: string }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
       <span className="grid h-14 w-14 place-items-center rounded-2xl bg-ink-950 text-xl font-semibold text-white shadow-lift">
         {name.charAt(0)}
       </span>
-      <p className="text-lg font-semibold tracking-tight text-ink-900">{name}</p>
-      <p className="text-[13px] text-ink-500">{host}</p>
+      <span className="text-lg font-semibold tracking-tight text-ink-900">{name}</span>
+      <span className="text-[13px] text-ink-500">{host}</span>
     </div>
   );
 }
 
-/** A screenshot uploaded by the owner in the dashboard. */
-function UploadedShot({ image, name, host, alt, accent }: { image: string; name: string; host: string; alt: string; accent: string }) {
+/**
+ * The project picture. A screenshot uploaded in the dashboard wins; otherwise
+ * we serve the compressed WebP in `public/shots` — our own file, our own CDN,
+ * no third-party capture service in the critical path.
+ */
+function ProjectShot({
+  project,
+  alt,
+  name,
+  host,
+}: {
+  project: { id: string; image_url?: string; accent: string };
+  alt: string;
+  name: string;
+  host: string;
+}) {
   const [failed, setFailed] = useState(false);
+  const uploaded = project.image_url?.trim();
+
   return (
-    <div className={cn("relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-br", accent)}>
+    <div className={cn("relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-br", project.accent)}>
       {failed ? (
         <Fallback name={name} host={host} />
       ) : (
         <img
-          src={image}
+          src={uploaded || `/shots/${project.id}-tall.webp`}
           alt={alt}
           loading="lazy"
           decoding="async"
+          width={720}
+          height={900}
           onError={() => setFailed(true)}
           className="absolute inset-0 h-full w-full object-cover object-top"
         />
       )}
-    </div>
-  );
-}
-
-/** The automatic live capture of the project's own URL. */
-function LiveShot({ url, name, alt, accent }: { url: string; name: string; alt: string; accent: string }) {
-  const { src, status, onLoad, onError } = useLiveShot(url);
-  const host = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
-
-  return (
-    <div className={cn("relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-br", accent)}>
-      {status === "loading" && <div className="shimmer absolute inset-0" aria-hidden />}
-      {src && status !== "failed" && (
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          width={900}
-          height={1125}
-          onLoad={onLoad}
-          onError={onError}
-          className={cn(
-            "absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-700",
-            status === "ready" ? "opacity-100" : "opacity-0",
-          )}
-        />
-      )}
-      {status === "failed" && <Fallback name={name} host={host} />}
     </div>
   );
 }
@@ -239,11 +184,7 @@ export function Showcase() {
                       "hover:z-30 hover:rotate-0 hover:-translate-y-1 hover:shadow-lift",
                     )}
                   >
-                    {p.image_url ? (
-                      <UploadedShot image={p.image_url} name={name} host={host} alt={shotAlt} accent={p.accent} />
-                    ) : (
-                      <LiveShot url={p.url} name={name} alt={shotAlt} accent={p.accent} />
-                    )}
+                    <ProjectShot project={p} alt={shotAlt} name={name} host={host} />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/20 to-transparent" aria-hidden />
 
                     <div className="absolute top-4 right-4">

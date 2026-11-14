@@ -14,7 +14,11 @@ const env = (import.meta as ImportMeta & { env?: Record<string, string | undefin
 
 export const SITE = {
   origin: (env.VITE_SITE_URL || "https://firstform.pro.et").replace(/\/$/, ""),
-  name: "Firstform",
+  name: "Firstform Web Design",
+  /** Shorter mark used in the interface. */
+  shortName: "Firstform",
+  /** The names Google may use for the site name in a result. */
+  alternateName: ["Firstform", "First Form", "Firstform Ethiopia", "Firstform Web"],
   phone: "+251953850002",
   whatsapp: "https://wa.me/251953850002",
   telegram: "https://t.me/mahir_7219",
@@ -52,7 +56,9 @@ export function organizationNode() {
     "@type": "Organization",
     "@id": `${SITE.origin}/#org`,
     name: SITE.name,
+    alternateName: SITE.alternateName,
     url: `${SITE.origin}/`,
+    slogan: "Websites, software and apps for Ethiopian businesses.",
     logo: `${SITE.origin}${SITE.logo}`,
     image: `${SITE.origin}${SITE.ogImage}`,
     email: SITE.email,
@@ -120,6 +126,7 @@ export function websiteNode(lang: Lang) {
     "@id": `${SITE.origin}/#website`,
     url: `${SITE.origin}${withLang("/", lang)}`,
     name: SITE.name,
+    alternateName: SITE.alternateName,
     inLanguage: ["en", "am"],
     publisher: { "@id": `${SITE.origin}/#org` },
   };
@@ -421,6 +428,7 @@ export function seoTags(seo: PageSeo): TagSpec[] {
     { tag: "link", attrs: { rel: "alternate", hreflang: "x-default", href: `${SITE.origin}${withLang(seo.path, "en")}` } },
     { tag: "meta", attrs: { property: "og:type", content: seo.ogType ?? "website" } },
     { tag: "meta", attrs: { property: "og:site_name", content: SITE.name } },
+    { tag: "meta", attrs: { name: "application-name", content: SITE.name } },
     { tag: "meta", attrs: { property: "og:url", content: url } },
     { tag: "meta", attrs: { property: "og:title", content: seo.title } },
     { tag: "meta", attrs: { property: "og:description", content: seo.description } },

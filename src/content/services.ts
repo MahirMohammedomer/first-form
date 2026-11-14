@@ -2,7 +2,7 @@ import type { Lang } from "../i18n";
 import type { ServiceId } from "../lib/routes";
 
 /**
- * Copy for the five service pages. Kept out of `i18n.ts` because these are long
+ * Copy for the service pages. Kept out of `i18n.ts` because these are long
  * SEO pages rather than UI strings: each one is written once, in both
  * languages, and rendered by the same template.
  */
@@ -36,7 +36,7 @@ export interface ServiceCopy {
   faqs: ServiceFaq[];
   cta: { title: string; body: string };
   art: number;
-  icon: "globe" | "code" | "cms" | "school" | "app";
+  icon: "globe" | "code" | "cms" | "school" | "app" | "cart" | "calendar";
   related: ServiceId[];
 }
 
@@ -490,6 +490,178 @@ const en: Record<ServiceId, ServiceCopy> = {
     icon: "app",
     related: ["custom-software", "cms", "business-websites"],
   },
+  "ecommerce-websites": {
+    id: "ecommerce-websites",
+    name: "E-commerce websites",
+    summary: "An online shop that takes orders and payments the way your customers already buy — on their phone.",
+    eyebrow: "Service · E-commerce",
+    h1: "E-commerce website development in Ethiopia",
+    intro:
+      "A shop that never closes: your products, your prices, your delivery areas, and a checkout that works on a mid-range Android phone with a slow connection. We build the storefront and the back office that runs it — orders, stock, delivery notes and daily sales.",
+    metaTitle: "E-commerce Website Development in Ethiopia — Online Shop | Firstform",
+    metaDescription:
+      "We build online shops for Ethiopian businesses: product catalog, cart, Telebirr & Chapa payments, delivery zones, order dashboard and bilingual pages. Fixed price, live in weeks.",
+    keywords: [
+      "ecommerce website Ethiopia",
+      "online shop Ethiopia",
+      "sell online Addis Ababa",
+      "Telebirr payment website",
+      "Chapa payment integration",
+      "online store developer Ethiopia",
+    ],
+    highlights: [
+      {
+        title: "A checkout built for here",
+        body: "Telebirr and Chapa, cash on delivery, or a bank transfer with the reference written down — whichever your customers actually use. The order still reaches you if they close the app halfway.",
+      },
+      {
+        title: "Stock you can trust",
+        body: "Every product has a price, photos and a quantity. When something sells out it leaves the catalogue instead of becoming an apology on the phone.",
+      },
+      {
+        title: "Orders in one place",
+        body: "New orders land in a private dashboard — not scattered across WhatsApp screenshots. Mark them packed, delivered or cancelled, and see what the day earned.",
+      },
+    ],
+    includes: [
+      "Product catalogue with categories, sizes and photos",
+      "Cart, checkout and order confirmation on WhatsApp",
+      "Telebirr, Chapa or cash-on-delivery payment flow",
+      "Delivery zones and fees set by you",
+      "Private order dashboard with status tracking",
+      "Bilingual Amharic and English shop pages",
+      "SEO setup: product titles, descriptions, sitemap",
+      "Training call so your team can add products",
+    ],
+    sections: [
+      {
+        title: "Why an online shop, and why now",
+        body: "Your customers already scroll through shops on Instagram and Telegram, then send a message asking for the price, the size and whether it is in stock. Every one of those messages costs you time, and some of them never get answered. A shop turns that conversation into a list you can work through: real products, real prices, real orders — and the same catalogue showing up when someone searches for what you sell.",
+        bullets: [
+          "Orders arrive with the phone number and address already written",
+          "Your catalogue is indexable, so people find the product on Google",
+          "Stock and prices update once, everywhere",
+        ],
+      },
+      {
+        title: "How we build it",
+        body: "We start with your ten best-selling products, not your whole warehouse. The first version is a working shop you can open on your phone and click through: add to cart, choose delivery, see the confirmation. Once the flow is right we load the rest of the catalogue, connect payments, and set up the dashboard your team will use every day. Most shops go live within two to four weeks.",
+        bullets: [
+          "Fast pages: compressed images, no bloated plugins",
+          "Works on 3G and on a 5,000-birr phone",
+          "You keep the catalogue, the domain and the customer list",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Can I take payments online in Ethiopia?",
+        a: "Yes. We connect Telebirr, Chapa or a bank-transfer flow, depending on what your business can open. Many shops start with cash on delivery plus a transfer option and add a gateway later — the dashboard handles both.",
+      },
+      {
+        q: "How many products can the shop hold?",
+        a: "There is no hard limit. We load your first catalogue (often 20–200 products) and train your team to add the rest. Photos are compressed automatically so the shop stays fast as it grows.",
+      },
+      {
+        q: "Do I need a delivery team?",
+        a: "You need a way to deliver, not a fleet. We set delivery zones and fees, print or share the address, and the dashboard tracks which orders are out and which are done.",
+      },
+    ],
+    cta: {
+      title: "Thinking about selling online?",
+      body: "Send us three products you would sell first. We will tell you what the shop needs, what it costs, and what we would launch with.",
+    },
+    art: 5,
+    icon: "cart",
+    related: ["business-websites", "custom-software", "cms"],
+  },
+
+  "booking-systems": {
+    id: "booking-systems",
+    name: "Booking systems",
+    summary: "Appointments and reservations your customers book themselves — no phone calls at nine at night.",
+    eyebrow: "Service · Booking",
+    h1: "Booking and reservation systems for Ethiopian businesses",
+    intro:
+      "A booking system replaces the notebook at the front desk: your real availability, a link customers can open, automatic confirmations, and a reminder before the appointment. Built for clinics, salons, guest houses, restaurants, tutors and anyone who sells time.",
+    metaTitle: "Booking System Development in Ethiopia — Appointments & Reservations | Firstform",
+    metaDescription:
+      "Custom booking systems for Ethiopian clinics, salons, hotels, restaurants and tutors: live availability, WhatsApp confirmations, reminders, deposits and a staff dashboard.",
+    keywords: [
+      "booking system Ethiopia",
+      "appointment booking website Addis Ababa",
+      "hotel booking system Ethiopia",
+      "clinic appointment system",
+      "restaurant reservation system",
+      "salon booking app",
+    ],
+    highlights: [
+      {
+        title: "Real availability, not a form",
+        body: "The calendar knows your opening hours, your staff and your service lengths. A slot that is taken disappears, so you stop double-booking and stop telling people to call back.",
+      },
+      {
+        title: "Confirmations on WhatsApp",
+        body: "The customer gets the time, the address and what to bring, then a reminder the day before. No-shows drop sharply when the reminder is automatic.",
+      },
+      {
+        title: "The front desk sees one screen",
+        body: "Today's list, who is coming, who paid a deposit, who cancelled. Staff check people in with one tap — on a phone if there is no computer.",
+      },
+    ],
+    includes: [
+      "Public booking page with live availability",
+      "Services, staff, durations and buffers",
+      "Automated confirmation and reminder messages",
+      "Deposits or full prepayment, optional",
+      "Staff calendar and check-in screen",
+      "Daily and weekly reports you can export",
+      "Amharic and English customer pages",
+      "Works on the phone at the front desk",
+    ],
+    sections: [
+      {
+        title: "The cost of a paper appointment book",
+        body: "A paper book works until two staff write in it at once. Then appointments collide, someone is told to come at a time that is already full, and the customer who travelled across Addis is the one who pays for it. A booking system is the same book, kept in one place, that you can read from anywhere — and that answers the customer at 9pm without waking anyone up.",
+        bullets: [
+          "Fewer no-shows, because reminders are automatic",
+          "Fewer phone calls, because the answer is a link",
+          "A record of who booked, who came and who paid",
+        ],
+      },
+      {
+        title: "Built around your day, not a template",
+        body: "Some businesses sell 30-minute slots, some sell whole days, some need a deposit before the slot is held. We map your real flow first — walk-ins, waits, cancellations, repeat customers — and then build the calendar to match it. If your team already uses WhatsApp to confirm, the system sends the message for them.",
+        bullets: [
+          "Custom rules: deposit, cancellation window, buffer time",
+          "Staff logins so each person sees their own day",
+          "Reporting that shows your busiest hours and services",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Can customers book without an app?",
+        a: "Yes. The booking page is a normal web page — they open the link, pick a time, and get a confirmation. No download, no account, no app store.",
+      },
+      {
+        q: "Does it work for a hotel or guest house?",
+        a: "Yes. For rooms we add date ranges, room types, nightly rates and an availability calendar; for restaurants it is table and time slot instead of staff and service.",
+      },
+      {
+        q: "What happens to bookings made by phone?",
+        a: "Staff add them to the same calendar in a few taps, so the online page and the front desk never disagree.",
+      },
+    ],
+    cta: {
+      title: "Want fewer phone calls and fewer no-shows?",
+      body: "Tell us how bookings work today. We will map the flow and show you the screen your front desk would use.",
+    },
+    art: 6,
+    icon: "calendar",
+    related: ["custom-software", "mobile-apps", "business-websites"],
+  },
+
 };
 
 const am: Record<ServiceId, ServiceCopy> = {
@@ -900,6 +1072,164 @@ const am: Record<ServiceId, ServiceCopy> = {
     icon: "app",
     related: ["custom-software", "cms", "business-websites"],
   },
+  "ecommerce-websites": {
+    id: "ecommerce-websites",
+    name: "የኢ-ኮሜርስ ድረ-ገጾች",
+    summary: "ደንበኞችዎ በስልካቸው እንደሚገዙት መንገድ ትዕዛዝና ክፍያ የሚቀበል የመስመር ላይ ሱቅ።",
+    eyebrow: "አገልግሎት · ኢ-ኮሜርስ",
+    h1: "በኢትዮጵያ የኢ-ኮሜርስ ድረ-ገጽ ግንባታ",
+    intro:
+      "ፈጽሞ የማይዘጋ ሱቅ፦ ምርቶችዎ፣ ዋጋዎችዎ፣ የማድረሻ አካባቢዎችዎ እና በመካከለኛ የAndroid ስልክ ላይ በዝቅተኛ ግንኙነትም የሚሠራ የክፍያ ሂደት። ሱቁንም ሆነ የሚያስተዳድረውን ዳሽቦርድ እኛ እንሠራለን — ትዕዛዞች፣ ክምችት፣ የማድረሻ ወረቀቶችና የቀን ሽያጭ።",
+    metaTitle: "የኢ-ኮሜርስ ድረ-ገጽ ግንባታ በኢትዮጵያ — የመስመር ላይ ሱቅ | Firstform",
+    metaDescription:
+      "ለኢትዮጵያ ንግዶች የመስመር ላይ ሱቅ እንሠራለን፦ የምርት ዝርዝር፣ ጋሪ፣ የቴሌብርና የChapa ክፍያ፣ የማድረሻ አካባቢ፣ የትዕዛዝ ዳሽቦርድና በሁለት ቋንቋ ገጾች።",
+    keywords: ["የመስመር ላይ ሱቅ", "ኢ-ኮሜርስ ኢትዮጵያ", "የቴሌብር ክፍያ ድረ-ገጽ"],
+    highlights: [
+      {
+        title: "ለእዚህ የተሠራ የክፍያ ሂደት",
+        body: "ቴሌብር፣ Chapa፣ በማድረሻ ጊዜ ክፍያ ወይም የባንክ ዝውውር — ደንበኞችዎ በተግባር የሚጠቀሙበትን መንገድ። ደንበኛው አፑን በመንገድ ላይ ቢዘጋውም ትዕዛዙ ይደርስዎታል።",
+      },
+      {
+        title: "የሚታመን ክምችት",
+        body: "እያንዳንዱ ምርት ዋጋ፣ ፎቶና ብዛት አለው። አንድ ምርት ሲያልቅ ከዝርዝሩ ይወጣል፤ በስልክ ይቅርታ መንገር አያስፈልግም።",
+      },
+      {
+        title: "ትዕዛዞች በአንድ ቦታ",
+        body: "አዲስ ትዕዛዞች በግል ዳሽቦርድ ውስጥ ይገባሉ — በዋትስአፕ ቅጽበታዊ ምስሎች ተበትነው አይደለም። ተጠቅልሏል፣ ተደርሷል ወይም ተሰርዟል ብለው ያመልክቱ፤ የቀኑን ገቢም ይመልከቱ።",
+      },
+    ],
+    includes: [
+      "የምርት ዝርዝር ከምድብ፣ ከመጠንና ከፎቶ ጋር",
+      "ጋሪ፣ ክፍያና በዋትስአፕ የትዕዛዝ ማረጋገጫ",
+      "የቴሌብር፣ የChapa ወይም የማድረሻ ጊዜ ክፍያ ሂደት",
+      "በእርስዎ የሚወሰኑ የማድረሻ አካባቢዎችና ክፍያዎች",
+      "የትዕዛዝ ዳሽቦርድ ከሁኔታ ክትትል ጋር",
+      "በአማርኛና በእንግሊዝኛ የሱቅ ገጾች",
+      "የSEO ዝግጅት፦ የምርት ርዕሶች፣ መግለጫዎች፣ sitemap",
+      "ቡድንዎ ምርት እንዲጨምር የሥልጠና ጥሪ",
+    ],
+    sections: [
+      {
+        title: "ለምን የመስመር ላይ ሱቅ፣ ለምንስ አሁን",
+        body: "ደንበኞችዎ ቀድመው በInstagramና በቴሌግራም ሱቆችን ያስሱና ዋጋውን፣ መጠኑንና ክምችቱን እያለ መልእክት ይልካሉ። እያንዳንዱ መልእክት ጊዜዎን ይወስዳል፤ አንዳንዱም መልስ አያገኝም። ሱቅ ያንን ውይይት ማስኬድ ወደሚችሉት ዝርዝር ይቀይራል፦ እውነተኛ ምርቶች፣ እውነተኛ ዋጋዎች፣ እውነተኛ ትዕዛዞች — እና ሰው ሲፈልገው በGoogle ላይ የሚታየው ዝርዝር።",
+        bullets: [
+          "ትዕዛዞች ስልክ ቁጥርና አድራሻ አስቀድመው ተጽፈው ይመጣሉ",
+          "ዝርዝሩ በGoogle ላይ ይታያል፤ ሰዎች ምርቱን ያገኙታል",
+          "ክምችትና ዋጋ በአንድ ቦታ ተቀይረው በሁሉም ቦታ ይታያሉ",
+        ],
+      },
+      {
+        title: "እንዴት እንሠራዋለን",
+        body: "ከጠቅላላ መጋዘንዎ ሳይሆን ከምርጥ አሥር ምርቶችዎ እንጀምራለን። የመጀመሪያው ስሪት በስልክዎ ከፍተው የሚጫኑት ሥራ ላይ ያለ ሱቅ ነው፦ ወደ ጋሪ ጨምር፣ ማድረሻ ምረጥ፣ ማረጋገጫ ተመልከት። ሂደቱ ሲስተካከል ቀሪውን ዝርዝር እንጭናለን፣ ክፍያ እናገናኛለን፣ ቡድንዎ በየቀኑ የሚጠቀመውን ዳሽቦርድ እናዘጋጃለን። አብዛኞቹ ሱቆች በሁለት እስከ አራት ሳምንት ውስጥ ይከፈታሉ።",
+        bullets: [
+          "ፈጣን ገጾች፦ የተጨመቁ ምስሎች፣ ከባድ ተጨማሪ ፕላጊኖች የሉም",
+          "በ3G እና በ5,000 ብር ስልክ ላይ ይሠራል",
+          "ዝርዝሩ፣ ጎራውና የደንበኛ ዝርዝሩ የእርስዎ ናቸው",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "በኢትዮጵያ በመስመር ላይ ክፍያ መቀበል ይቻላል?",
+        a: "አዎ። እንደ ንግድዎ አቅም ቴሌብር፣ Chapa ወይም የባንክ ዝውውር እናገናኛለን። ብዙ ሱቆች በማድረሻ ጊዜ ክፍያና በዝውውር ይጀምራና በኋላ ጌትዌይ ይጨምራሉ፤ ዳሽቦርዱ ሁለቱንም ይይዛል።",
+      },
+      {
+        q: "ሱቁ ስንት ምርቶችን ማስተናገድ ይችላል?",
+        a: "ቋሚ ገደብ የለም። የመጀመሪያውን ዝርዝር (ብዙውን ጊዜ 20–200 ምርቶች) እንጭናለን፤ ቀሪውን ቡድንዎ እንዲጨምር እናሠለጥናለን። ፎቶዎች በራስ-ሰር ይጨመቃሉ፤ ሱቁ ሲያድግም ፈጣን ሆኖ ይቆያል።",
+      },
+      {
+        q: "የማድረሻ ቡድን ያስፈልገኛል?",
+        a: "የማድረሻ መንገድ ያስፈልግዎታል፣ መኪና ሰልፍ አይደለም። አካባቢዎችንና ክፍያዎችን እናዘጋጃለን፣ አድራሻውን እናሳያለን፣ ዳሽቦርዱም የወጡና የተጠናቀቁ ትዕዛዞችን ይከታተላል።",
+      },
+    ],
+    cta: {
+      title: "በመስመር ላይ መሸጥ ያስባሉ?",
+      body: "በመጀመሪያ የሚሸጧቸውን ሦስት ምርቶች ይላኩልን። ሱቁ ምን እንደሚፈልግ፣ ወጪውና በምን እንደምንጀምር እንነግርዎታለን።",
+    },
+    art: 5,
+    icon: "cart",
+    related: ["business-websites", "custom-software", "cms"],
+  },
+
+  "booking-systems": {
+    id: "booking-systems",
+    name: "የቦታ ማስያዣ ስርዓቶች",
+    summary: "ደንበኞች ራሳቸው የሚያስይዙት ቀጠሮና ማስያዣ — ሌሊቱ ዘጠኝ ሰዓት ስልክ መደወል የለም።",
+    eyebrow: "አገልግሎት · ማስያዣ",
+    h1: "ለኢትዮጵያ ንግዶች የቦታ ማስያዣ ስርዓቶች",
+    intro:
+      "የቦታ ማስያዣ ስርዓት በፊት ጠረጴዛው ላይ ያለውን ደብተር ይተካል፦ እውነተኛ ክፍት ሰዓቶችዎ፣ ደንበኞች ሊከፍቱት የሚችሉ አገናኝ፣ ራስ-ሰር ማረጋገጫና ከቀጠሮው በፊት ማስታወሻ። ለክሊኒኮች፣ ለሳሎኖች፣ ለእንግዳ ማረፊያዎች፣ ለምግብ ቤቶችና ለአስተማሪዎች የተሠራ።",
+    metaTitle: "የቦታ ማስያዣ ስርዓት ግንባታ በኢትዮጵያ — ቀጠሮና ማስያዣ | Firstform",
+    metaDescription:
+      "ለክሊኒኮች፣ ሳሎኖች፣ ሆቴሎች፣ ምግብ ቤቶችና አስተማሪዎች የቦታ ማስያዣ ስርዓት፦ ክፍት ሰዓት፣ የዋትስአፕ ማረጋገጫ፣ ማስታወሻ፣ ቅድሚያ ክፍያና የሠራተኛ ዳሽቦርድ።",
+    keywords: ["የቀጠሮ ስርዓት", "የቦታ ማስያዣ ድረ-ገጽ", "የሆቴል ማስያዣ ስርዓት"],
+    highlights: [
+      {
+        title: "የቅጽ ሳይሆን እውነተኛ ክፍት ሰዓት",
+        body: "የቀን መርሃግብሩ የመክፈቻ ሰዓትዎን፣ ሠራተኞችዎንና የአገልግሎት ቆይታዎን ያውቃል። የተያዘው ሰዓት ከዝርዝሩ ይጠፋል፤ በአንድ ጊዜ ሁለት ሰው አይያዝም።",
+      },
+      {
+        title: "በዋትስአፕ ማረጋገጫ",
+        body: "ደንበኛው ሰዓቱን፣ አድራሻውንና ምን መያዝ እንዳለበት ይቀበላል፤ ከአንድ ቀን በፊት ማስታወሻ ይደርሰዋል። ማስታወሻው ራስ-ሰር ሲሆን የማይመጡ ሰዎች በእጅጉ ይቀንሳሉ።",
+      },
+      {
+        title: "ፊት ጠረጴዛው አንድ ማያ ገጽ ብቻ",
+        body: "የዛሬ ዝርዝር፣ ማን እንደሚመጣ፣ ማን ቅድሚያ እንደከፈለና ማን እንደሰረዘ። ሠራተኞች በአንድ ንክኪ ያስመዘግባሉ — ኮምፒውተር ከሌለ በስልክ።",
+      },
+    ],
+    includes: [
+      "እውነተኛ ክፍት ሰዓት የሚያሳይ የሕዝብ ማስያዣ ገጽ",
+      "አገልግሎቶች፣ ሠራተኞች፣ ቆይታና የጊዜ ልዩነቶች",
+      "ራስ-ሰር ማረጋገጫና ማስታወሻ መልእክቶች",
+      "ቅድሚያ ክፍያ ወይም ሙሉ ቅድሚያ ክፍያ (አማራጭ)",
+      "የሠራተኛ ቀን መርሃግብርና የምዝገባ ማያ ገጽ",
+      "በየቀኑና በየሳምንቱ የሚወጡ ሪፖርቶች",
+      "በአማርኛና በእንግሊዝኛ የደንበኛ ገጾች",
+      "በፊት ጠረጴዛ ስልክ ላይ ይሠራል",
+    ],
+    sections: [
+      {
+        title: "የወረቀት ደብተር ዋጋ",
+        body: "የወረቀት ደብተር ሁለት ሠራተኞች በአንድ ጊዜ እስኪጽፉ ድረስ ይሠራል። ከዚያ ቀጠሮዎች ይጋጫሉ፣ አንድ ሰው አስቀድሞ የሞላ ሰዓት ይነገረዋል፣ እና መላውን አዲስ አበባ የተሻገረው ደንበኛ ይቀጣል። የቦታ ማስያዣ ስርዓት ያው ደብተር በአንድ ቦታ ተይዞ ከየትኛውም ቦታ የሚነበብ ነው — ሌሊቱ ዘጠኝ ሰዓት ማንንም ሳያስተኛ ደንበኛውን ይመልስለታል።",
+        bullets: [
+          "ማስታወሻ ራስ-ሰር ስለሆነ የማይመጡ ሰዎች ይቀንሳሉ",
+          "መልሱ አገናኝ ስለሆነ የስልክ ጥሪ ይቀንሳል",
+          "ማን እንደያዘ፣ ማን እንደመጣና ማን እንደከፈለ መዝገብ ይኖራል",
+        ],
+      },
+      {
+        title: "በቀንዎ ላይ የተመሠረተ፣ በአብነት ላይ ያልተመሠረተ",
+        body: "አንዳንድ ንግዶች የ30 ደቂቃ ክፍተት ይሸጣሉ፣ አንዳንዱ ሙሉ ቀን፣ ሌሎች ደግሞ ሰዓቱ ከመያዙ በፊት ቅድሚያ ክፍያ ይፈልጋሉ። በመጀመሪያ እውነተኛ ሂደትዎን እናርሳለን — ያለቀጠሮ የመጡ፣ መጠበቅ፣ መሰረዝ፣ ተደጋጋሚ ደንበኞች — ከዚያ የቀን መርሃግብሩን እንሠራለን። ቡድንዎ ለማረጋገጫ ዋትስአፕን የሚጠቀም ከሆነ፣ ስርዓቱ መልእክቱን ይልካል።",
+        bullets: [
+          "ብጁ ሕጎች፦ ቅድሚያ ክፍያ፣ የመሰረዝ ጊዜ፣ የጊዜ ልዩነት",
+          "የሠራተኛ መለያዎች፤ እያንዳንዱ የራሱን ቀን ያያል",
+          "የበዛባቸው ሰዓቶችና አገልግሎቶች የሚታዩበት ሪፖርት",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "ደንበኞች አፕ ሳይኖራቸው ማስያዝ ይችላሉ?",
+        a: "አዎ። የማስያዣ ገጹ የተለመደ ድረ-ገጽ ነው — አገናኙን ይከፍታሉ፣ ሰዓት ይመርጣሉ፣ ማረጋገጫ ይቀበላሉ። ማውረድ፣ መለያ መክፈት ወይም አፕ ስቶር አያስፈልግም።",
+      },
+      {
+        q: "ለሆቴል ወይም ለእንግዳ ማረፊያ ይሠራል?",
+        a: "አዎ። ለክፍሎች የቀን ክልል፣ የክፍል ዓይነት፣ የሌሊት ዋጋና የክፍት ሁኔታ መርሃግብር እንጨምራለን፤ ለምግብ ቤቶች ደግሞ ከሠራተኛና አገልግሎት ይልቅ ጠረጴዛና ሰዓት።",
+      },
+      {
+        q: "በስልክ የተደረጉ ቀጠሮዎችስ?",
+        a: "ሠራተኞች በጥቂት ንክኪዎች በዚያው መርሃግብር ውስጥ ያስገቡዋቸዋል፤ የመስመር ላይ ገጹና ፊት ጠረጴዛው አይጋጩም።",
+      },
+    ],
+    cta: {
+      title: "የስልክ ጥሪ እና የማይመጡ ሰዎች እንዲቀንሱ ይፈልጋሉ?",
+      body: "ዛሬ ማስያዣ እንዴት እንደሚሠራ ይንገሩን። ሂደቱን እናርሳለን፣ ፊት ጠረጴዛዎ የሚጠቀመውን ማያ ገጽ እናሳይዎታለን።",
+    },
+    art: 6,
+    icon: "calendar",
+    related: ["custom-software", "mobile-apps", "business-websites"],
+  },
+
 };
 
 export const SERVICES: Record<Lang, Record<ServiceId, ServiceCopy>> = { en, am };

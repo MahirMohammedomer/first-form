@@ -4,7 +4,7 @@ import { Link } from "../lib/router";
 import { SERVICES } from "../content/services";
 import { SERVICE_IDS, withLang, type ServiceId } from "../lib/routes";
 import { cn } from "../utils/cn";
-import { ArrowRight, Award, Globe, Pen, Settings, Smartphone } from "./Icons";
+import { ArrowRight, Award, Calendar, Cart, Globe, Pen, Settings, Smartphone } from "./Icons";
 import { Reveal } from "./Reveal";
 import { Eyebrow } from "./ui";
 
@@ -14,6 +14,8 @@ const ICONS = {
   cms: Settings,
   school: Award,
   app: Smartphone,
+  cart: Cart,
+  calendar: Calendar,
 };
 
 export function ServiceIcon({ id, className }: { id: ServiceId; className?: string }) {

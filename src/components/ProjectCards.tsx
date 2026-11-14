@@ -6,8 +6,6 @@ import { useSite } from "../lib/useSite";
 import { Reveal } from "./Reveal";
 import { ArrowUpRight, Smartphone } from "./Icons";
 
-const shot = (url: string) => `https://s0.wp.com/mshots/v1/${encodeURIComponent(url)}?w=640&vpw=1280&vph=900`;
-
 /** Real projects from the CMS, as cards that link out to the live site. */
 export function ProjectCards({ limit = 6, exclude }: { limit?: number; exclude?: string }) {
   const { lang, projects } = useSite();
@@ -46,10 +44,12 @@ export function ProjectCards({ limit = 6, exclude }: { limit?: number; exclude?:
                 aria-label={`${name} — ${host}`}
               >
                 <img
-                  src={project.image_url || shot(project.url)}
+                  src={project.image_url || `/shots/${project.id}-card.webp`}
                   alt={`${name} ${lang === "am" ? "ድረ-ገጽ" : "website"}`}
                   loading="lazy"
                   decoding="async"
+                  width={640}
+                  height={400}
                   className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 />
                 <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink-800 backdrop-blur">

@@ -7,6 +7,8 @@ import type { Lang } from "../i18n";
 
 export type ServiceId =
   | "business-websites"
+  | "ecommerce-websites"
+  | "booking-systems"
   | "custom-software"
   | "cms"
   | "school-management-system"
@@ -14,6 +16,8 @@ export type ServiceId =
 
 export const SERVICE_IDS: ServiceId[] = [
   "business-websites",
+  "ecommerce-websites",
+  "booking-systems",
   "custom-software",
   "cms",
   "school-management-system",
@@ -44,6 +48,8 @@ export const ROUTES: string[] = [
   "/",
   "/services",
   "/services/business-websites",
+  "/services/ecommerce-websites",
+  "/services/booking-systems",
   "/services/custom-software",
   "/services/cms",
   "/services/school-management-system",
