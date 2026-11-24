@@ -261,7 +261,9 @@ class Query {
     }
     if (this.patch) {
       for (const row of rows) Object.assign(row, this.patch);
-      return { data: null, error: null, count: null };
+      // PostgREST returns the affected rows when `.select()` is chained; the
+      // dashboard relies on that to notice a write that matched nothing.
+      return { data: this.headOnly ? null : rows, error: null, count: rows.length };
     }
     if (this.headOnly) return { data: null, error: null, count: rows.length };
     return { data: single ? rows[0] ?? null : rows, error: null, count: this.countMode ? rows.length : null };

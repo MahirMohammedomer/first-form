@@ -9,32 +9,60 @@ function db() {
 
 async function run(promise: PromiseLike<{ error: { message: string } | null }>): Promise<void> {
   const { error } = await promise;
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(niceMessage(error.message));
+}
+
+/**
+ * A dashboard write has to prove it landed.
+ *
+ * Supabase does not treat "this update matched no row" as an error: it answers
+ * with `error: null` and an empty array. A session that has quietly expired, or
+ * a row that a policy filtered away, therefore looks exactly like a successful
+ * save — the owner edits the text, nothing changes, and nothing says why. Every
+ * write below asks for the affected rows back and complains if it got none.
+ */
+type WriteResult<T> = { data: T[] | null; error: { message: string } | null };
+
+function niceMessage(message: string): string {
+  if (/jwt|token|session|unauthor|row-level|invalid claim/i.test(message)) {
+    return "Your dashboard session has expired, so nothing was saved. Sign out, sign in again, and retry.";
+  }
+  return message;
+}
+
+async function write<T>(query: PromiseLike<WriteResult<T>>, what: string): Promise<void> {
+  const { data, error } = await query;
+  if (error) throw new Error(niceMessage(error.message));
+  if (!data || data.length === 0) {
+    throw new Error(
+      `${what} was not saved — the database accepted the request but changed no row. Sign out and sign in again; if it still happens, the row is missing or your account is no longer an admin.`,
+    );
+  }
 }
 
 /* ------------------------------------------------------------------- copy */
 
 export async function saveDoc(lang: "en" | "am", doc: unknown): Promise<void> {
-  await run(db().from("site_docs").update({ doc }).eq("lang", lang));
+  await write(db().from("site_docs").update({ doc }).eq("lang", lang).select("lang"), "The text");
 }
 
 export async function resetDoc(lang: "en" | "am"): Promise<void> {
-  await run(db().from("site_docs").update({ doc: {} }).eq("lang", lang));
+  await write(db().from("site_docs").update({ doc: {} }).eq("lang", lang).select("lang"), "The reset");
 }
 
 export async function saveConfig(config: SiteConfig): Promise<void> {
-  await run(db().from("site_config").update({ config }).eq("id", 1));
+  await write(db().from("site_config").update({ config }).eq("id", 1).select("id"), "The settings");
 }
 
 export async function saveDocForBothLanguages(docs: { en: unknown; am: unknown }): Promise<void> {
-  await run(db().from("site_docs").update({ doc: docs.en }).eq("lang", "en"));
-  await run(db().from("site_docs").update({ doc: docs.am }).eq("lang", "am"));
+  await write(db().from("site_docs").update({ doc: docs.en }).eq("lang", "en").select("lang"), "The English text");
+  await write(db().from("site_docs").update({ doc: docs.am }).eq("lang", "am").select("lang"), "The Amharic text");
 }
 
 /* ----------------------------------------------------------------- images */
 
 export async function saveImage(row: Pick<SiteImage, "key"> & Partial<SiteImage>): Promise<void> {
-  await run(db().from("site_images").upsert(row, { onConflict: "key" }));
+  await write(db().from("site_images").upsert(row, { onConflict: "key" }).select("key"), "The image");
 }
 
 const EXT: Record<string, string> = {
@@ -87,7 +115,7 @@ export async function uploadImage(file: File, prefix: string): Promise<string> {
 /* ---------------------------------------------------------------- records */
 
 export async function saveProject(row: Project): Promise<void> {
-  await run(db().from("projects").upsert(row, { onConflict: "id" }));
+  await write(db().from("projects").upsert(row, { onConflict: "id" }).select("id"), "The project");
 }
 
 export async function deleteProject(id: string): Promise<void> {
@@ -95,7 +123,7 @@ export async function deleteProject(id: string): Promise<void> {
 }
 
 export async function savePackage(row: Package): Promise<void> {
-  await run(db().from("packages").upsert(row, { onConflict: "id" }));
+  await write(db().from("packages").upsert(row, { onConflict: "id" }).select("id"), "The package");
 }
 
 export async function deletePackage(id: string): Promise<void> {
@@ -103,7 +131,7 @@ export async function deletePackage(id: string): Promise<void> {
 }
 
 export async function saveFaq(row: Faq): Promise<void> {
-  await run(db().from("faqs").upsert(row, { onConflict: "id" }));
+  await write(db().from("faqs").upsert(row, { onConflict: "id" }).select("id"), "The question");
 }
 
 export async function deleteFaq(id: string): Promise<void> {
@@ -113,7 +141,7 @@ export async function deleteFaq(id: string): Promise<void> {
 /* ------------------------------------------------------------ submissions */
 
 export async function updateInquiry(id: string, patch: Partial<Inquiry>): Promise<void> {
-  await run(db().from("inquiries").update(patch).eq("id", id));
+  await write(db().from("inquiries").update(patch).eq("id", id).select("id"), "The inquiry");
 }
 
 export async function deleteInquiry(id: string): Promise<void> {
@@ -121,7 +149,7 @@ export async function deleteInquiry(id: string): Promise<void> {
 }
 
 export async function updateReview(id: string, patch: Partial<Review>): Promise<void> {
-  await run(db().from("reviews").update(patch).eq("id", id));
+  await write(db().from("reviews").update(patch).eq("id", id).select("id"), "The review");
 }
 
 export async function deleteReview(id: string): Promise<void> {
