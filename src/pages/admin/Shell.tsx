@@ -10,6 +10,7 @@ import {
   Pen,
   Picture,
   Settings,
+  Sparkle,
   Star,
   Tag,
   X,
@@ -21,7 +22,7 @@ import { cn } from "../../utils/cn";
 import { useDrafts } from "./DraftsProvider";
 import { Btn } from "./ui";
 
-export type TabId = "inbox" | "reviews" | "text" | "images" | "projects" | "plans" | "faq" | "settings";
+export type TabId = "inbox" | "reviews" | "import" | "text" | "images" | "projects" | "plans" | "faq" | "settings";
 
 type NavItem = {
   id: TabId;
@@ -41,6 +42,12 @@ const GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "Content",
     items: [
+      {
+        id: "import",
+        label: "AI import",
+        hint: "Rewrite the whole site from one JSON file — prompt, upload, publish.",
+        icon: Sparkle,
+      },
       { id: "text", label: "Text", hint: "Every heading, paragraph and button label — English and Amharic.", icon: Pen },
       { id: "images", label: "Images", hint: "Pictures, feature media and the browser icon.", icon: Picture },
       { id: "projects", label: "Projects", hint: "The work shown in “Our work”.", icon: Folder },
@@ -208,18 +215,25 @@ export function StudioShell({
         {/* ----------------------------------------------------- main column */}
         <div className="min-w-0 flex-1 pb-16 lg:pb-10">
           {/* mobile header */}
-          <div className="sticky top-0 z-30 bg-[#f4f5f7]/92 backdrop-blur lg:hidden">
+          <div className="sticky top-0 z-30 bg-[#f4f5f7]/92 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
             <div className="flex items-center gap-2 px-4 pt-3 pb-2">
               <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-ink-950 text-[11px] font-bold text-white">FF</span>
               <div className="min-w-0">
                 <p className="truncate text-[13.5px] font-semibold leading-tight">Firstform dashboard</p>
                 <p className="text-[11px] leading-tight text-ink-500">{heading.title}</p>
               </div>
-              <Btn className="ml-auto" size="sm" variant={drafts.count ? "primary" : "secondary"} onClick={() => setDialog(true)} disabled={!drafts.count}>
+              <Btn
+                className="ml-auto shrink-0"
+                size="sm"
+                variant={drafts.count ? "primary" : "secondary"}
+                onClick={() => setDialog(true)}
+                disabled={!drafts.count}
+              >
                 {drafts.count ? `Publish ${drafts.count}` : drafts.loading ? "…" : "All live"}
               </Btn>
             </div>
-            <nav aria-label="Studio sections" className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2">
+            <div className="relative">
+              <nav aria-label="Studio sections" className="no-scrollbar flex scroll-px-3 gap-1 overflow-x-auto px-3 pb-2">
               {NAV.map((item) => {
                 const active = tab === item.id;
                 const count = counts[item.id];
@@ -241,7 +255,10 @@ export function StudioShell({
                   </button>
                 );
               })}
-            </nav>
+              </nav>
+              {/* the chips scroll sideways on a phone; this fade says so */}
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#f4f5f7] to-transparent" />
+            </div>
           </div>
 
           <main className="px-4 pt-1 sm:px-6 lg:px-8 lg:pt-8">
@@ -276,23 +293,23 @@ export function StudioShell({
               </div>
             )}
 
-            <div className="max-w-[1080px]">{children}</div>
+            <div className="max-w-[1080px] min-w-0 [overflow-wrap:anywhere]">{children}</div>
           </main>
         </div>
       </div>
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
-          <p role="status" className="inline-flex items-center gap-2 rounded-full bg-ink-950 px-4 py-2 text-[12.5px] font-medium text-white shadow-[0_12px_40px_-12px_rgba(10,10,11,0.6)]">
-            <Check width={14} height={14} style={{ color: "#6ee7b7" }} />
-            {toast}
+          <p role="status" className="inline-flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-2xl bg-ink-950 px-4 py-2 text-[12.5px] font-medium text-white shadow-[0_12px_40px_-12px_rgba(10,10,11,0.6)]">
+            <Check width={14} height={14} className="shrink-0" style={{ color: "#6ee7b7" }} />
+            <span className="min-w-0">{toast}</span>
           </p>
         </div>
       )}
 
       {dialog && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-ink-950/35 p-4 backdrop-blur-sm">
-          <div role="dialog" aria-modal="true" aria-labelledby="publish-title" className="w-full max-w-md rounded-3xl bg-white p-5 shadow-[0_30px_80px_-30px_rgba(10,10,11,0.5)] sm:p-6">
+          <div role="dialog" aria-modal="true" aria-labelledby="publish-title" className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-[0_30px_80px_-30px_rgba(10,10,11,0.5)] sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id="publish-title" className="text-[17px] font-semibold tracking-tight">

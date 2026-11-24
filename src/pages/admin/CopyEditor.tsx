@@ -519,7 +519,9 @@ export function CopyEditor() {
           </div>
         </div>
 
-        {!query && <div className="mt-3 flex flex-wrap gap-1.5 xl:hidden">{sectionList(true)}</div>}
+        {!query && (
+          <div className="no-scrollbar -mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-0.5 xl:hidden">{sectionList(true)}</div>
+        )}
       </Card>
 
       <div className="grid gap-4 xl:grid-cols-[200px_minmax(0,1fr)]">

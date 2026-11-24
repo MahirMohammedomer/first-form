@@ -3,6 +3,7 @@ import { useCMS } from "../../context/CMSContext";
 import { useAuth } from "../../context/AuthContext";
 import { SECTION_KEYS, type SectionKey, type SiteConfig } from "../../lib/cms";
 import { cn } from "../../utils/cn";
+import { ActivityCard } from "./ActivityCard";
 import { useDrafts } from "./DraftsProvider";
 import { ActionBar, Banner, Btn, Card, DraftChip, Field, Toggle, inputCls } from "./ui";
 
@@ -200,6 +201,8 @@ export function SettingsPane() {
           Reset all text in both languages
         </Btn>
       </Card>
+
+      <ActivityCard />
 
       {message && <Banner tone={message.tone === "error" ? "error" : "success"}>{message.text}</Banner>}
 

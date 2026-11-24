@@ -53,6 +53,21 @@ export async function typeInto(value: string, next: string): Promise<boolean> {
   return true;
 }
 
+/** Type into the textarea whose placeholder starts with `placeholder`, the way a browser would. */
+export async function typeIntoTextarea(placeholder: string, next: string): Promise<boolean> {
+  const area = [...document.querySelectorAll("textarea")].find((node) =>
+    (node.getAttribute("placeholder") ?? "").startsWith(placeholder),
+  ) as HTMLTextAreaElement | undefined;
+  if (!area) return false;
+  const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+  await act(async () => {
+    setter?.call(area, next);
+    area.dispatchEvent(new window.Event("input", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  });
+  return true;
+}
+
 /** Click the first anchor pointing at `href`, the way a visitor would. */
 export async function clickLink(href: string): Promise<boolean> {
   const link = [...document.querySelectorAll("a")].find((node) => node.getAttribute("href") === href);

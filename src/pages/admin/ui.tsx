@@ -27,13 +27,13 @@ export function Card({
   return (
     <section
       className={cn(
-        "rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_18px_40px_-30px_rgba(16,24,40,0.35)] ring-1 ring-ink-900/5 sm:p-6",
+        "min-w-0 rounded-[20px] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_18px_40px_-30px_rgba(16,24,40,0.35)] ring-1 ring-ink-900/5 sm:p-6",
         className,
       )}
     >
       {(title || actions) && (
         <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             {title && <h2 className="text-[16.5px] font-semibold tracking-tight text-ink-950">{title}</h2>}
             {description && <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-ink-500">{description}</p>}
           </div>
@@ -197,10 +197,10 @@ export function Segmented<T extends string>({
 /** The one action bar every editor uses: status on the left, actions on the right. */
 export function ActionBar({ status, detail, children }: { status: ReactNode; detail?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="sticky bottom-3 z-10 mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white/92 px-3.5 py-2.5 shadow-[0_12px_34px_-20px_rgba(16,24,40,0.5)] ring-1 ring-ink-900/6 backdrop-blur">
+    <div className="sticky bottom-3 z-10 mt-5 flex max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white/92 px-3.5 py-2.5 shadow-[0_12px_34px_-20px_rgba(16,24,40,0.5)] ring-1 ring-ink-900/6 backdrop-blur">
       <span className="flex items-center gap-2 text-[12.5px] font-medium text-ink-700">{status}</span>
       {detail && <span className="text-[12px] text-ink-500">{detail}</span>}
-      <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>
+      <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">{children}</div>
     </div>
   );
 }

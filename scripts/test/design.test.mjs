@@ -145,6 +145,20 @@ const app = readFileSync("src/App.tsx", "utf8") + readFileSync("src/pages/site/S
 check("unknown URLs render the 404 page", /<NotFound \/>/.test(app));
 check("the dashboard is only mounted on the secret path", /isAdminPath\(pathname\)/.test(app));
 
+/* ------------------------------------------------- the dashboard survives a phone */
+const shell = readFileSync("src/pages/admin/Shell.tsx", "utf8");
+const dashboard = readFileSync("src/pages/AdminDashboard.tsx", "utf8");
+const ui = readFileSync("src/pages/admin/ui.tsx", "utf8");
+
+check("the dashboard column can break a long word instead of widening the page", /\[overflow-wrap:anywhere\]/.test(shell));
+check("the phone header respects the notch", /safe-area-inset-top/.test(shell));
+check("the publish dialog cannot grow past the screen", /max-h-\[calc\(100dvh/.test(shell));
+check("the section rail fades where it scrolls away", /from-\[#f4f5f7\]/.test(shell));
+check("toasts wrap on a narrow screen", /max-w-\[calc\(100vw/.test(shell));
+check("cards are allowed to shrink inside a grid", /min-w-0 rounded-\[20px\]/.test(ui));
+check("the AI import pane is mounted with the other panes", /ImportPane/.test(dashboard) && /visited.includes\("import"\)/.test(dashboard));
+check("the AI import tab is in the navigation", /id: "import"/.test(shell));
+
 console.log(`\n${pass}/${pass + fails.length} design checks passed`);
 if (fails.length) {
   console.log(fails.map((f) => `  ✗ ${f}`).join("\n"));

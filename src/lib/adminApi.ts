@@ -184,3 +184,31 @@ export async function fetchReviews(): Promise<Review[]> {
   if (error) throw new Error(error.message);
   return (data ?? []) as Review[];
 }
+
+/* ----------------------------------------------------------------- activity */
+
+export interface CmsActivity {
+  id: number;
+  at: string;
+  tbl: string;
+  row_key: string | null;
+  op: string;
+  actor: string | null;
+  role_name: string | null;
+}
+
+/**
+ * The last few writes to the content tables, straight from the audit trigger.
+ * A row with the owner's own `actor` means the dashboard saved it; a row with
+ * `actor: null` came from a key or a script, which is worth knowing.
+ */
+export async function fetchActivity(limit = 12): Promise<CmsActivity[]> {
+  const { data, error } = await db()
+    .from("cms_audit")
+    .select("id,at,tbl,row_key,op,actor,role_name")
+    .order("at", { ascending: false })
+    .limit(limit);
+  // An older project may not have the repair migration yet: no log, no drama.
+  if (error) return [];
+  return (data ?? []) as CmsActivity[];
+}

@@ -5,6 +5,7 @@ import { AdminLogin } from "./AdminLogin";
 import { CopyEditor } from "./admin/CopyEditor";
 import { DraftsProvider } from "./admin/DraftsProvider";
 import { ImagesPane } from "./admin/ImagesPane";
+import { ImportPane } from "./admin/ImportPane";
 import { InboxPane } from "./admin/InboxPane";
 import { ReviewsPane } from "./admin/ReviewsPane";
 import { FaqPane, PlansPane, ProjectsPane } from "./admin/RecordsPane";
@@ -74,6 +75,11 @@ export function AdminDashboard() {
         {visited.includes("reviews") && (
           <div className={tab === "reviews" ? "" : "hidden"}>
             <ReviewsPane onChanged={loadCounts} />
+          </div>
+        )}
+        {visited.includes("import") && (
+          <div className={tab === "import" ? "" : "hidden"}>
+            <ImportPane />
           </div>
         )}
         {visited.includes("text") && (

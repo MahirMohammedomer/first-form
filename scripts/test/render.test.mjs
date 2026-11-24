@@ -21,6 +21,7 @@ globalThis.document = window.document;
 Object.defineProperty(globalThis, "navigator", { value: window.navigator, configurable: true });
 globalThis.localStorage = window.localStorage;
 globalThis.HTMLElement = window.HTMLElement;
+globalThis.HTMLTextAreaElement = window.HTMLTextAreaElement;
 globalThis.Element = window.Element;
 globalThis.Node = window.Node;
 globalThis.Event = window.Event;
@@ -78,7 +79,9 @@ await build({
   logLevel: "warning",
 });
 
-const { mount, clickButton, clickLink, ADMIN_PATH, isAdminLoginPath, isAdminPath } = await import(`file://${outfile}?t=${Date.now()}`);
+const { mount, clickButton, clickLink, typeIntoTextarea, ADMIN_PATH, isAdminLoginPath, isAdminPath } = await import(
+  `file://${outfile}?t=${Date.now()}`
+);
 
 /* ----------------------------------------------------------------- checks */
 const results = [];
@@ -276,6 +279,38 @@ function expectAbsent(html, text, name) {
   const site = await mount("/", "en");
   expectText(site.html(), "Staged headline, not live.", "publishing the draft changes the live page");
   site.unmount();
+}
+
+/* ------------------------------------------------------------- AI import */
+{
+  const admin = await mount(ADMIN_PATH, "en");
+  check("the AI import tab opens", await clickButton("AI import"));
+  let html = admin.html();
+  expectText(html, "Rewrite the whole site from one JSON file", "the import pane explains the job");
+  expectText(html, "Copy the prompt", "the prompt can be copied from inside the dashboard");
+  expectText(html, "Download current text (.json)", "the current text can be downloaded as a skeleton");
+  expectText(html, "The current English copy", "the prompt carries the English text");
+  expectText(html, "The current Amharic copy", "the prompt carries the Amharic text");
+  check("the prompt insists on real Amharic", html.includes("Ge\u0027ez"));
+  expectText(html, "Choose a file", "a file picker is offered");
+
+  // paste a valid answer: the pane counts the changes before writing anything
+  const good = JSON.stringify({ en: { hero: { title1: "Selam Furniture.", subtitle: "A sharper line." } } });
+  check("a JSON answer can be pasted", await typeIntoTextarea("{", good));
+  check("the paste is checked", await clickButton("Check this JSON"));
+  html = admin.html();
+  expectText(html, "Here is what will change", "a valid answer is previewed");
+  check("the preview counts the change", /English/.test(html) && /Here is what will change/.test(html));
+  expectText(html, "Stage these changes", "nothing is written until the owner stages it");
+  expectAbsent(html, "Publish now", "publishing is a second, deliberate step");
+
+  // a broken answer is refused, and still nothing is written
+  check("the paste box takes a second answer", await typeIntoTextarea("{", "{ en: oops }"));
+  check("the broken answer is checked", await clickButton("Check this JSON"));
+  html = admin.html();
+  expectText(html, "That file cannot be used yet", "invalid JSON is caught");
+  expectAbsent(html, "Stage these changes", "an invalid file cannot be staged");
+  admin.unmount();
 }
 
 const failed = results.filter((r) => !r.pass);
