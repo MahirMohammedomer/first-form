@@ -1,118 +1,260 @@
 @import "tailwindcss";
 
+/* =========================================================================
+   Firstform design system
+   Warm paper + ink, deep forest, clay accent, ochre for holiday offers.
+   Display type: Instrument Serif. UI type: Inter (+ Noto Sans Ethiopic).
+   ========================================================================= */
+
 @theme {
   --font-sans: "Inter", "Noto Sans Ethiopic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-ethiopic: "Noto Sans Ethiopic", "Inter", "Abyssinica SIL", "Kefa", "Nyala", system-ui, sans-serif;
+  --font-display: "Instrument Serif", "Noto Sans Ethiopic", ui-serif, Georgia, serif;
+  --font-ethiopic: "Noto Sans Ethiopic", "Inter", "Abyssinica SIL", system-ui, sans-serif;
 
-  --color-ink-950: #0a0a0b;
-  --color-ink-900: #141416;
-  --color-ink-800: #1f1f23;
-  --color-ink-700: #2e2e34;
-  --color-ink-600: #4b4b55;
-  --color-ink-500: #6b6b76;
-  --color-ink-400: #8a8a95;
-  --color-ink-300: #b4b4bd;
-  --color-ink-200: #dcdce2;
-  --color-ink-100: #ededf0;
-  --color-ink-50: #f6f6f8;
+  --color-paper: #f5f1e9;
+  --color-paper-2: #efe8db;
+  --color-paper-3: #e6dccb;
 
-  --color-accent-50: #eef4ff;
-  --color-accent-100: #dbe6ff;
-  --color-accent-400: #5b8cff;
-  --color-accent-500: #3b6cf6;
-  --color-accent-600: #2f56d6;
+  --color-ink-950: #14110e;
+  --color-ink-900: #1d1915;
+  --color-ink-800: #2a2520;
+  --color-ink-700: #3d3730;
+  --color-ink-600: #575049;
+  --color-ink-500: #6f675d;
+  --color-ink-400: #8d8478;
+  --color-ink-300: #b3aa9c;
+  --color-ink-200: #d8cfc0;
+  --color-ink-100: #e9e2d5;
+  --color-ink-50: #f2ece1;
 
-  --color-wa: #25d366;
-  --color-tg: #2aabee;
+  --color-forest-950: #0c1c16;
+  --color-forest-900: #122a21;
+  --color-forest-800: #17352a;
+  --color-forest-700: #1f4837;
+  --color-forest-600: #2b604a;
+  --color-forest-200: #b6cfc2;
+  --color-forest-100: #dce9e1;
+
+  --color-clay-700: #93331d;
+  --color-clay-600: #a83c22;
+  --color-clay-500: #be4429;
+  --color-clay-400: #d1583b;
+  --color-clay-200: #eec3b4;
+  --color-clay-100: #f7e2d9;
+  --color-clay-50: #fbf0eb;
+
+  --color-ochre-600: #c07f22;
+  --color-ochre-500: #e8a33d;
+  --color-ochre-400: #f0b552;
+  --color-ochre-100: #fbeccd;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --shadow-soft: 0 1px 2px rgb(10 10 11 / 0.04), 0 8px 24px -12px rgb(10 10 11 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(10 10 11 / 0.04), 0 16px 40px -16px rgb(10 10 11 / 0.18), 0 48px 80px -40px rgb(10 10 11 / 0.22);
+  --shadow-soft: 0 1px 2px rgb(20 17 14 / 0.05), 0 10px 26px -16px rgb(20 17 14 / 0.2);
+  --shadow-lift: 0 2px 4px rgb(20 17 14 / 0.05), 0 18px 44px -18px rgb(20 17 14 / 0.22),
+    0 52px 84px -48px rgb(20 17 14 / 0.24);
 }
 
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
+/* ---------- shadcn/ui semantic tokens ---------- */
+:root {
+  --background: #f5f1e9;
+  --foreground: #14110e;
+  --card: #fffdf9;
+  --card-foreground: #14110e;
+  --popover: #fffdf9;
+  --popover-foreground: #14110e;
+  --primary: #17352a;
+  --primary-foreground: #f7f4ec;
+  --secondary: #efe8db;
+  --secondary-foreground: #2a2520;
+  --muted: #efe8db;
+  --muted-foreground: #6f675d;
+  --accent: #be4429;
+  --accent-foreground: #fffdf9;
+  --destructive: #b3261e;
+  --destructive-foreground: #fffdf9;
+  --border: #ded5c6;
+  --input: #ded5c6;
+  --ring: #17352a;
+  --radius: 0.875rem;
 }
 
-body {
-  @apply bg-white text-ink-900 antialiased;
-  font-feature-settings: "cv11", "ss01", "ss03";
-  overflow-x: hidden;
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-:lang(am) body,
-:lang(am) {
-  font-family: var(--font-ethiopic);
+/* ---------- base ---------- */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  :lang(am) body,
+  :lang(am) {
+    font-family: var(--font-ethiopic);
+  }
+
+  /* Ethiopic is wide — calm the display tracking and leading */
+  :lang(am) .font-display,
+  :lang(am) .tracking-display {
+    letter-spacing: -0.01em !important;
+    font-family: var(--font-ethiopic);
+    font-weight: 600;
+  }
+
+  :lang(am) h1,
+  :lang(am) h2,
+  :lang(am) h3 {
+    line-height: 1.18 !important;
+  }
+
+  ::selection {
+    background: var(--color-clay-500);
+    color: #fffdf9;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-forest-800);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 }
 
-:lang(am) .tracking-tightest,
-:lang(am) .tracking-tight,
-:lang(am) .tracking-tighter {
-  letter-spacing: -0.005em !important;
-}
-
-:lang(am) h1,
-:lang(am) h2,
-:lang(am) h3 {
-  line-height: 1.2 !important;
-}
-
-::selection {
-  background: var(--color-accent-100);
-  color: var(--color-ink-950);
-}
-
-*:focus-visible {
-  outline: 2px solid var(--color-accent-500);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-
+/* ---------- utilities ---------- */
 @layer utilities {
-  .tracking-tightest {
-    letter-spacing: -0.045em;
-  }
   .container-x {
-    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-12;
   }
-  .glass {
-    background: rgb(255 255 255 / 0.72);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
+
+  .tracking-display {
+    letter-spacing: -0.028em;
   }
-  .glass-dark {
-    background: rgb(20 20 22 / 0.6);
-    -webkit-backdrop-filter: saturate(160%) blur(20px);
-    backdrop-filter: saturate(160%) blur(20px);
+
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
   }
+
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 0.94;
+  }
+
   .shadow-soft {
     box-shadow: var(--shadow-soft);
   }
   .shadow-lift {
     box-shadow: var(--shadow-lift);
   }
+
   .text-balance {
     text-wrap: balance;
   }
-  .text-gradient {
-    background: linear-gradient(100deg, #0a0a0b 0%, #3b3b45 45%, #3b6cf6 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .text-pretty {
+    text-wrap: pretty;
   }
+
+  /* hairline rules that read as printed paper, not UI chrome */
+  .rule-t {
+    border-top: 1px solid rgb(20 17 14 / 0.12);
+  }
+  .rule-b {
+    border-bottom: 1px solid rgb(20 17 14 / 0.12);
+  }
+  .rule-l {
+    border-left: 1px solid rgb(20 17 14 / 0.12);
+  }
+
   .mask-fade-x {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
-  .grid-bg {
+
+  /* Ambient colour washes. Radial gradients instead of huge blur() circles:
+     the same softness, no composited layer to clip. */
+  .wash-paper {
     background-image:
-      linear-gradient(to right, rgb(10 10 11 / 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(10 10 11 / 0.045) 1px, transparent 1px);
-    background-size: 56px 56px;
-    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 100%);
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 100%);
+      radial-gradient(52% 44% at 14% 4%, rgb(232 163 61 / 0.2), transparent 68%),
+      radial-gradient(46% 40% at 92% 16%, rgb(43 96 74 / 0.13), transparent 70%),
+      radial-gradient(42% 38% at 0% 58%, rgb(190 68 41 / 0.12), transparent 70%);
   }
+  .wash-forest {
+    background-image:
+      radial-gradient(46% 42% at 88% 0%, rgb(232 163 61 / 0.16), transparent 68%),
+      radial-gradient(42% 40% at 2% 94%, rgb(190 68 41 / 0.18), transparent 70%);
+  }
+
+  /* Fine print grid — Aceternity "grid background", retuned for paper */
+  .paper-grid {
+    background-image:
+      linear-gradient(to right, rgb(20 17 14 / 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(20 17 14 / 0.055) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .paper-dots {
+    background-image: radial-gradient(rgb(20 17 14 / 0.16) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .paper-grid-fade {
+    -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 0%, #000 20%, transparent 100%);
+    mask-image: radial-gradient(ellipse 70% 65% at 50% 0%, #000 20%, transparent 100%);
+  }
+
+  /* Paper grain — sits above backgrounds, below content */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
@@ -121,35 +263,41 @@ body {
   }
 }
 
-/* ---------- Scroll reveal ---------- */
+/* =========================================================================
+   Motion
+   ========================================================================= */
+
+/* Scroll reveal (IntersectionObserver in Reveal.tsx) */
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 22px, 0);
   transition:
-    opacity 0.9s var(--ease-out-expo),
-    transform 0.9s var(--ease-out-expo);
+    opacity 0.85s var(--ease-out-expo),
+    transform 0.85s var(--ease-out-expo),
+    filter 0.85s var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
+  filter: blur(6px);
 }
 .reveal[data-dir="left"] {
-  transform: translate3d(-32px, 0, 0);
+  transform: translate3d(-24px, 0, 0);
 }
 .reveal[data-dir="right"] {
-  transform: translate3d(32px, 0, 0);
+  transform: translate3d(24px, 0, 0);
 }
 .reveal[data-dir="scale"] {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 .reveal.is-visible {
   opacity: 1;
   transform: none;
+  filter: blur(0);
 }
 
-/* ---------- Hero entrance ---------- */
+/* Hero entrance */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 24px, 0);
+    transform: translate3d(0, 20px, 0);
   }
   to {
     opacity: 1;
@@ -158,43 +306,11 @@ body {
 }
 .rise {
   opacity: 0;
-  animation: rise 1s var(--ease-out-expo) forwards;
+  animation: rise 0.9s var(--ease-out-expo) forwards;
   animation-delay: var(--d, 0ms);
 }
 
-/* ---------- Ambient motion ---------- */
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  33% {
-    transform: translate3d(4%, -6%, 0) scale(1.06);
-  }
-  66% {
-    transform: translate3d(-3%, 4%, 0) scale(0.97);
-  }
-}
-.drift {
-  animation: drift 18s ease-in-out infinite;
-}
-.drift-slow {
-  animation: drift 26s ease-in-out infinite reverse;
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-.float {
-  animation: float 6s ease-in-out infinite;
-}
-
+/* MagicUI marquee */
 @keyframes marquee {
   from {
     transform: translate3d(0, 0, 0);
@@ -204,16 +320,109 @@ body {
   }
 }
 .marquee {
-  animation: marquee 40s linear infinite;
+  animation: marquee var(--marquee-duration, 44s) linear infinite;
 }
+.marquee-reverse {
+  animation-direction: reverse;
+}
+.marquee-pause:hover .marquee,
 .marquee:hover {
   animation-play-state: paused;
+}
+
+/* MagicUI border beam — a bright arc travelling around a rounded box */
+@keyframes border-beam {
+  to {
+    offset-distance: 100%;
+  }
+}
+.border-beam {
+  animation: border-beam var(--beam-duration, 9s) linear infinite;
+  animation-delay: var(--beam-delay, 0s);
+}
+
+/* MagicUI shine border — conic sweep */
+@keyframes shine {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.shine-spin {
+  animation: shine var(--shine-duration, 6s) linear infinite;
+}
+
+/* Aceternity spotlight sweep */
+@keyframes spotlight {
+  0% {
+    opacity: 0;
+    transform: translate(-72%, -62%) scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -40%) scale(1);
+  }
+}
+.animate-spotlight {
+  animation: spotlight 2.2s var(--ease-out-expo) 0.5s 1 forwards;
+  opacity: 0;
+}
+
+/* Aceternity meteors */
+@keyframes meteor {
+  0% {
+    transform: rotate(215deg) translateX(0);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(215deg) translateX(-620px);
+    opacity: 0;
+  }
+}
+.meteor {
+  animation: meteor var(--meteor-duration, 5s) linear infinite;
+  animation-delay: var(--meteor-delay, 0s);
+}
+
+/* Ambient drift for background washes */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(3%, -5%, 0) scale(1.05);
+  }
+  66% {
+    transform: translate3d(-2%, 3%, 0) scale(0.98);
+  }
+}
+.drift {
+  animation: drift 22s ease-in-out infinite;
+}
+.drift-slow {
+  animation: drift 30s ease-in-out infinite reverse;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.float {
+  animation: float 7s ease-in-out infinite;
 }
 
 @keyframes ping-soft {
   0% {
     transform: scale(1);
-    opacity: 0.8;
+    opacity: 0.75;
   }
   100% {
     transform: scale(2.2);
@@ -221,7 +430,7 @@ body {
   }
 }
 .ping-soft {
-  animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation: ping-soft 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 @keyframes shimmer {
@@ -233,12 +442,33 @@ body {
   }
 }
 .shimmer {
-  background: linear-gradient(90deg, #f0f0f3 0%, #fafafb 50%, #f0f0f3 100%);
+  background: linear-gradient(90deg, #efe8db 0%, #f8f4ec 50%, #efe8db 100%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
 
-/* ---------- Interactive ---------- */
+/* MagicUI animated shiny text */
+@keyframes shiny-text {
+  to {
+    background-position: 200% center;
+  }
+}
+.shiny-text {
+  background: linear-gradient(
+    110deg,
+    var(--color-ink-500) 20%,
+    var(--color-ink-950) 40%,
+    var(--color-ink-950) 55%,
+    var(--color-ink-500) 70%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shiny-text 6s linear infinite;
+}
+
+/* ---------- interaction ---------- */
 .card-lift {
   transition:
     transform 0.6s var(--ease-out-expo),
@@ -246,10 +476,11 @@ body {
     border-color 0.4s ease;
 }
 .card-lift:hover {
-  transform: translateY(-6px);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-lift);
 }
 
+/* Aceternity card spotlight: follows --mx/--my set on pointer move */
 .spotlight {
   position: relative;
   overflow: hidden;
@@ -260,11 +491,11 @@ body {
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.45s ease;
   background: radial-gradient(
-    500px circle at var(--mx, 50%) var(--my, 50%),
-    rgb(59 108 246 / 0.12),
-    transparent 40%
+    460px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(190 68 41 / 0.1),
+    transparent 42%
   );
 }
 .spotlight:hover::before {
@@ -290,10 +521,11 @@ body {
   background-size: 100% 1px;
 }
 
+/* FAQ / accordion panel */
 .faq-panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.5s var(--ease-out-expo);
+  transition: grid-template-rows 0.45s var(--ease-out-expo);
 }
 .faq-panel[data-open="true"] {
   grid-template-rows: 1fr;
@@ -324,5 +556,10 @@ body {
   .rise {
     opacity: 1;
     transform: none;
+    filter: none;
+  }
+  .shiny-text {
+    background: none;
+    color: currentColor;
   }
 }

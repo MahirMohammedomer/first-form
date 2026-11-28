@@ -36,16 +36,16 @@ export function FloatingContact() {
       )}
       aria-hidden={!visible}
     >
-      <div className="glass relative flex items-center gap-1.5 rounded-full border border-ink-900/8 p-1.5 shadow-lift">
+      <div className="relative flex items-center gap-1.5 rounded-full border border-ink-950/10 bg-paper/85 p-1.5 shadow-lift backdrop-blur-xl">
         {offer && (
           <a
             href="#pricing"
-            className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 to-orange-400 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap text-ink-950 shadow-md sm:left-auto sm:right-4 sm:translate-x-0"
+            className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-ochre-400 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap text-ink-950 shadow-md sm:right-4 sm:left-auto sm:translate-x-0"
           >
             {t.offer.dockBadge} · <CountdownInline ms={remaining} />
           </a>
         )}
-        <span className="hidden pl-3 pr-1 text-[13px] font-medium text-ink-700 sm:inline">{t.floating.label}</span>
+        <span className="hidden pr-1 pl-3 text-[13px] font-medium text-ink-700 sm:inline">{t.floating.label}</span>
         <a
           href={waLink(lang, offer?.code)}
           target="_blank"

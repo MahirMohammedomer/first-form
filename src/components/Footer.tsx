@@ -15,7 +15,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="relative overflow-hidden border-t border-ink-900/8 pt-16 pb-28 sm:pb-16">
+    <footer className="relative overflow-hidden border-t border-ink-950/10 pt-16">
       <div className="container-x">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
@@ -27,7 +27,7 @@ export function Footer() {
           </div>
 
           <nav aria-label="Footer">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink-400">{t.footer.explore}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-400">{t.footer.explore}</p>
             <ul className="mt-5 space-y-3">
               {links.map((l) => (
                 <li key={l.href}>
@@ -40,7 +40,7 @@ export function Footer() {
           </nav>
 
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink-400">{t.footer.contact}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-400">{t.footer.contact}</p>
             <ul className="mt-5 space-y-3 text-[15px] text-ink-700">
               <li>
                 <a href={`tel:${CONTACT.phoneIntl}`} className="inline-flex items-center gap-2.5 transition-colors hover:text-ink-950">
@@ -64,17 +64,16 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-3 border-t border-ink-900/8 pt-7 text-[13px] text-ink-400 sm:flex-row sm:items-center">
+        <div className="mt-14 flex flex-col items-start justify-between gap-3 border-t border-ink-950/10 pt-7 text-[13px] text-ink-400 sm:flex-row sm:items-center">
           <p>{t.footer.rights}</p>
           <p>{t.footer.made}</p>
         </div>
-      </div>
 
-      <div
-        className="pointer-events-none absolute inset-x-0 -bottom-[7vw] text-center text-[24vw] leading-none font-bold tracking-tightest text-ink-900/[0.03] select-none"
-        aria-hidden
-      >
-        Firstform
+        <div className="mt-12 overflow-hidden" aria-hidden>
+          <p className="font-display text-center text-[21vw] leading-[0.78] tracking-[-0.03em] text-ink-950/[0.05] select-none">
+            Firstform
+          </p>
+        </div>
       </div>
     </footer>
   );

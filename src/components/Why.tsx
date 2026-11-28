@@ -2,17 +2,9 @@ import { useLang } from "../context/LanguageContext";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./ui";
 import { Clock, Shield, Award, Plane, Search, TrendingUp } from "./Icons";
-import { cn } from "../utils/cn";
+import { SpotlightCard } from "./aceternity/spotlight-card";
 
 const icons = [Clock, Shield, Award, Plane, Search, TrendingUp];
-const tones = [
-  "from-accent-50 to-white text-accent-600",
-  "from-emerald-50 to-white text-emerald-600",
-  "from-amber-50 to-white text-amber-600",
-  "from-sky-50 to-white text-sky-600",
-  "from-rose-50 to-white text-rose-600",
-  "from-violet-50 to-white text-violet-600",
-];
 
 export function Why() {
   const { t } = useLang();
@@ -21,31 +13,29 @@ export function Why() {
     <section id="why" className="scroll-mt-24 py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
-          <SectionHeader eyebrow={t.why.eyebrow} title={t.why.title} subtitle={t.why.subtitle} />
+          <SectionHeader align="center" eyebrow={t.why.eyebrow} title={t.why.title} subtitle={t.why.subtitle} />
         </Reveal>
 
-        <ul className="mt-14 grid gap-4 sm:mt-16 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 grid gap-3 sm:mt-16 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {t.why.reasons.map((r, i) => {
             const Icon = icons[i];
             return (
-              <Reveal as="li" key={r.title} delay={(i % 3) * 100}>
-                <article className="card-lift group relative h-full overflow-hidden rounded-[24px] border border-ink-900/8 bg-white p-7">
-                  <div
-                    className={cn(
-                      "pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-gradient-to-br opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-100",
-                      tones[i].split(" ").slice(0, 2).join(" "),
-                    )}
-                    aria-hidden
-                  />
-                  <div className="relative flex items-center justify-between">
-                    <span className={cn("grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ring-1 ring-ink-900/5", tones[i])}>
-                      <Icon width={22} height={22} />
+              <Reveal as="li" key={r.title} delay={(i % 3) * 90} className="h-full">
+                <SpotlightCard
+                  as="article"
+                  className="card-lift relative flex h-full flex-col rounded-2xl border border-ink-950/10 bg-card p-6"
+                >
+                  <div className="flex items-start justify-between">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl border border-ink-950/10 bg-paper-2 text-ink-900">
+                      <Icon width={18} height={18} />
                     </span>
-                    <span className="text-[13px] font-semibold tabular-nums text-ink-300">0{i + 1}</span>
+                    <span className="font-display text-[30px] leading-none text-ink-200" aria-hidden>
+                      0{i + 1}
+                    </span>
                   </div>
-                  <h3 className="relative mt-7 text-[19px] font-semibold tracking-tight text-ink-950">{r.title}</h3>
-                  <p className="relative mt-2.5 text-[15px] leading-relaxed text-ink-500">{r.desc}</p>
-                </article>
+                  <h3 className="mt-5 text-[17px] font-medium tracking-tight text-ink-950">{r.title}</h3>
+                  <p className="mt-2 text-pretty text-[14.5px] leading-relaxed text-ink-500">{r.desc}</p>
+                </SpotlightCard>
               </Reveal>
             );
           })}

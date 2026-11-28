@@ -9,18 +9,20 @@ import { OfferBar } from "./OfferBar";
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <a href="#top" className={cn("group inline-flex items-center gap-2.5", className)} aria-label="Firstform home">
+    <a
+      href="#top"
+      className={cn("group inline-flex items-baseline gap-1.5", className)}
+      aria-label="Firstform home"
+    >
       <span
         className={cn(
-          "grid h-8 w-8 place-items-center rounded-[10px] transition-transform duration-500 ease-out group-hover:rotate-[-6deg]",
-          light ? "bg-white text-ink-950" : "bg-ink-950 text-white",
+          "font-display text-[23px] leading-none tracking-tight",
+          light ? "text-paper" : "text-ink-950",
         )}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-          <path d="M6 3h13v4H10v4h8v4h-8v6H6z" />
-        </svg>
+        Firstform
       </span>
-      <span className={cn("text-[17px] font-semibold tracking-tight", light ? "text-white" : "text-ink-950")}>Firstform</span>
+      <span className="h-1.5 w-1.5 -translate-y-0.5 rounded-full bg-clay-500 transition-transform duration-500 ease-out group-hover:scale-150" />
     </a>
   );
 }
@@ -32,37 +34,41 @@ export function LangToggle({ className, light }: { className?: string; light?: b
       role="group"
       aria-label={t.nav.langLabel}
       className={cn(
-        "relative inline-flex h-9 items-center rounded-full p-1 text-[13px] font-medium",
-        light ? "bg-white/10 text-white/70" : "bg-ink-100 text-ink-500",
+        "inline-flex items-center gap-0.5 rounded-full border p-0.5",
+        light ? "border-white/20" : "border-ink-950/12",
         className,
       )}
     >
-      <span
-        aria-hidden
-        className={cn(
-          "absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full shadow-soft transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]",
-          light ? "bg-white" : "bg-white",
-          lang === "am" ? "translate-x-full" : "translate-x-0",
-        )}
-        style={{ left: 4 }}
-      />
-      <button
-        type="button"
-        onClick={() => setLang("en")}
-        aria-pressed={lang === "en"}
-        className={cn("relative z-10 h-7 w-12 rounded-full transition-colors", lang === "en" && "text-ink-950")}
-      >
-        EN
-      </button>
-      <button
-        type="button"
-        onClick={() => setLang("am")}
-        aria-pressed={lang === "am"}
-        lang="am"
-        className={cn("relative z-10 h-7 w-12 rounded-full font-ethiopic transition-colors", lang === "am" && "text-ink-950")}
-      >
-        አማ
-      </button>
+      {(
+        [
+          { code: "en" as const, label: "EN" },
+          { code: "am" as const, label: "አማ" },
+        ]
+      ).map((l) => {
+        const active = lang === l.code;
+        return (
+          <button
+            key={l.code}
+            type="button"
+            onClick={() => setLang(l.code)}
+            aria-pressed={active}
+            lang={l.code}
+            className={cn(
+              "h-7 cursor-pointer rounded-full px-2.5 text-[12px] font-medium transition-colors duration-300",
+              active
+                ? light
+                  ? "bg-paper text-ink-950"
+                  : "bg-ink-950 text-paper"
+                : light
+                  ? "text-white/60 hover:text-white"
+                  : "text-ink-500 hover:text-ink-950",
+              l.code === "am" && "font-ethiopic",
+            )}
+          >
+            {l.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -100,7 +106,9 @@ export function Navbar() {
     if (!els.length) return;
     const obs = new IntersectionObserver(
       (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (visible) setActive(`#${visible.target.id}`);
       },
       { rootMargin: "-30% 0px -55% 0px", threshold: [0, 0.2, 0.5] },
@@ -128,33 +136,38 @@ export function Navbar() {
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-ink-950 focus:px-4 focus:py-2 focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-ink-950 focus:px-4 focus:py-2 focus:text-paper"
       >
         Skip to content
       </a>
+
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-          scrolled ? "py-2.5" : "py-4",
+          scrolled ? "bg-paper/85 backdrop-blur-xl" : "bg-transparent",
         )}
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute top-0 left-0 h-[2px] w-full origin-left bg-gradient-to-r from-ink-950 via-accent-500 to-accent-400 transition-opacity duration-300"
+          className="absolute top-0 left-0 h-[2px] w-full origin-left bg-clay-500 transition-opacity duration-300"
           style={{ transform: `scaleX(${progress})`, opacity: scrolled ? 1 : 0 }}
         />
+        <div
+          aria-hidden
+          className={cn(
+            "absolute inset-x-0 bottom-0 h-px bg-ink-950/10 transition-opacity duration-500",
+            scrolled ? "opacity-100" : "opacity-0",
+          )}
+        />
+
         <div className="container-x">
-          <OfferBar />
-          <nav
-            aria-label="Primary"
-            className={cn(
-              "flex h-14 items-center justify-between rounded-full px-3 pl-5 transition-all duration-500 sm:px-4 sm:pl-6",
-              scrolled ? "glass border border-ink-900/8 shadow-soft" : "border border-transparent",
-            )}
-          >
+          <div className="pt-2">
+            <OfferBar />
+          </div>
+          <nav aria-label="Primary" className="flex h-16 items-center justify-between gap-6">
             <Logo />
 
-            <ul className="hidden items-center gap-1 lg:flex">
+            <ul className="hidden items-center gap-7 lg:flex">
               {links.map((l) => {
                 const isActive = active === l.href;
                 return (
@@ -163,8 +176,8 @@ export function Navbar() {
                       href={l.href}
                       aria-current={isActive ? "true" : undefined}
                       className={cn(
-                        "relative rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors duration-300",
-                        isActive ? "bg-ink-950/[0.06] text-ink-950" : "text-ink-600 hover:text-ink-950",
+                        "link-underline pb-0.5 text-[14px] font-medium transition-colors duration-300",
+                        isActive ? "text-ink-950" : "text-ink-600 hover:text-ink-950",
                       )}
                     >
                       {l.label}
@@ -174,7 +187,7 @@ export function Navbar() {
               })}
             </ul>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <LangToggle className="hidden sm:inline-flex" />
               <Button
                 href={waLink(lang, offer?.code)}
@@ -185,7 +198,7 @@ export function Navbar() {
                 arrow
               >
                 {offer && (
-                  <span className="-ml-1 rounded-full bg-gradient-to-r from-amber-300 to-orange-400 px-1.5 py-0.5 text-[10px] font-bold text-ink-950">
+                  <span className="rounded-full bg-ochre-400 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-ink-950">
                     {t.offer.off}
                   </span>
                 )}
@@ -196,7 +209,7 @@ export function Navbar() {
                 onClick={() => setOpen(true)}
                 aria-label="Open menu"
                 aria-expanded={open}
-                className="grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-ink-100 lg:hidden"
+                className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-ink-950/12 text-ink-900 transition hover:bg-ink-950/[0.04] lg:hidden"
               >
                 <Menu />
               </button>
@@ -205,19 +218,19 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Mobile menu */}
+      {/* Mobile sheet */}
       <div
         className={cn(
-          "fixed inset-0 z-[60] transition-all duration-500 lg:hidden",
+          "fixed inset-0 z-[60] transition-all duration-400 lg:hidden",
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         )}
         aria-hidden={!open}
       >
-        <div className="absolute inset-0 bg-ink-950/30 backdrop-blur-sm" onClick={() => setOpen(false)} />
+        <div className="absolute inset-0 bg-ink-950/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
         <div
           className={cn(
-            "absolute inset-x-3 top-3 rounded-[28px] bg-white p-5 shadow-lift transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
-            open ? "translate-y-0 scale-100" : "-translate-y-4 scale-[0.98]",
+            "absolute inset-x-0 top-0 rounded-b-[28px] bg-paper p-5 pb-8 shadow-lift transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+            open ? "translate-y-0" : "-translate-y-full",
           )}
           role="dialog"
           aria-modal="true"
@@ -229,34 +242,37 @@ export function Navbar() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-ink-100"
+              className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-ink-950/12 text-ink-900 transition hover:bg-ink-950/[0.04]"
             >
               <X />
             </button>
           </div>
-          <ul className="mt-6 space-y-1">
+
+          <ul className="mt-8 divide-y divide-ink-950/10 border-y border-ink-950/10">
             {links.map((l, i) => (
-              <li
-                key={l.href}
-                style={{ transitionDelay: open ? `${80 + i * 40}ms` : "0ms" }}
-                className={cn("transition-all duration-500", open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")}
-              >
+              <li key={l.href}>
                 <a
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between rounded-2xl px-4 py-3.5 text-[19px] font-medium text-ink-900 transition hover:bg-ink-50"
+                  style={{ transitionDelay: open ? `${60 + i * 40}ms` : "0ms" }}
+                  className={cn(
+                    "flex items-center justify-between py-4 transition-all duration-500",
+                    open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
+                  )}
                 >
-                  {l.label}
+                  <span className="font-display text-[26px] leading-none text-ink-950">{l.label}</span>
+                  <span className="text-[12px] tabular-nums text-ink-400">0{i + 1}</span>
                 </a>
               </li>
             ))}
           </ul>
-          <div className="mt-6 flex flex-col gap-2.5 border-t border-ink-100 pt-5">
+
+          <div className="mt-6 flex flex-col gap-2.5">
             <WhatsAppButton size="lg" className="w-full" />
             <TelegramButton size="lg" className="w-full" />
-            <div className="mt-2 flex justify-center">
-              <LangToggle />
-            </div>
+          </div>
+          <div className="mt-5 flex justify-center">
+            <LangToggle />
           </div>
         </div>
       </div>

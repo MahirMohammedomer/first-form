@@ -23,7 +23,7 @@ export function CountdownInline({ ms, className }: { ms: number; className?: str
   );
 }
 
-/** Large boxed timer for the pricing section */
+/** Boxed timer for the pricing offer panel */
 export function CountdownBoxes({ ms, light, className }: { ms: number; light?: boolean; className?: string }) {
   const { t } = useLang();
   const v = split(ms);
@@ -34,21 +34,36 @@ export function CountdownBoxes({ ms, light, className }: { ms: number; light?: b
     ["s", t.offer.units.s],
   ];
   return (
-    <div className={cn("flex items-start gap-2 sm:gap-3", className)} role="timer" aria-label={`${t.offer.endsIn} ${v.d}d ${v.h}h ${v.m}m`}>
+    <div
+      className={cn("flex items-start gap-1.5 sm:gap-2.5", className)}
+      role="timer"
+      aria-label={`${t.offer.endsIn} ${v.d}d ${v.h}h ${v.m}m`}
+    >
       {cells.map(([k, label], i) => (
-        <div key={k} className="flex items-start gap-2 sm:gap-3">
+        <div key={k} className="flex items-start gap-1.5 sm:gap-2.5">
           <div className="flex flex-col items-center">
             <div
               className={cn(
-                "grid h-14 w-14 place-items-center rounded-2xl text-[26px] font-semibold tracking-tightest tabular-nums shadow-soft sm:h-16 sm:w-16 sm:text-3xl",
-                light ? "bg-white/10 text-white ring-1 ring-white/15" : "bg-white text-ink-950 ring-1 ring-ink-900/8",
+                "grid h-14 w-14 place-items-center rounded-xl text-[24px] font-semibold tabular-nums sm:h-16 sm:w-16 sm:text-[28px]",
+                light
+                  ? "bg-white/[0.06] text-paper ring-1 ring-white/12"
+                  : "bg-paper text-ink-950 ring-1 ring-ink-950/10",
               )}
             >
               {pad(v[k])}
             </div>
-            <span className={cn("mt-1.5 text-[11px] font-medium uppercase tracking-[0.14em]", light ? "text-white/50" : "text-ink-400")}>{label}</span>
+            <span
+              className={cn(
+                "mt-1.5 text-[10px] font-medium uppercase tracking-[0.16em]",
+                light ? "text-paper/45" : "text-ink-400",
+              )}
+            >
+              {label}
+            </span>
           </div>
-          {i < cells.length - 1 && <span className={cn("pt-3.5 text-2xl font-semibold sm:pt-4", light ? "text-white/30" : "text-ink-300")}>:</span>}
+          {i < cells.length - 1 && (
+            <span className={cn("pt-3.5 text-xl sm:pt-4", light ? "text-paper/25" : "text-ink-300")}>:</span>
+          )}
         </div>
       ))}
     </div>
