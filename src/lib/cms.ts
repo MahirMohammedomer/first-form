@@ -72,6 +72,20 @@ export const FEATURE_SLOTS = [
   { key: "feature-8", title: "Feature 8 · Easy to update" },
 ] as const;
 
+/**
+ * The picture at the top of an inner page. Empty means "use the screen drawn in
+ * code for that page"; an upload wins, exactly like the feature cards.
+ */
+export const PAGE_SLOTS = [
+  { key: "page-business-websites", title: "Service · Business websites" },
+  { key: "page-ecommerce-websites", title: "Service · E-commerce" },
+  { key: "page-booking-systems", title: "Service · Booking systems" },
+  { key: "page-custom-software", title: "Service · Custom software" },
+  { key: "page-cms", title: "Service · CMS" },
+  { key: "page-school-management-system", title: "Service · School management" },
+  { key: "page-rolldesk", title: "Case study · Rolldesk" },
+] as const;
+
 export interface Review {
   id: string;
   name: string;
@@ -144,6 +158,7 @@ export const DEFAULT_IMAGES: SiteImage[] = [
   { key: "logo", url: "", alt_en: dict.en.images.logoAlt, alt_am: dict.am.images.logoAlt },
   { key: "favicon", url: "/favicon.svg", alt_en: "", alt_am: "" },
   ...FEATURE_SLOTS.map((slot) => ({ key: slot.key, url: "", alt_en: "", alt_am: "", kind: "image" as const })),
+  ...PAGE_SLOTS.map((slot) => ({ key: slot.key, url: "", alt_en: "", alt_am: "", kind: "image" as const })),
 ];
 
 /** Rows the site editor offers for the logo slot, so the owner knows the sizes. */

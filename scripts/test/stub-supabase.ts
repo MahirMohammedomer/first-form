@@ -27,6 +27,8 @@ export const TABLES: Record<string, Row[]> = {
   site_images: [
     { key: "hero", url: "/hero-devices.png", alt_en: "Hero alt", alt_am: "Hero alt am" },
     { key: "logo", url: "", alt_en: "Firstform logo", alt_am: "አርማ" },
+    // A hero photo the owner uploaded for one page: it must win over the drawing.
+    { key: "page-cms", url: "/uploads/cms-hero.webp", alt_en: "Inside the dashboard", alt_am: "ዳሽቦርዱ" },
   ],
   projects: [
     {

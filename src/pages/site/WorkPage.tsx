@@ -81,7 +81,7 @@ export function CaseRolldeskPage() {
         eyebrow={copy.eyebrow}
         title={copy.h1}
         intro={copy.intro}
-        art={7}
+        art="rolldesk"
         trail={[
           { name: am ? "መግቢያ" : "Home", path: "/" },
           { name: am ? "ሥራዎች" : "Work", path: "/work" },

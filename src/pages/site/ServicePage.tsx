@@ -1,5 +1,6 @@
 import { SERVICES } from "../../content/services";
 import { CtaBand, CheckList, FaqList, PageHero } from "../../components/Page";
+import type { PageArtId } from "../../components/PageArt";
 import { CaseStudyCard, ProjectCards } from "../../components/ProjectCards";
 import { RelatedServices, ServiceIcon } from "../../components/ServicesGrid";
 import { Reveal } from "../../components/Reveal";
@@ -9,12 +10,15 @@ import { useSite } from "../../lib/useSite";
 import { ArrowRight, WhatsAppIcon } from "../../components/Icons";
 import { cn } from "../../utils/cn";
 
-const ART_INDEX: Record<string, number> = {
-  "business-websites": 2,
-  "custom-software": 4,
-  cms: 5,
-  "school-management-system": 6,
-  "mobile-apps": 7,
+/** Each service page draws the screen that belongs to that service. */
+const PAGE_ART: Record<string, PageArtId> = {
+  "business-websites": "business-websites",
+  "ecommerce-websites": "ecommerce-websites",
+  "booking-systems": "booking-systems",
+  "custom-software": "custom-software",
+  cms: "cms",
+  "school-management-system": "school-management-system",
+  "mobile-apps": "mobile-apps",
 };
 
 export function ServicePage({ route }: { route: Route }) {
@@ -29,7 +33,7 @@ export function ServicePage({ route }: { route: Route }) {
         eyebrow={copy.eyebrow}
         title={copy.h1}
         intro={copy.intro}
-        art={ART_INDEX[id] ?? 1}
+        art={PAGE_ART[id]}
         trail={[
           { name: lang === "am" ? "መግቢያ" : "Home", path: "/" },
           { name: lang === "am" ? "አገልግሎቶች" : "Services", path: "/services" },

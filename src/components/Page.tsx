@@ -7,7 +7,7 @@ import { cn } from "../utils/cn";
 import { ArrowRight, Check } from "./Icons";
 import { Reveal } from "./Reveal";
 import { Eyebrow, WhatsAppButton } from "./ui";
-import { FeatureArt } from "./FeatureArt";
+import { PageArt, type PageArtId } from "./PageArt";
 
 /** Breadcrumb trail that mirrors the BreadcrumbList in the page's JSON-LD. */
 export function Breadcrumbs({ trail, lang }: { trail: Array<{ name: string; path: string }>; lang: Lang }) {
@@ -57,11 +57,14 @@ export function PageHero({
   title: string;
   intro: string;
   trail: Array<{ name: string; path: string }>;
-  art?: number;
+  /** Which drawn screen belongs to this page (uploaded media wins). */
+  art?: PageArtId;
   actions?: boolean;
   aside?: ReactNode;
 }) {
-  const { t, lang } = useSite();
+  const { t, lang, images } = useSite();
+  // A photo the owner uploaded for this page beats the code drawing.
+  const uploaded = art ? images[`page-${art}`]?.url?.trim() ? images[`page-${art}`] : undefined : undefined;
 
   return (
     <section aria-labelledby="page-title" className="relative isolate overflow-hidden pt-28 pb-12 sm:pt-36 sm:pb-16">
@@ -100,7 +103,29 @@ export function PageHero({
           {art !== undefined && (
             <Reveal dir="scale" className="relative">
               <div className="media-frame aspect-[11/8] w-full rounded-[28px] shadow-[0_30px_80px_-50px_rgba(16,24,40,0.55)]">
-                <FeatureArt index={art} />
+                {uploaded ? (
+                  uploaded.kind === "video" ? (
+                    <video
+                      src={uploaded.url}
+                      className="h-full w-full object-cover"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                    />
+                  ) : (
+                    <img
+                      src={uploaded.url}
+                      alt={lang === "am" ? uploaded.alt_am : uploaded.alt_en}
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )
+                ) : (
+                  <PageArt id={art} />
+                )}
               </div>
             </Reveal>
           )}

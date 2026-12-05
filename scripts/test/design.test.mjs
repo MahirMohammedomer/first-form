@@ -96,9 +96,10 @@ check("hero illustration is the compressed webp", /hero-devices\.webp/.test(hero
 /* --------------------------------------- feature art needs no image files */
 const art = readFileSync("src/components/FeatureArt.tsx", "utf8");
 check("eight feature scenes are drawn in code", /const scenes = \[/.test(art));
-check("the eight scenes sit on one sand stage", /radial-gradient\(130% 92% at 50% 0%/.test(art));
-check("the scenes share one hairline screen", /const screen =/.test(art) && /rounded-\[14px\]/.test(art));
-check("every screen has a micro-label and a status pill", /function Head\(/.test(art) && /function Pill\(/.test(art));
+const kit = readFileSync("src/components/mini/kit.tsx", "utf8");
+check("the scenes sit on one sand stage", /radial-gradient\(130% 92% at 50% 0%/.test(kit) && /stage/.test(art));
+check("every screen shares one hairline card", /export const screen =/.test(kit) && /rounded-\[14px\]/.test(kit));
+check("every screen has a micro-label and a status pill", /export function Head\(/.test(kit) && /export function Pill\(/.test(kit));
 check("the speed ring is filled by the view, not by CSS alone", /\.mu-ring/.test(css) && /data-art-live/.test(art));
 check("the artwork is visible before JavaScript decides to animate it", !/\.mu-ring[\s\S]{0,120}opacity: 0/.test(css));
 check("feature art ships no raster assets", !/\.(webp|png|jpg)/.test(art));
@@ -163,6 +164,18 @@ check("toasts wrap on a narrow screen", /max-w-\[calc\(100vw/.test(shell));
 check("cards are allowed to shrink inside a grid", /min-w-0 rounded-\[20px\]/.test(ui));
 check("the AI import pane is mounted with the other panes", /ImportPane/.test(dashboard) && /visited.includes\("import"\)/.test(dashboard));
 check("the AI import tab is in the navigation", /id: "import"/.test(shell));
+
+/* -------------------------------------- each page draws its own screen */
+const pageArt = readFileSync("src/components/PageArt.tsx", "utf8");
+const pageHero = readFileSync("src/components/Page.tsx", "utf8");
+const servicePage = readFileSync("src/pages/site/ServicePage.tsx", "utf8");
+const cmsSrc = readFileSync("src/lib/cms.ts", "utf8");
+
+check("service pages no longer borrow the feature-card drawings", !/FeatureArt/.test(pageHero) && !/FeatureArt/.test(servicePage));
+check("every service has its own screen", ["business-websites", "ecommerce-websites", "booking-systems", "custom-software", "cms", "school-management-system", "rolldesk"].every((id) => pageArt.includes(`"${id}"`)));
+check("the school page shows a register, not a domain panel", /Grade 8A/.test(pageArt) && /present today/.test(pageArt));
+check("an uploaded photo replaces the drawing on a page", /page-\$\{art\}/.test(pageHero) && /PAGE_SLOTS/.test(cmsSrc));
+check("page heroes are editable in the dashboard", /PAGE_SLOTS/.test(readFileSync("src/pages/admin/ImagesPane.tsx", "utf8")));
 
 console.log(`\n${pass}/${pass + fails.length} design checks passed`);
 if (fails.length) {

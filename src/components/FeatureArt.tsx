@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "../utils/cn";
+import { Head, Pill, Screen, body, faint, hair, stage } from "./mini/kit";
 
 /**
  * The eight feature pictures, drawn in code.
@@ -17,47 +18,6 @@ import { cn } from "../utils/cn";
  * The owner can replace any of them with an uploaded image or video from the
  * dashboard; when that happens the site renders the upload instead.
  */
-
-/* ------------------------------------------------------------------ pieces */
-
-/** The white screen itself: hairline edge, paper shadow, 14px corners. */
-const screen =
-  "flex w-full max-w-[250px] flex-col rounded-[14px] border border-[rgba(23,21,15,0.09)] bg-[#fffdfa] p-[11px] " +
-  "shadow-[0_1px_2px_rgba(23,21,15,0.05),0_18px_36px_-26px_rgba(23,21,15,0.45)]";
-
-const micro = "text-[10px] font-medium tracking-[0.085em] uppercase";
-const faint = "text-[#948d7d]";
-const body = "text-[#3a372f]";
-const hair = "border-[rgba(23,21,15,0.075)]";
-
-const pillTones = {
-  sand: "bg-[#f2ede0] text-[#7d7767]",
-  green: "bg-[#e7f1e5] text-[#3d6b4c]",
-  amber: "bg-[#fbf0d8] text-[#8b6420]",
-  blue: "bg-[#e9eefc] text-[#2f56d6]",
-} as const;
-
-function Pill({ tone = "sand", children }: { tone?: keyof typeof pillTones; children: ReactNode }) {
-  return (
-    <span className={cn("shrink-0 rounded-full px-[7px] py-[3px] text-[9.5px] font-medium whitespace-nowrap", pillTones[tone])}>
-      {children}
-    </span>
-  );
-}
-
-/** Label on the left, status pill on the right — the top row of every screen. */
-function Head({ label, tag, tone }: { label: string; tag: string; tone?: keyof typeof pillTones }) {
-  return (
-    <div className="mb-[9px] flex items-center justify-between gap-2">
-      <span className={cn(micro, faint)}>{label}</span>
-      <Pill tone={tone}>{tag}</Pill>
-    </div>
-  );
-}
-
-function Screen({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn(screen, className)}>{children}</div>;
-}
 
 const scenes = [
   /* ---------------------------------------------------- 1 · a design for you */
@@ -308,7 +268,7 @@ const scenes = [
               <span className="block truncate text-[9.5px] font-medium text-ink-950">Opening hours</span>
               <span className="block text-[8.5px] text-[#8b8577]">Closed on Sunday</span>
             </span>
-            <span className="rounded-full bg-[#e7f1e5] px-[6px] py-[2px] text-[8.5px] font-medium text-[#3d6b4c]">Updated</span>
+            <Pill tone="green">Updated</Pill>
           </div>
 
           <div className="flex items-center gap-[6px]">
@@ -394,9 +354,7 @@ export function FeatureArt({ index }: { index: number }) {
       ref={ref}
       aria-hidden
       data-art-live={live === null ? undefined : live ? "true" : "false"}
-      style={{
-        background: "radial-gradient(130% 92% at 50% 0%, #fbf8f0 0%, #f0e9d9 48%, #e5dac3 100%)",
-      }}
+      style={{ background: stage }}
       className="media-frame h-full w-full rounded-[20px]"
     >
       <div className="grid h-full w-full place-items-center p-[6%]">

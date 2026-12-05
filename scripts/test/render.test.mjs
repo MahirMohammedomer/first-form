@@ -313,6 +313,31 @@ function expectAbsent(html, text, name) {
   admin.unmount();
 }
 
+/* ------------------------------------------------------- service page heroes */
+{
+  const school = await mount("/services/school-management-system", "en");
+  const html = school.html();
+  expectText(html, "Grade 8A", "the school page hero draws a class register");
+  expectText(html, "present today", "the register counts attendance");
+  expectAbsent(html, "SSL certificate", "the school page no longer shows the feature-card artwork");
+  school.unmount();
+
+  const shop = await mount("/services/ecommerce-websites", "en");
+  expectText(shop.html(), "Pay with Telebirr", "the e-commerce page hero draws a checkout");
+  shop.unmount();
+
+  const cms = await mount("/services/cms", "en");
+  const cmsHtml = cms.html();
+  expectText(cmsHtml, "Inside the dashboard", "an uploaded page photo wins over the drawing");
+  check("the uploaded page photo is used as an image", /uploads\/cms-hero\.webp/.test(cmsHtml));
+  expectAbsent(cmsHtml, "Changed 2 min ago", "the drawing is not rendered behind the photo");
+  cms.unmount();
+
+  const roll = await mount("/work/rolldesk", "en");
+  expectText(roll.html(), "Skate 08", "the Rolldesk case study shows the rental screen");
+  roll.unmount();
+}
+
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} render checks passed`);
 if (failed.length) {

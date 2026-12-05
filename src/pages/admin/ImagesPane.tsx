@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCMS } from "../../context/CMSContext";
-import { FEATURE_SLOTS, IMAGE_HINTS, type SiteImage } from "../../lib/cms";
+import { FEATURE_SLOTS, IMAGE_HINTS, PAGE_SLOTS, type SiteImage } from "../../lib/cms";
 import { isVideoFile, uploadImage } from "../../lib/adminApi";
 import { supabase } from "../../lib/supabase";
 import { cn } from "../../utils/cn";
@@ -16,11 +16,21 @@ const SLOTS: Array<{ key: string; title: string; description: string }> = [
 
 
 /**
- * The eight feature cards. Each slot shows the built-in code drawing until the
- * owner uploads an image or a short video (MP4 / WebM / MOV), which then takes
- * over on the public site.
+ * A group of slots. Each one shows the built-in code drawing until the owner
+ * uploads an image or a short video (MP4 / WebM / MOV), which then takes over
+ * on the public site.
  */
-function FeatureCards({ images }: { images: Record<string, SiteImage> }) {
+function MediaSlots({
+  images,
+  slots,
+  title,
+  description,
+}: {
+  images: Record<string, SiteImage>;
+  slots: ReadonlyArray<{ key: string; title: string }>;
+  title: string;
+  description: string;
+}) {
   const { drafts, stage } = useDrafts();
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -71,12 +81,9 @@ function FeatureCards({ images }: { images: Record<string, SiteImage> }) {
   }
 
   return (
-    <Card
-      title="Feature cards"
-      description="Each card starts as a design drawn in code. Upload an image or a short looping video (MP4, WebM, MOV · up to 15 MB) to replace it — the built-in design comes back when you clear the slot. Uploads are staged as drafts until you publish."
-    >
+    <Card title={title} description={description}>
       <ul className="grid gap-3 sm:grid-cols-2">
-        {FEATURE_SLOTS.map((slot, i) => {
+        {slots.map((slot) => {
           const url = shown(slot.key);
           const video = isVideoFile(url);
           const working = busy === slot.key;
@@ -85,7 +92,7 @@ function FeatureCards({ images }: { images: Record<string, SiteImage> }) {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-semibold text-ink-900">{slot.title}</p>
-                  <p className="mt-0.5 font-mono text-[10.5px] text-ink-300">slot {i + 1}</p>
+                  <p className="mt-0.5 font-mono text-[10.5px] text-ink-300">{slot.key}</p>
                 </div>
                 <span className="flex shrink-0 items-center gap-1.5">
                   {staged[slot.key] ? <DraftChip /> : null}
@@ -292,7 +299,19 @@ export function ImagesPane() {
         </div>
       </Card>
 
-      <FeatureCards images={images} />
+      <MediaSlots
+        images={images}
+        slots={FEATURE_SLOTS}
+        title="Feature cards"
+        description="Each card starts as a design drawn in code. Upload an image or a short looping video (MP4, WebM, MOV · up to 15 MB) to replace it — the built-in design comes back when you clear the slot. Uploads are staged as drafts until you publish."
+      />
+
+      <MediaSlots
+        images={images}
+        slots={PAGE_SLOTS}
+        title="Page heroes"
+        description="The picture at the top of each service page, and of the Rolldesk case study. These start as a screen drawn in code for that page. Upload a real photo — your own school, your own shop, a client's site — and it replaces the drawing; clear the slot to bring the drawing back."
+      />
 
       <Card
         title="Uploaded files"
