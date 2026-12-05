@@ -61,7 +61,7 @@ function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage
   const drift = useParallax<HTMLDivElement>(MEDIA_DRIFT[index % MEDIA_DRIFT.length]);
 
   return (
-    <div className="media-frame relative aspect-[11/7] w-full rounded-[20px]">
+    <div className="media-frame relative aspect-[4/3] w-full rounded-[20px]">
       {/* The bleed is bigger than the largest drift, so the drawing can never
           slide far enough to expose the frame's own edge. */}
       <div ref={drift} className="absolute inset-[-14%]">
@@ -129,7 +129,7 @@ function FeatureCard({
       <div ref={drift} className="h-full">
         <article
           data-feature-card
-          className="group flex h-full flex-col rounded-[26px] bg-[#f4f4f0] p-2.5 transition-[transform,background-color] duration-500 ease-out hover:-translate-y-1 hover:bg-[#f0f0eb] motion-reduce:transform-none"
+          className="group flex h-full flex-col rounded-[26px] bg-[#f8f4eb] p-2.5 transition-[transform,background-color] duration-500 ease-out hover:-translate-y-1 hover:bg-[#f3eee1] motion-reduce:transform-none"
         >
           <FeatureMedia index={index} media={media} Icon={Icon} />
 

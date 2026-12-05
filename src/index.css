@@ -287,7 +287,47 @@ body {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: #eef1e7;
+  background: #f2ebda;
+}
+
+/* ---------- Feature mini-UI ----------
+   The speed ring in the "Fast, even on slow internet" artwork draws itself the
+   first time the card is in view. The "still" state is only applied after
+   mount (data-art-live="false"), so a prerendered page, a slow phone or a
+   browser without IntersectionObserver never shows an empty ring. */
+.mu-ring {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 1;
+}
+
+/* While the artwork is parked out of view the ring is empty, and there is no
+   transition, so the initial "empty" state can never animate *backwards*. */
+[data-art-live="false"] .mu-ring {
+  stroke-dashoffset: 100;
+  transition: none;
+}
+
+[data-art-live="true"] .mu-ring {
+  transition: stroke-dashoffset 1.6s var(--ease-out-expo) 0.15s;
+}
+
+[data-perf="lite"] .mu-ring,
+.mu-ring {
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mu-ring,
+  [data-art-live="false"] .mu-ring {
+    transition: none;
+    stroke-dashoffset: 1;
+  }
+}
+
+[data-perf="lite"] .mu-ring,
+[data-perf="lite"] [data-art-live="false"] .mu-ring {
+  transition: none;
+  stroke-dashoffset: 1;
 }
 
 /* ---------- Low-power devices ----------

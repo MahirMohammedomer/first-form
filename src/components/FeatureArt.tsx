@@ -1,295 +1,408 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../utils/cn";
 
 /**
  * The eight feature pictures, drawn in code.
  *
- * Each one is a small, deliberate UI scene in the site's palette (sage paper,
- * white cards, ink type, one blue accent). They are decorative — the card title
- * and paragraph carry the meaning — so the wrapper is aria-hidden.
+ * Each one is a small product screen — a page being edited, a phone storefront,
+ * a WhatsApp thread, a Google result, a language switch, a speed reading, a
+ * domain hand-over, a content update — sitting on a warm sand stage. They are
+ * built from the same few pieces (a hairline card, an uppercase micro-label, a
+ * status pill, a tabular figure) so the row reads as one product, not eight
+ * illustrations.
+ *
+ * They are decorative: the card title and paragraph carry the meaning, so the
+ * wrapper is aria-hidden and the text inside never reaches a screen reader.
  *
  * The owner can replace any of them with an uploaded image or video from the
  * dashboard; when that happens the site renders the upload instead.
  */
 
-const frame = "relative h-full w-full overflow-hidden";
+/* ------------------------------------------------------------------ pieces */
 
-function Browser({ className, children }: { className?: string; children?: ReactNode }) {
+/** The white screen itself: hairline edge, paper shadow, 14px corners. */
+const screen =
+  "flex w-full max-w-[250px] flex-col rounded-[14px] border border-[rgba(23,21,15,0.09)] bg-[#fffdfa] p-[11px] " +
+  "shadow-[0_1px_2px_rgba(23,21,15,0.05),0_18px_36px_-26px_rgba(23,21,15,0.45)]";
+
+const micro = "text-[10px] font-medium tracking-[0.085em] uppercase";
+const faint = "text-[#948d7d]";
+const body = "text-[#3a372f]";
+const hair = "border-[rgba(23,21,15,0.075)]";
+
+const pillTones = {
+  sand: "bg-[#f2ede0] text-[#7d7767]",
+  green: "bg-[#e7f1e5] text-[#3d6b4c]",
+  amber: "bg-[#fbf0d8] text-[#8b6420]",
+  blue: "bg-[#e9eefc] text-[#2f56d6]",
+} as const;
+
+function Pill({ tone = "sand", children }: { tone?: keyof typeof pillTones; children: ReactNode }) {
   return (
-    <div className={cn("rounded-[10px] bg-white shadow-[0_10px_24px_-14px_rgba(10,10,11,0.35)] ring-1 ring-ink-900/8", className)}>
-      <div className="flex items-center gap-1 border-b border-ink-900/6 px-2 py-1.5">
-        <span className="h-1.5 w-1.5 rounded-full bg-ink-900/15" />
-        <span className="h-1.5 w-1.5 rounded-full bg-ink-900/10" />
-        <span className="h-1.5 w-1.5 rounded-full bg-ink-900/10" />
-        <span className="ml-2 h-1.5 w-10 rounded-full bg-ink-900/6" />
-      </div>
+    <span className={cn("shrink-0 rounded-full px-[7px] py-[3px] text-[9.5px] font-medium whitespace-nowrap", pillTones[tone])}>
       {children}
+    </span>
+  );
+}
+
+/** Label on the left, status pill on the right — the top row of every screen. */
+function Head({ label, tag, tone }: { label: string; tag: string; tone?: keyof typeof pillTones }) {
+  return (
+    <div className="mb-[9px] flex items-center justify-between gap-2">
+      <span className={cn(micro, faint)}>{label}</span>
+      <Pill tone={tone}>{tag}</Pill>
     </div>
   );
 }
 
-function SceneCustom() {
-  return (
-    <div className={cn(frame, "p-[9%]")}>
-      <div className="absolute inset-x-[10%] top-[13%] bottom-[16%]">
-        <Browser className="h-full">
-          <div className="flex h-full flex-col gap-[6%] p-[6%]">
-            <div className="h-[34%] rounded-[6px] bg-[#cfd9c4]" />
-            <div className="h-1.5 w-[70%] rounded-full bg-ink-900/18" />
-            <div className="h-1.5 w-[45%] rounded-full bg-ink-900/10" />
-            <div className="mt-auto flex items-center gap-1.5">
-              <span className="h-4 w-12 rounded-full bg-accent-600" />
-              <span className="h-4 w-9 rounded-full bg-ink-900/8" />
+function Screen({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn(screen, className)}>{children}</div>;
+}
+
+const scenes = [
+  /* ---------------------------------------------------- 1 · a design for you */
+  function SceneDesign() {
+    return (
+      <Screen>
+        <Head label="Home · draft" tag="Editing" tone="amber" />
+
+        <div className={cn("rounded-[9px] border bg-[#f8f4ea] p-[6px]", hair)}>
+          <div className="relative h-[28px] overflow-hidden rounded-[6px] bg-[#dde5d1]">
+            <span className="absolute top-[6px] left-[6px] h-[4px] w-[26px] rounded-full bg-white/75" />
+            <span className="absolute bottom-[6px] left-[6px] h-[3px] w-[42px] rounded-full bg-white/55" />
+          </div>
+          <p className="mt-[6px] text-[11px] leading-tight font-semibold text-ink-950">Selam Furniture</p>
+          <p className="mt-[2px] text-[9px] leading-snug text-[#8b8577]">Warm pieces, made in Addis.</p>
+        </div>
+
+        <div className="mt-[6px] flex gap-[4px]">
+          <span className="flex-1 rounded-[5px] bg-ink-950 py-[4px] text-center text-[9.5px] font-medium text-white">
+            Book a visit
+          </span>
+          <span className={cn("flex-1 rounded-[5px] border py-[4px] text-center text-[9.5px] font-medium text-[#3a372f]", hair)}>
+            Menu
+          </span>
+        </div>
+
+        <div className={cn("mt-[6px] flex items-center justify-between border-t pt-[5px] text-[9px]", hair, faint)}>
+          <span>6 sections</span>
+          <span className="inline-flex items-center gap-[3px]">
+            <span className="h-[3px] w-[3px] rounded-full bg-emerald-600" /> Saved
+          </span>
+        </div>
+      </Screen>
+    );
+  },
+
+  /* ------------------------------------------------------- 2 · phone first */
+  function ScenePhone() {
+    return (
+      <div
+        className="w-[140px] rounded-[19px] border border-[rgba(23,21,15,0.1)] bg-[#fffdfa] p-[5px]
+          shadow-[0_1px_2px_rgba(23,21,15,0.05),0_18px_36px_-26px_rgba(23,21,15,0.45)]"
+      >
+        <div className="mx-auto mb-[5px] h-[3px] w-[26px] rounded-full bg-ink-950/12" />
+        <div className={cn("overflow-hidden rounded-[14px] border", hair)}>
+          <div className="relative h-[56px] bg-[#dde5d1]">
+            <span className="absolute top-[6px] left-[6px] h-[4px] w-[22px] rounded-full bg-white/75" />
+            <span className="absolute bottom-[6px] left-[6px] text-[9px] font-semibold text-[#3f5334]">Attikem</span>
+          </div>
+          <div className="p-[7px]">
+            <p className="text-[11px] leading-tight font-semibold text-ink-950">Sofa · 24,000 ETB</p>
+            <p className="mt-[2px] text-[8.5px] text-[#8b8577]">Delivery in Addis</p>
+            <div className="mt-[6px] rounded-[5px] bg-[#25d366] py-[4px] text-center text-[9px] font-semibold text-white">
+              Chat on WhatsApp
             </div>
           </div>
-        </Browser>
-      </div>
-
-      {/* swatch stack */}
-      <div className="absolute right-[6%] bottom-[10%] h-[26%] w-[13%] rotate-[8deg] rounded-[6px] bg-white shadow-[0_8px_18px_-12px_rgba(10,10,11,0.4)] ring-1 ring-ink-900/8">
-        <span className="absolute inset-x-1 top-1 h-[26%] rounded-[3px] bg-[#cfd9c4]" />
-        <span className="absolute inset-x-1 top-[38%] h-[24%] rounded-[3px] bg-accent-600/85" />
-        <span className="absolute inset-x-1 bottom-1 h-[24%] rounded-[3px] bg-ink-900/80" />
-      </div>
-
-      {/* cursor */}
-      <svg className="absolute bottom-[22%] left-[26%] h-4 w-4 text-ink-950" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-        <path d="M5 3l14 8-6 1.5L10 19z" />
-      </svg>
-    </div>
-  );
-}
-
-function SceneMobile() {
-  return (
-    <div className={cn(frame, "flex items-center justify-center gap-[6%] p-[8%]")}>
-      {/* tablet outline */}
-      <div className="hidden h-[72%] w-[34%] -rotate-3 rounded-[10px] border border-dashed border-ink-900/25 sm:block">
-        <div className="mx-auto mt-[12%] h-1.5 w-[60%] rounded-full bg-ink-900/12" />
-        <div className="mx-auto mt-2 h-1.5 w-[40%] rounded-full bg-ink-900/8" />
-      </div>
-
-      {/* phone */}
-      <div className="relative h-[86%] w-[38%] min-w-[92px] rounded-[16px] bg-white p-[6%] shadow-[0_14px_28px_-16px_rgba(10,10,11,0.45)] ring-1 ring-ink-900/10">
-        <span className="absolute left-1/2 top-[5%] h-1 w-6 -translate-x-1/2 rounded-full bg-ink-900/15" />
-        <div className="mt-[22%] h-[30%] rounded-[6px] bg-[#cfd9c4]" />
-        <div className="mt-[8%] h-1.5 w-[85%] rounded-full bg-ink-900/18" />
-        <div className="mt-1.5 h-1.5 w-[55%] rounded-full bg-ink-900/10" />
-        <div className="mt-auto pt-[10%]">
-          <span className="block h-5 w-full rounded-full bg-[#25d366]" />
         </div>
       </div>
-    </div>
-  );
-}
+    );
+  },
 
-function SceneChat() {
-  return (
-    <div className={cn(frame, "p-[10%]")}>
-      <div className="flex h-full flex-col justify-between">
-        <div className="flex flex-col gap-2">
-          <div className="w-[64%] self-start rounded-[12px] rounded-bl-[4px] bg-white px-3 py-2 shadow-[0_8px_16px_-14px_rgba(10,10,11,0.5)] ring-1 ring-ink-900/6">
-            <div className="h-1.5 w-full rounded-full bg-ink-900/14" />
-            <div className="mt-1.5 h-1.5 w-[62%] rounded-full bg-ink-900/10" />
-          </div>
-          <div className="w-[56%] self-end rounded-[12px] rounded-br-[4px] bg-[#dff6e6] px-3 py-2 ring-1 ring-[#25d366]/25">
-            <div className="h-1.5 w-full rounded-full bg-[#25d366]/45" />
-            <div className="mt-1.5 h-1.5 w-[48%] rounded-full bg-[#25d366]/30" />
-          </div>
+  /* ------------------------------------------------------------- 3 · chat */
+  function SceneChat() {
+    return (
+      <Screen>
+        <Head label="WhatsApp" tag="Online" tone="green" />
+
+        <div className="space-y-[4px]">
+          <p className={cn("w-[82%] rounded-[9px] rounded-bl-[3px] border bg-white px-[7px] py-[5px] text-[9.5px] leading-snug", hair, body)}>
+            Selam! Do you deliver to Bole?
+          </p>
+          <p className="ml-auto w-[76%] rounded-[9px] rounded-br-[3px] bg-[#e2f5e9] px-[7px] py-[5px] text-[9.5px] leading-snug text-[#1f4a30]">
+            Yes — today. 2,500 birr.
+          </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 flex-1 items-center gap-1.5 rounded-full bg-white px-3 ring-1 ring-ink-900/8">
-            <div className="h-1.5 w-[46%] rounded-full bg-ink-900/10" />
-          </div>
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-[#25d366] text-white">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
-              <path d="m4 12 16-8-6 16-3-7z" />
-            </svg>
-          </span>
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-[#2aabee] text-white">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-              <path d="M21 4 3 11l6 2 2 6z" />
+        <div className="mt-[6px] flex gap-[4px]">
+          <span className="rounded-full bg-[#f2ede0] px-[7px] py-[3px] text-[9px] text-[#6f695c]">Price list</span>
+          <span className="rounded-full bg-[#f2ede0] px-[7px] py-[3px] text-[9px] text-[#6f695c]">Location</span>
+        </div>
+
+        <div className={cn("mt-[7px] flex items-center gap-[4px] border-t pt-[6px]", hair)}>
+          <span className={cn("flex-1 rounded-full bg-[#f8f5ec] px-[8px] py-[4px] text-[9px]", faint)}>Type a message</span>
+          <span className="grid h-[17px] w-[17px] place-items-center rounded-full bg-[#25d366] text-white">
+            <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
+              <path d="M5 12h13M12 5l7 7-7 7" />
             </svg>
           </span>
         </div>
-      </div>
-    </div>
-  );
-}
+      </Screen>
+    );
+  },
 
-function SceneGoogle() {
-  return (
-    <div className={cn(frame, "flex flex-col justify-center gap-3 p-[10%]")}>
-      <div className="flex h-8 items-center gap-2 rounded-full bg-white px-3 ring-1 ring-ink-900/8 shadow-[0_6px_14px_-12px_rgba(10,10,11,0.5)]">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2f56d6" strokeWidth="2.4" aria-hidden>
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
-        <div className="h-1.5 w-[52%] rounded-full bg-ink-900/12" />
-      </div>
-
-      <div className="flex items-center gap-2.5 rounded-[10px] bg-white p-2.5 ring-1 ring-ink-900/8">
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] bg-[#e8efe0] text-ink-900">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-            <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" />
-            <circle cx="12" cy="10" r="2.4" />
+  /* ----------------------------------------------------------- 4 · Google */
+  function SceneGoogle() {
+    return (
+      <Screen>
+        <div className={cn("flex items-center gap-[5px] rounded-full border bg-white px-[7px] py-[5px]", hair)}>
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#2f56d6" strokeWidth="2.6" aria-hidden>
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.6-3.6" />
           </svg>
+          <span className="truncate text-[9.5px] text-[#57534a]">furniture addis ababa</span>
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="h-1.5 w-[58%] rounded-full bg-ink-900/16" />
-          <div className="mt-1.5 flex gap-1">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <span key={i} className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            ))}
+
+        <div className={cn("mt-[7px] rounded-[9px] border p-[7px]", hair)}>
+          <div className="flex items-center gap-[5px]">
+            <span className="grid h-[15px] w-[15px] shrink-0 place-items-center rounded-[4px] bg-[#eef1e7] text-[9px] font-bold text-[#3f5334]">
+              A
+            </span>
+            <span className="truncate text-[9.5px] font-medium text-ink-950">Attikem Furni…</span>
+            <Pill tone="green">Open</Pill>
+          </div>
+
+          <p className="mt-[4px] text-[11px] leading-tight font-medium text-[#2340b4]">Attikem Furniture · Addis Ababa</p>
+          <p className="mt-[2px] truncate text-[9px] text-[#3d6b4c]">attikem-furniture.et</p>
+
+          <div className="mt-[4px] flex items-center gap-[4px]">
+            <span className="text-[9px] leading-none tracking-tight text-[#e0a11c]">★★★★★</span>
+            <span className="text-[9px] text-[#8b8577]">4.9 · 112 reviews</span>
           </div>
         </div>
-        <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[9px] font-semibold text-emerald-700">Open</span>
-      </div>
-    </div>
-  );
-}
+      </Screen>
+    );
+  },
 
-function SceneBilingual() {
-  return (
-    <div className={cn(frame, "flex items-center justify-center gap-3 p-[9%]")}>
-      <div className="flex h-[62%] w-[38%] -rotate-2 flex-col items-center justify-center rounded-[10px] bg-white shadow-[0_10px_22px_-16px_rgba(10,10,11,0.45)] ring-1 ring-ink-900/8">
-        <span className="text-[clamp(18px,3.4vw,30px)] leading-none font-semibold tracking-tight text-ink-950">Aa</span>
-        <span className="mt-2 h-1 w-8 rounded-full bg-ink-900/12" />
-      </div>
+  /* --------------------------------------------------------- 5 · bilingual */
+  function SceneBilingual() {
+    return (
+      <Screen>
+        <Head label="Homepage" tag="2 languages" tone="blue" />
 
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink-950 text-white shadow-soft">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
-          <path d="M4 8h13l-3-3M20 16H7l3 3" />
-        </svg>
-      </span>
+        <div className="flex gap-[4px]">
+          <span className="flex-1 rounded-[5px] bg-ink-950 py-[4px] text-center text-[9.5px] font-medium text-white">
+            Aa English
+          </span>
+          <span className={cn("flex-1 rounded-[5px] border py-[4px] text-center text-[9.5px] font-medium text-[#3a372f]", hair)}>
+            አማርኛ
+          </span>
+        </div>
 
-      <div className="flex h-[62%] w-[38%] rotate-2 flex-col items-center justify-center rounded-[10px] bg-[#e8efe0] ring-1 ring-ink-900/8">
-        <span className="font-ethiopic text-[clamp(16px,3.2vw,28px)] leading-none font-semibold text-ink-950">አማ</span>
-        <span className="mt-2 h-1 w-8 rounded-full bg-ink-900/12" />
-      </div>
-    </div>
-  );
-}
+        <div className={cn("mt-[7px] space-y-[3px] rounded-[7px] bg-[#f8f4ea] px-[7px] py-[6px]")}>
+          <p className="text-[11px] leading-snug font-medium text-ink-950">A free prototype in 3 days.</p>
+          <p className="font-ethiopic text-[11px] leading-snug text-[#6f695c]">ነጻ ናሙና በ3 ቀናት።</p>
+        </div>
 
-function SceneSpeed() {
-  return (
-    <div className={cn(frame, "flex items-center justify-center p-[10%]")}>
-      <svg viewBox="0 0 120 70" className="h-[70%] w-full max-w-[160px]" aria-hidden>
-        <path d="M10 62a50 50 0 0 1 100 0" fill="none" stroke="rgba(10,10,11,0.10)" strokeWidth="8" strokeLinecap="round" />
-        <path d="M10 62a50 50 0 0 1 62-48" fill="none" stroke="#2f56d6" strokeWidth="8" strokeLinecap="round" />
-        <circle cx="60" cy="62" r="4" fill="#0a0a0b" />
-        <path d="M60 62 88 30" stroke="#0a0a0b" strokeWidth="2.6" strokeLinecap="round" />
-      </svg>
-      <div className="absolute bottom-[12%] flex items-baseline gap-1">
-        <span className="font-mono text-[clamp(13px,2.6vw,20px)] font-semibold text-ink-950">0.9</span>
-        <span className="text-[10px] font-medium tracking-wide text-ink-400 uppercase">sec</span>
-      </div>
-      <svg className="absolute top-[12%] right-[12%] h-5 w-5 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-        <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
-      </svg>
-    </div>
-  );
-}
+        <div className={cn("mt-[7px] flex items-center gap-[4px] border-t pt-[6px] text-[9px]", hair, faint)}>
+          <span className="h-[3px] w-[3px] rounded-full bg-emerald-600" />
+          Both versions stay in sync
+        </div>
+      </Screen>
+    );
+  },
 
-function SceneSetup() {
-  return (
-    <div className={cn(frame, "flex flex-col items-center justify-center gap-2.5 p-[10%]")}>
-      <div className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 ring-1 ring-ink-900/8">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-        <span className="font-mono text-[10px] font-medium text-ink-700">yourbusiness.et</span>
-      </div>
+  /* ------------------------------------------------------------- 6 · speed */
+  function SceneSpeed() {
+    return (
+      <Screen>
+        <Head label="Page speed" tag="0.9 s" tone="green" />
 
-      <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-[8px] bg-white text-ink-800 ring-1 ring-ink-900/8">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-            <rect x="4" y="10" width="16" height="10" rx="2" />
-            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-          </svg>
-        </span>
-        <span className="h-px w-6 bg-ink-900/15" />
-        <span className="grid h-8 w-8 place-items-center rounded-[8px] bg-white text-ink-800 ring-1 ring-ink-900/8">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-            <rect x="3" y="4" width="18" height="7" rx="2" />
-            <rect x="3" y="13" width="18" height="7" rx="2" />
-            <path d="M7 7.5h.01M7 16.5h.01" />
-          </svg>
-        </span>
-        <span className="h-px w-6 bg-ink-900/15" />
-        <span className="grid h-8 w-8 place-items-center rounded-[8px] bg-ink-950 text-white">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <div className="flex items-center gap-[9px]">
+          <div className="relative h-[44px] w-[44px] shrink-0">
+            <svg viewBox="0 0 44 44" className="h-full w-full -rotate-90" aria-hidden>
+              <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(23,21,15,0.09)" strokeWidth="4" />
+              <circle
+                cx="22"
+                cy="22"
+                r="18"
+                fill="none"
+                stroke="#2f56d6"
+                strokeWidth="4"
+                strokeLinecap="round"
+                pathLength={100}
+                className="mu-ring"
+              />
+            </svg>
+            <span className="absolute inset-0 grid place-items-center text-[11px] font-semibold tabular-nums text-ink-950">99</span>
+          </div>
+
+          <div className="min-w-0">
+            <p className="flex items-baseline gap-[3px]">
+              <span className="text-[27px] leading-none font-semibold tracking-[-0.045em] tabular-nums text-ink-950">0.9</span>
+              <span className="text-[9.5px] text-[#8b8577]">sec</span>
+            </p>
+            <p className="mt-[3px] text-[9px] text-[#8b8577]">on 3G, Addis</p>
+          </div>
+        </div>
+
+        <div className={cn("mt-[8px] flex items-center justify-between border-t pt-[6px] text-[9px]", hair, faint)}>
+          <span>LCP 0.8 s</span>
+          <span>CLS 0.01</span>
+          <span className="font-medium text-[#3d6b4c]">Fast</span>
+        </div>
+      </Screen>
+    );
+  },
+
+  /* ------------------------------------------------------------- 7 · setup */
+  function SceneSetup() {
+    return (
+      <Screen>
+        <Head label="Setup" tag="Handled" tone="green" />
+
+        <div className={cn("flex items-center gap-[5px] rounded-[8px] border bg-[#f9f6ee] px-[7px] py-[6px]", hair)}>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#2f56d6" strokeWidth="2" aria-hidden>
             <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18" />
+            <path d="M3 12h18M12 3c3 3.6 3 14.4 0 18M12 3c-3 3.6-3 14.4 0 18" />
           </svg>
-        </span>
-      </div>
-
-      <div className="flex gap-1">
-        {[0, 1, 2, 3].map((i) => (
-          <span key={i} className="h-1 w-1 rounded-full bg-ink-900/20" />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function SceneUpdates() {
-  return (
-    <div className={cn(frame, "flex flex-col justify-center gap-3 p-[12%]")}>
-      {[
-        { on: true, w: "62%" },
-        { on: false, w: "44%" },
-      ].map((row, i) => (
-        <div key={i} className="flex items-center justify-between gap-3 rounded-full bg-white px-3 py-2 ring-1 ring-ink-900/8">
-          <div className="flex-1">
-            <span className="block h-1.5 rounded-full bg-ink-900/14" style={{ width: row.w }} />
-            <span className="mt-1.5 block h-1 w-[26%] rounded-full bg-ink-900/8" />
-          </div>
-          <span
-            className={cn(
-              "relative h-4 w-7 shrink-0 rounded-full transition-colors",
-              row.on ? "bg-[#25d366]" : "bg-ink-900/15",
-            )}
-          >
-            <span
-              className={cn(
-                "absolute top-0.5 h-3 w-3 rounded-full bg-white shadow-sm",
-                row.on ? "right-0.5" : "left-0.5",
-              )}
-            />
-          </span>
+          <span className="truncate font-mono text-[9.5px] font-medium text-ink-950">yourbusiness.et</span>
+          <span className="ml-auto h-[5px] w-[5px] shrink-0 rounded-full bg-emerald-500" />
         </div>
-      ))}
 
-      <div className="flex items-center gap-2 px-1">
-        <span className="h-1 flex-1 rounded-full bg-ink-900/10">
-          <span className="block h-1 w-[46%] rounded-full bg-accent-600" />
-        </span>
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-ink-800 ring-1 ring-ink-900/10">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <div className="mt-[6px] space-y-[5px]">
+          {[
+            { name: "SSL certificate", value: "Active" },
+            { name: "Hosting", value: "Live" },
+          ].map((row) => (
+            <div key={row.name} className="flex items-center justify-between gap-2">
+              <span className="text-[9.5px] text-[#3a372f]">{row.name}</span>
+              <span className="inline-flex items-center gap-[3px] text-[9px] font-medium text-[#3d6b4c]">
+                <span className="h-[3px] w-[3px] rounded-full bg-emerald-600" />
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className={cn("mt-[7px] border-t pt-[6px] text-[9px]", hair, faint)}>You just approve it.</div>
+      </Screen>
+    );
+  },
+
+  /* ----------------------------------------------------------- 8 · updates */
+  function SceneUpdates() {
+    return (
+      <Screen>
+        <Head label="Updates" tag="Synced" tone="green" />
+
+        <div className="space-y-[5px]">
+          <div className="flex items-center gap-[6px]">
+            <span className="grid h-[17px] w-[17px] shrink-0 place-items-center rounded-[5px] bg-[#f2ede0] text-[#5f5a4e]">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[9.5px] font-medium text-ink-950">Opening hours</span>
+              <span className="block text-[8.5px] text-[#8b8577]">Closed on Sunday</span>
+            </span>
+            <span className="rounded-full bg-[#e7f1e5] px-[6px] py-[2px] text-[8.5px] font-medium text-[#3d6b4c]">Updated</span>
+          </div>
+
+          <div className="flex items-center gap-[6px]">
+            <span className="grid h-[17px] w-[17px] shrink-0 place-items-center rounded-[5px] bg-[#f2ede0] text-[#5f5a4e]">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+              </svg>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[9.5px] font-medium text-ink-950">Sofa · price</span>
+              <span className="block text-[8.5px] text-[#8b8577]">24,000 ETB</span>
+            </span>
+            <Pill tone="sand">2 min</Pill>
+          </div>
+        </div>
+
+        <div className={cn("mt-[7px] flex items-center gap-[4px] border-t pt-[6px] text-[9px]", hair, faint)}>
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
             <path d="m4 20 4-1 10-10a2.8 2.8 0 0 0-4-4L4 15z" />
           </svg>
-        </span>
-      </div>
-    </div>
-  );
-}
+          You ask, we change it
+        </div>
+      </Screen>
+    );
+  },
+];
 
-const scenes = [SceneCustom, SceneMobile, SceneChat, SceneGoogle, SceneBilingual, SceneSpeed, SceneSetup, SceneUpdates];
+/* ----------------------------------------------------------------- motion */
+
+/**
+ * The artwork comes alive once, when it first scrolls into view: the speed ring
+ * draws itself in. Everything is visible by default — the "still" state is only
+ * applied after mount, so a prerendered page, a slow connection or a browser
+ * without IntersectionObserver can never show an empty frame.
+ */
+function useArtLive() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState<boolean | null>(null);
+
+  // Layout effect: the "parked" state is in place before the first paint, so
+  // the ring never flashes full and then jumps back.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    const lite = document.documentElement.dataset.perf === "lite";
+    if (!el || reduce || lite || typeof IntersectionObserver === "undefined") {
+      setLive(true);
+      return;
+    }
+
+    setLive(false);
+    let settled = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        settled = true;
+        setLive(true);
+        io.disconnect();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    // If the observer never fires (an unusual embed, a hidden tab), stop waiting.
+    const fallback = window.setTimeout(() => {
+      if (!settled) setLive(true);
+    }, 1600);
+
+    return () => {
+      io.disconnect();
+      window.clearTimeout(fallback);
+    };
+  }, []);
+
+  return { ref, live };
+}
 
 export function FeatureArt({ index }: { index: number }) {
   const Scene = scenes[index % scenes.length];
+  const { ref, live } = useArtLive();
+
   return (
     <div
+      ref={ref}
       aria-hidden
+      data-art-live={live === null ? undefined : live ? "true" : "false"}
       style={{
-        background:
-          "radial-gradient(130% 110% at 50% -10%, #f6f8f0 0%, #e9efe1 48%, #dfe7d4 100%)",
+        background: "radial-gradient(130% 92% at 50% 0%, #fbf8f0 0%, #f0e9d9 48%, #e5dac3 100%)",
       }}
       className="media-frame h-full w-full rounded-[20px]"
     >
-      <div className="absolute inset-0 transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
-        <Scene />
+      <div className="grid h-full w-full place-items-center p-[6%]">
+        <div className="transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-[3px] motion-reduce:transform-none">
+          <Scene />
+        </div>
       </div>
     </div>
   );

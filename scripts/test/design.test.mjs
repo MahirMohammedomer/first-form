@@ -96,6 +96,11 @@ check("hero illustration is the compressed webp", /hero-devices\.webp/.test(hero
 /* --------------------------------------- feature art needs no image files */
 const art = readFileSync("src/components/FeatureArt.tsx", "utf8");
 check("eight feature scenes are drawn in code", /const scenes = \[/.test(art));
+check("the eight scenes sit on one sand stage", /radial-gradient\(130% 92% at 50% 0%/.test(art));
+check("the scenes share one hairline screen", /const screen =/.test(art) && /rounded-\[14px\]/.test(art));
+check("every screen has a micro-label and a status pill", /function Head\(/.test(art) && /function Pill\(/.test(art));
+check("the speed ring is filled by the view, not by CSS alone", /\.mu-ring/.test(css) && /data-art-live/.test(art));
+check("the artwork is visible before JavaScript decides to animate it", !/\.mu-ring[\s\S]{0,120}opacity: 0/.test(css));
 check("feature art ships no raster assets", !/\.(webp|png|jpg)/.test(art));
 
 /* ------------------------------------------------- transparent tab icon */
