@@ -107,7 +107,7 @@ const en: Record<ServiceId, ServiceCopy> = {
     faqs: [
       {
         q: "How much does a business website cost in Ethiopia?",
-        a: "The Launch plan is 60,000 ETB for a focused one-page site. The Business plan is 120,000 ETB for a multi-page, bilingual site with the Google and SEO setup described above. Both include the free prototype, domain setup and 30 days of changes. Payments are 50% after you approve the prototype and 50% when the site goes live.",
+        a: "The Launch plan is 40,000 ETB for a focused one-page site. The Business plan is 70,000 ETB for a multi-page, bilingual site with the Google and SEO setup described above. Both include the free prototype, domain setup and 30 days of changes. Payments are 50% after you approve the prototype and 50% when the site goes live.",
       },
       {
         q: "Can I see a sample of my own website before paying?",
@@ -725,7 +725,7 @@ const am: Record<ServiceId, ServiceCopy> = {
     faqs: [
       {
         q: "ድረ-ገጽ በኢትዮጵያ ምን ያስከፍላል?",
-        a: "የLaunch እቅድ ለአንድ ገጽ 60,000 ብር ነው፤ የBusiness እቅድ ለብዙ ገጽና ለሁለት ቋንቋ 120,000 ብር። ሁለቱም ነጻ ናሙና፣ የዶሜይን ማስተካከያና 30 ቀን ማሻሻያ ያካትታሉ። ክፍያ 50% ናሙናውን ሲያጸድቁ፣ 50% ገጹ ሲከፈት።",
+        a: "የLaunch እቅድ ለአንድ ገጽ 40,000 ብር ነው፤ የBusiness እቅድ ለብዙ ገጽና ለሁለት ቋንቋ 70,000 ብር። ሁለቱም ነጻ ናሙና፣ የዶሜይን ማስተካከያና 30 ቀን ማሻሻያ ያካትታሉ። ክፍያ 50% ናሙናውን ሲያጸድቁ፣ 50% ገጹ ሲከፈት።",
       },
       {
         q: "ከመክፈል በፊት የራሴን ገጽ ናሙና ማየት እችላለሁ?",
