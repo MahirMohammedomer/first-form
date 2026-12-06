@@ -211,13 +211,13 @@ const simpleEn: Omit<PageDocs, `services/${string}` | "work/rolldesk"> = {
   },
   pricing: {
     eyebrow: "Pricing",
-    metaTitle: "Website Prices in Ethiopia — 60,000 & 120,000 ETB | Firstform",
+    metaTitle: "Website Prices in Ethiopia — 40,000 & 70,000 ETB | Firstform",
     metaDescription:
-      "Clear website pricing in Ethiopian birr: Launch from 60,000 ETB, Business from 120,000 ETB, custom software and apps quoted per project. 50% after you approve the prototype.",
+      "Clear website pricing in Ethiopian birr: Launch from 40,000 ETB, Business from 70,000 ETB, custom software and apps quoted per project. 50% after you approve the prototype.",
     keywords: ["website price Ethiopia", "website cost Addis Ababa", "web design pricing Ethiopia"],
     title: "Clear prices. No hidden extras.",
     intro:
-      "Websites start at 60,000 ETB, and you only pay 50% once you approve the prototype. Custom software and apps are quoted per project, after a short call.",
+      "Websites start at 40,000 ETB, and you only pay 50% once you approve the prototype. Custom software and apps are quoted per project, after a short call.",
     heading: "What moves the price?",
     headingBody:
       "The number of pages, languages, custom features (payments, logins, reporting) and how much content you already have. All of it is written down before we start.",
@@ -333,12 +333,12 @@ const simpleAm: typeof simpleEn = {
   },
   pricing: {
     eyebrow: "ዋጋ",
-    metaTitle: "የድረ-ገጽ ዋጋ በኢትዮጵያ — 60,000 እና 120,000 ብር | Firstform",
+    metaTitle: "የድረ-ገጽ ዋጋ በኢትዮጵያ — 40,000 እና 70,000 ብር | Firstform",
     metaDescription:
-      "ግልጽ የድረ-ገጽ ዋጋ በብር፦ Launch ከ60,000 ብር፣ Business ከ120,000 ብር፣ ብጁ ሶፍትዌርና አፖች በፕሮጀክት ይጠቀሳሉ። 50% ናሙናውን ካጸደቁ በኋላ።",
+      "ግልጽ የድረ-ገጽ ዋጋ በብር፦ Launch ከ40,000 ብር፣ Business ከ70,000 ብር፣ ብጁ ሶፍትዌርና አፖች በፕሮጀክት ይጠቀሳሉ። 50% ናሙናውን ካጸደቁ በኋላ።",
     keywords: ["የድረ-ገጽ ዋጋ", "የድረ-ገጽ ወጪ አዲስ አበባ"],
     title: "ግልጽ ዋጋ። ድብቅ ክፍያ የለም።",
-    intro: "ድረ-ገጽ ከ60,000 ብር ጀምሮ። 50% ናሙናውን ካጸደቁ በኋላ ብቻ ይከፍላሉ። ብጁ ሶፍትዌርና አፖች በፕሮጀክት ይጠቀሳሉ።",
+    intro: "ድረ-ገጽ ከ40,000 ብር ጀምሮ። 50% ናሙናውን ካጸደቁ በኋላ ብቻ ይከፍላሉ። ብጁ ሶፍትዌርና አፖች በፕሮጀክት ይጠቀሳሉ።",
     heading: "ዋጋውን የሚወስነው ምንድን ነው?",
     headingBody: "የገጾቹ ብዛት፣ ቋንቋ፣ ብጁ ተግባራት (ክፍያ፣ ምዝገባ፣ ሪፖርት) እና የይዘት መጠን። ሁሉንም ከመጀመራችን በፊት በጽሑፍ እናስረዳለን።",
     items: ["ሁሉም ዋጋ በብር", "50% በመጀመሪያ፣ 50% ሲያልቅ", "የአንድ ዓመት ድጋፍ", "ጎራና ኮድ የእርስዎ"],
