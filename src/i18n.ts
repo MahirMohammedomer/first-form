@@ -373,8 +373,8 @@ const en = {
     plans: [
       {
         name: "Launch",
-        amount: 60000,
-        price: "60k",
+        amount: 40000,
+        price: "40k",
         currency: "ETB",
         desc: "Perfect for getting your business online fast.",
         cta: "Get free prototype",
@@ -390,8 +390,8 @@ const en = {
       },
       {
         name: "Business",
-        amount: 120000,
-        price: "120k",
+        amount: 70000,
+        price: "70k",
         currency: "ETB",
         desc: "For businesses that want to look established.",
         cta: "Get free prototype",
@@ -424,7 +424,7 @@ const en = {
       },
     ],
     note: "Domain & hosting renew each year — we tell you the exact yearly cost before you pay.",
-    priceRange: "From 60k ETB · no hidden costs",
+    priceRange: "From 40k ETB · no hidden costs",
   },
   offer: {
     label: "Special offer",
@@ -927,8 +927,8 @@ const am: typeof en = {
     plans: [
       {
         name: "ላውንች",
-        amount: 60000,
-        price: "60k",
+        amount: 40000,
+        price: "40k",
         currency: "ብር",
         desc: "ንግድዎን በፍጥነት ኦንላይን ለማድረግ ፍጹም።",
         cta: "ነጻ ናሙና ያግኙ",
@@ -944,8 +944,8 @@ const am: typeof en = {
       },
       {
         name: "ቢዝነስ",
-        amount: 120000,
-        price: "120k",
+        amount: 70000,
+        price: "70k",
         currency: "ብር",
         desc: "የተቋቋሙ መስለው ለመታየት የሚፈልጉ ንግዶች።",
         cta: "ነጻ ናሙና ያግኙ",
@@ -978,7 +978,7 @@ const am: typeof en = {
       },
     ],
     note: "ዶሜን እና ሆስቲንግ በየዓመቱ ይታደሳሉ — ዋጋውን ከመክፈልዎ በፊት እናሳውቅዎታለን።",
-    priceRange: "ከ60k ብር ጀምሮ · የተደበቀ ክፍያ የለም",
+    priceRange: "ከ40k ብር ጀምሮ · የተደበቀ ክፍያ የለም",
   },
   offer: {
     label: "ልዩ ቅናሽ",
