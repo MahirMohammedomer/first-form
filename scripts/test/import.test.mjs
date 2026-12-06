@@ -18,13 +18,14 @@ await writeFile(
   entry,
   `export { planImport, changedSections } from ${JSON.stringify(resolve(root, "src/lib/copyImport.ts"))};
    export { buildRewritePrompt, buildShapePrompt, currentCopyFile } from ${JSON.stringify(resolve(root, "src/lib/copyPrompt.ts"))};
-   export { dict } from ${JSON.stringify(resolve(root, "src/i18n.ts"))};`,
+   export { dict } from ${JSON.stringify(resolve(root, "src/i18n.ts"))};
+   export { mergeDoc } from ${JSON.stringify(resolve(root, "src/lib/cms.ts"))};`,
 );
 
 const bundle = join(dir, "import.mjs");
 await build({ entryPoints: [entry], bundle: true, format: "esm", platform: "neutral", outfile: bundle, logLevel: "warning" });
 
-const { planImport, changedSections, buildRewritePrompt, buildShapePrompt, currentCopyFile, dict } = await import(bundle);
+const { planImport, changedSections, buildRewritePrompt, buildShapePrompt, currentCopyFile, dict, mergeDoc } = await import(bundle);
 
 let pass = 0;
 const failures = [];
@@ -134,6 +135,30 @@ check("an array is refused", () => {
 
 check("an empty file is refused", () => {
   eq(planImport("   ").errors.length, 1, "errors");
+});
+
+check("a file can rewrite an inner page, in both languages", () => {
+  const next = {
+    en: { pages: { pricing: { title: "New pricing page title" } } },
+    am: { pages: { pricing: { title: "አዲስ የዋጋ ገጽ አርዕስት" } } },
+  };
+  const plan = planImport(JSON.stringify(next));
+  eq(plan.errors.length, 0, "errors");
+  if (!plan.changes.some((c) => c.lang === "en" && c.path.startsWith("pages.pricing"))) {
+    throw new Error("the English page change should be listed");
+  }
+  if (!plan.changes.some((c) => c.lang === "am" && c.path.startsWith("pages.pricing"))) {
+    throw new Error("the Amharic page change should be listed");
+  }
+  const en = plan.en;
+  if (en.pages?.pricing?.title !== "New pricing page title") throw new Error("the page copy should be kept");
+  // Whatever the model leaves out is simply absent from the payload; the site
+  // layers it back over the bundled defaults, so nothing goes blank.
+  if (en.pages?.pricing?.eyebrow !== undefined) throw new Error("fields the model left out must not be invented");
+  const merged = mergeDoc(dict.en, en);
+  if (!merged.pages.pricing.eyebrow) throw new Error("a page field left out falls back to the default");
+  if (merged.pages.pricing.title !== "New pricing page title") throw new Error("the edited page field survives the merge");
+  if (merged.pages["services/cms"].intro !== dict.en.pages["services/cms"].intro) throw new Error("other pages keep their copy");
 });
 
 /* ---------------------------------------------------------------- layout */

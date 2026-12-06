@@ -8,7 +8,7 @@ import { useOffer } from "../context/OfferContext";
 import { OfferBar } from "./OfferBar";
 import { Link, useRouter } from "../lib/router";
 import { otherLangPath, withLang } from "../lib/routes";
-import { SERVICES } from "../content/services";
+import { serviceText } from "../content/pages";
 import { SERVICE_IDS } from "../lib/routes";
 import { isAdminPath } from "../lib/adminPath";
 import { ArrowRight } from "./Icons";
@@ -259,8 +259,8 @@ export function Navbar() {
                               to={withLang(`/services/${id}`, lang)}
                               className="rounded-2xl px-3 py-2.5 transition-colors hover:bg-ink-50"
                             >
-                              <span className="block text-[13.5px] font-semibold text-ink-950">{SERVICES[lang][id].name}</span>
-                              <span className="mt-0.5 block text-[11.5px] leading-snug text-ink-500">{SERVICES[lang][id].summary}</span>
+                              <span className="block text-[13.5px] font-semibold text-ink-950">{serviceText(t.pages, id).name}</span>
+                              <span className="mt-0.5 block text-[11.5px] leading-snug text-ink-500">{serviceText(t.pages, id).summary}</span>
                             </Link>
                           ))}
                           <Link
@@ -368,7 +368,7 @@ export function Navbar() {
                   onClick={() => setOpen(false)}
                   className="flex items-center justify-between rounded-2xl px-4 py-2.5 text-[15px] font-medium text-ink-800 transition hover:bg-ink-50"
                 >
-                  {SERVICES[lang][id].name}
+                  {serviceText(t.pages, id).name}
                   <ArrowRight width={14} height={14} className="text-ink-400" />
                 </Link>
               </li>

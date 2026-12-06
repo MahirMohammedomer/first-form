@@ -1,4 +1,3 @@
-import { ROLDLESK } from "../../content/caseStudy";
 import { CtaBand, FaqList, PageHero } from "../../components/Page";
 import { CaseStudyCard, ProjectCards } from "../../components/ProjectCards";
 import { Reveal } from "../../components/Reveal";
@@ -9,19 +8,16 @@ import { withLang } from "../../lib/routes";
 import { ArrowUpRight, Smartphone } from "../../components/Icons";
 
 export function WorkPage() {
-  const { lang } = useSite();
+  const { lang, t } = useSite();
   const am = lang === "am";
+  const copy = t.pages.work;
 
   return (
     <>
       <PageHero
-        eyebrow={am ? "ሥራዎች" : "Our work"}
-        title={am ? "ድረ-ገጾች እና አፖች፣ በቀጥታ የሚሠሩ።" : "Websites and apps, live right now."}
-        intro={
-          am
-            ? "የሚከተሉት ሁሉም እንደነዚህ ያሉ እውነተኛ ፕሮጀክቶች ናቸው — ይክፈቷቸው፣ ይመልከቷቸው። ምንም የተዘጋጀ ምስል የለም።"
-            : "Every project below is a real, live site — open them and look. No mocked-up screenshots, no stock portfolios."
-        }
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        intro={copy.intro}
         trail={[
           { name: am ? "መግቢያ" : "Home", path: "/" },
           { name: am ? "ሥራዎች" : "Work", path: "/work" },
@@ -36,22 +32,18 @@ export function WorkPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-ink-950 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-white uppercase">
-              <Smartphone width={12} height={12} /> {am ? "ሞባይል አፕ" : "Mobile app"}
+              <Smartphone width={12} height={12} /> {copy.badge}
             </p>
             <h2 className="mt-3 text-[1.8rem] leading-tight font-semibold tracking-tight text-ink-950 sm:text-[2.2rem]">
-              Rolldesk — {am ? "የእኛ ምርት" : "our own product"}
+              {copy.heading}
             </h2>
-            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-500">
-              {am
-                ? "የስኬት ኪራይ ሱቆች ዴስክ በስልክ። ክምችት፣ ኪራይ፣ ተቀማጭ፣ መመለስና የቀን ገቢ — በሦስት ንክኪ።"
-                : "A rental desk for skate shops in your pocket. Inventory, check-out, deposits, returns and daily takings — in three taps."}
-            </p>
+            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-500">{copy.headingBody}</p>
           </div>
           <Link
             to={withLang("/work/rolldesk", lang)}
             className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-800 hover:text-accent-600"
           >
-            {am ? "ሙሉ ጥናቱ" : "Full case study"}
+            {copy.subheading}
             <ArrowUpRight width={14} height={14} />
           </Link>
         </div>
@@ -62,24 +54,21 @@ export function WorkPage() {
 
       <Reviews />
 
-      <CtaBand
-        title={am ? "ቀጣዩ ሥራችን የእርስዎ ይሁን።" : "Let the next one be yours."}
-        body={am ? "የንግድዎን ስም ይላኩ፤ ናሙና በ24–48 ሰዓት።" : "Send your business name and get your own prototype in 24–48 hours."}
-      />
+      <CtaBand title={copy.cta?.title ?? ""} body={copy.cta?.body ?? ""} />
     </>
   );
 }
 
 export function CaseRolldeskPage() {
-  const { lang } = useSite();
+  const { lang, t } = useSite();
   const am = lang === "am";
-  const copy = ROLDLESK[lang];
+  const copy = t.pages["work/rolldesk"];
 
   return (
     <>
       <PageHero
         eyebrow={copy.eyebrow}
-        title={copy.h1}
+        title={copy.title}
         intro={copy.intro}
         art="rolldesk"
         trail={[
@@ -149,7 +138,7 @@ export function CaseRolldeskPage() {
             {am ? "በአፑ ውስጥ ያለው" : "What's inside"}
           </h2>
           <ul className="mt-7 grid gap-5 sm:grid-cols-2">
-            {copy.features.map((feature, index) => (
+            {copy.cards.map((feature, index) => (
               <Reveal as="li" key={feature.title} delay={index * 60} className="rounded-[24px] bg-white p-6">
                 <h3 className="text-[16.5px] font-semibold text-ink-950">{feature.title}</h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-ink-600">{feature.body}</p>
@@ -162,7 +151,7 @@ export function CaseRolldeskPage() {
       {/* Story + stack */}
       <section className="container-x grid gap-10 py-16 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         <div className="space-y-8">
-          {copy.story.map((part) => (
+          {copy.sections.map((part) => (
             <article key={part.title}>
               <h2 className="text-[1.5rem] font-semibold tracking-tight text-ink-950">{part.title}</h2>
               <p className="mt-2.5 text-[15px] leading-[1.78] text-ink-600">{part.body}</p>
@@ -174,7 +163,7 @@ export function CaseRolldeskPage() {
             {am ? "ቴክኖሎጂ" : "Stack"}
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
-            {copy.stack.map((item) => (
+            {copy.includes.map((item) => (
               <li key={item} className="rounded-full bg-white px-3 py-1.5 text-[12.5px] font-medium text-ink-700">
                 {item}
               </li>

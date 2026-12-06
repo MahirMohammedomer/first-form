@@ -11,6 +11,11 @@ export const TABLES: Record<string, Row[]> = {
         hero: { title1: "Selam Furniture.", title2: "Online.", badge: "Edited in the dashboard" },
         pricing: { title: "Edited pricing headline" },
         reviews: { title: "Words from our clients." },
+        // Inner pages are part of the same document, so they are editable too.
+        pages: {
+          pricing: { title: "Edited pricing page title" },
+          "services/cms": { intro: "Edited service intro in the dashboard" },
+        },
       },
     },
     { lang: "am", doc: { hero: { title1: "ሰላም ፈርኒቸር።" } } },

@@ -1,4 +1,5 @@
 import type { Dict } from "../i18n";
+import { PAGES } from "../content/pages";
 
 /**
  * The prompt the owner pastes into their own AI model.
@@ -18,6 +19,10 @@ const SECTIONS: Section[] = [
   { key: "nav", where: "The top navigation: link labels, the menu button and the language switcher." },
   { key: "hero", where: "The first screen: the badge, the three-line headline (title1/title2/title3), the paragraph under it, the two buttons, the note, and the four proof numbers in `stats`." , limit: "title1–3: 3–18 characters each, so each stays on its own line on a phone" },
   { key: "proof", where: "The small confidence line directly under the hero." },
+  {
+    key: "pages",
+    where: `Every page except the home page — one entry per page: ${PAGES.map((page) => `${page.key} (${page.label}, /${page.key})`).join("; ")}. Each entry holds that page's hero (eyebrow, title, intro), its body headings and paragraphs, checklists, facts, cards, sections, FAQs, its own metaTitle / metaDescription / keywords for Google, and its closing cta.`,
+  },
   { key: "notFound", where: "The 404 page." },
   { key: "features", where: "The eight feature cards: `items[]` holds one card each (title, body, cta). `cardCta` is the link on every card." , limit: "card titles ≤ 40 characters, card bodies ≤ 150" },
   { key: "showcase", where: "“Our work”: the heading, the live-site captions and the swipe hints. Project names, categories and descriptions live in the Projects tab, not here." },

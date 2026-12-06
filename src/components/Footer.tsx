@@ -5,7 +5,7 @@ import { LangToggle, Logo } from "./Navbar";
 import { Link } from "../lib/router";
 import { withLang } from "../lib/routes";
 import { SERVICE_IDS } from "../lib/routes";
-import { SERVICES } from "../content/services";
+import { serviceText } from "../content/pages";
 import { ArrowRight, MapPin, PhoneIcon, Sparkle, TelegramIcon, WhatsAppIcon } from "./Icons";
 
 type FooterItem = {
@@ -55,7 +55,7 @@ export function Footer() {
   const am = lang === "am";
   const serviceItems: FooterItem[] = SERVICE_IDS.map((id) => ({
     href: withLang(`/services/${id}`, lang),
-    label: SERVICES[lang][id].name,
+    label: serviceText(t.pages, id).name,
   }));
   serviceItems.push({ href: withLang("/services", lang), label: am ? "ሁሉም አገልግሎቶች" : "All services" });
 

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dict, type Lang } from "../../i18n";
+import { PAGES } from "../../content/pages";
 import { useCMS } from "../../context/CMSContext";
+import { mergeDoc } from "../../lib/cms";
 import { cn } from "../../utils/cn";
 import { X } from "../../components/Icons";
 import { ActionBar, Badge, Banner, Btn, Card, DraftChip, Field, Segmented, StringList, Toggle, inputCls, textareaCls } from "./ui";
@@ -301,6 +303,8 @@ export function CopyEditor() {
   const [value, setValue] = useState<Json | null>(null);
   const [seed, setSeed] = useState<Json | null>(null);
   const [section, setSection] = useState<string>("hero");
+  /** Which inner page is open inside the `pages` section. */
+  const [pageKey, setPageKey] = useState<string>(PAGES[0]?.key ?? "services");
   const [query, setQuery] = useState("");
   const [preview, setPreview] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -318,7 +322,11 @@ export function CopyEditor() {
      so typing is never thrown away mid-edit. */
   useEffect(() => {
     if (!ready) return;
-    const next = staged ? clone(staged) : stripRecordLists(doc[lang] as unknown as Json);
+    // A draft can be partial (the AI import may send a few sections). Layer it
+    // over the live copy so every section — every page — stays reachable.
+    const next = staged
+      ? (mergeDoc(doc[lang] as unknown as Json, staged) as Json)
+      : stripRecordLists(doc[lang] as unknown as Json);
     const langChanged = seededLang.current !== lang;
     const payloadChanged = seededPayload.current !== staged;
     if (!langChanged && !payloadChanged && value) return;
@@ -354,6 +362,19 @@ export function CopyEditor() {
 
   const totalEdited = Object.values(editedCounts).reduce((a, b) => a + b, 0);
 
+  /** How many fields each inner page has changed — shown on the page chips. */
+  const editedPages = useMemo(() => {
+    const counts: Record<string, number> = {};
+    if (!value || !base) return counts;
+    const current = (value as Record<string, Json>).pages;
+    const original = (base as Record<string, Json>).pages;
+    if (!current || typeof current !== "object") return counts;
+    for (const page of PAGES) {
+      counts[page.key] = countDiff(getAt(current, [page.key]), getAt(original, [page.key]), ["pages", page.key]);
+    }
+    return counts;
+  }, [value, base]);
+
   const matches = useMemo(() => {
     if (!query.trim() || !value) return [];
     const needle = query.toLowerCase();
@@ -388,7 +409,12 @@ export function CopyEditor() {
     setMessage(null);
   };
 
-  const sectionValue = value ? ((value as Record<string, Json>)[section] ?? null) : null;
+  /** Where the fields on screen write to: the section, or one page inside it. */
+  const editPath: Path = section === "pages" ? ["pages", pageKey] : [section];
+  const editValue = value ? getAt(value, editPath) : null;
+  const editBase = getAt(base, editPath);
+  const editOther = getAt(doc[other] as unknown as Json, editPath);
+  const openPage = PAGES.find((page) => page.key === pageKey);
 
   async function save() {
     if (!value) return;
@@ -561,7 +587,10 @@ export function CopyEditor() {
           ) : (
             <Card>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[15.5px] font-semibold tracking-tight text-ink-950">{labelFor([section])}</h3>
+                <h3 className="text-[15.5px] font-semibold tracking-tight text-ink-950">
+                  {labelFor([section])}
+                  {openPage && <span className="ml-2 font-mono text-[11.5px] font-normal text-ink-400">{openPage.path}</span>}
+                </h3>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
@@ -573,7 +602,7 @@ export function CopyEditor() {
                   <button
                     type="button"
                     onClick={() => {
-                      setValue(setAt(value, [section], (base as Record<string, Json>)[section] ?? null));
+                      setValue(setAt(value, editPath, clone(editBase)));
                       setMessage(null);
                     }}
                     className="text-[12px] font-medium text-ink-400 underline decoration-dotted underline-offset-2 hover:text-ink-700"
@@ -583,17 +612,41 @@ export function CopyEditor() {
                 </div>
               </div>
 
+              {section === "pages" && (
+                <div className="mb-5 rounded-2xl bg-[#f7f5ee] p-3">
+                  <p className="px-1 pb-2 text-[11px] font-bold tracking-[0.14em] text-ink-400 uppercase">Page</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PAGES.map((page) => {
+                      const active = pageKey === page.key;
+                      const count = editedPages[page.key] ?? 0;
+                      return (
+                        <button
+                          key={page.key}
+                          type="button"
+                          onClick={() => setPageKey(page.key)}
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition",
+                            active ? "bg-ink-950 text-white" : "bg-white text-ink-600 hover:text-ink-950",
+                          )}
+                        >
+                          {page.label}
+                          {count > 0 && (
+                            <span className={cn("rounded-full px-1.5 text-[10px] font-bold", active ? "bg-white/25 text-white" : "bg-amber-100 text-amber-800")}>
+                              {count}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div className="grid gap-4 sm:grid-cols-2">
-                <Node
-                  path={[section]}
-                  value={sectionValue}
-                  base={(base as Record<string, Json>)[section] ?? null}
-                  other={getAt(doc[other] as unknown as Json, [section])}
-                  onUpdate={onUpdate}
-                />
+                <Node key={editPath.join(".")} path={editPath} value={editValue} base={editBase} other={editOther} onUpdate={onUpdate} />
               </div>
 
-              {preview && <Preview value={sectionValue} path={[section]} />}
+              {preview && <Preview value={editValue} path={editPath} />}
 
               {message && (
                 <div className="mt-4">

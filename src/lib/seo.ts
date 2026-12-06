@@ -1,5 +1,6 @@
 import { ROLDLESK } from "../content/caseStudy";
 import { SERVICES } from "../content/services";
+import type { PageDocs } from "../content/pages";
 import type { Lang } from "../i18n";
 import { withLang, type Route, type ServiceId } from "./routes";
 
@@ -311,11 +312,13 @@ const PAGES: Record<Exclude<Route["key"], "service" | "home">, Record<Lang, Page
 };
 
 /** Build the full head description for a route. */
-export function seoFor(route: Route): PageSeo {
+export function seoFor(route: Route, pages?: PageDocs): PageSeo {
   const { lang } = route;
+  /** The page's own copy from the site document, when the caller has it. */
+  const docs = pages;
 
   if (route.key === "service" && route.service) {
-    const copy = SERVICES[lang][route.service];
+    const copy = docs?.[`services/${route.service}`] ?? SERVICES[lang][route.service];
     return {
       title: copy.metaTitle,
       description: copy.metaDescription,
@@ -335,7 +338,7 @@ export function seoFor(route: Route): PageSeo {
   }
 
   if (route.key === "case-rolldesk") {
-    const copy = ROLDLESK[lang];
+    const copy = docs?.["work/rolldesk"] ?? ROLDLESK[lang];
     return {
       title: copy.metaTitle,
       description: copy.metaDescription,
@@ -375,7 +378,14 @@ export function seoFor(route: Route): PageSeo {
     };
   }
 
-  const copy = PAGES[route.key as Exclude<Route["key"], "service" | "home">][lang];
+  const key = route.key as Exclude<Route["key"], "service" | "home">;
+  const fallback = PAGES[key][lang];
+  const doc = docs?.[key as keyof PageDocs];
+  const copy = {
+    title: doc?.metaTitle || fallback.title,
+    description: doc?.metaDescription || fallback.description,
+    keywords: doc?.keywords && doc.keywords.length > 0 ? doc.keywords : fallback.keywords,
+  };
   const label =
     route.key === "services" ? (lang === "am" ? "አገልግሎቶች" : "Services") : route.key === "work" ? (lang === "am" ? "ሥራዎች" : "Work") : "";
   return {

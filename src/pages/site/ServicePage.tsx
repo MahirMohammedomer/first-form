@@ -1,4 +1,4 @@
-import { SERVICES } from "../../content/services";
+import type { ServiceId } from "../../lib/routes";
 import { CtaBand, CheckList, FaqList, PageHero } from "../../components/Page";
 import type { PageArtId } from "../../components/PageArt";
 import { CaseStudyCard, ProjectCards } from "../../components/ProjectCards";
@@ -25,13 +25,14 @@ export function ServicePage({ route }: { route: Route }) {
   const { lang, t, wa } = useSite();
   const id = route.service;
   if (!id) return null;
-  const copy = SERVICES[lang][id];
+  // The text lives in the site document, so the dashboard can rewrite this page.
+  const copy = t.pages[`services/${id}` as `services/${ServiceId}`];
 
   return (
     <>
       <PageHero
         eyebrow={copy.eyebrow}
-        title={copy.h1}
+        title={copy.title}
         intro={copy.intro}
         art={PAGE_ART[id]}
         trail={[
@@ -45,7 +46,7 @@ export function ServicePage({ route }: { route: Route }) {
       <section className="container-x pb-4">
         <h2 className="sr-only">{lang === "am" ? "የሚያገኙት" : "What you get"}</h2>
         <ul className="grid gap-4 sm:grid-cols-3">
-          {copy.highlights.map((item, index) => (
+          {copy.cards.map((item, index) => (
             <Reveal as="li" key={item.title} delay={index * 70} className="h-full rounded-[24px] bg-[#f6f5f0] p-6">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-ink-900 shadow-soft">
                 <ServiceIcon id={id} />

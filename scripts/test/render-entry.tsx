@@ -40,6 +40,17 @@ export async function clickButton(label: string): Promise<boolean> {
   return true;
 }
 
+/** Click the first button whose label contains `label` (it may carry a badge). */
+export async function clickButtonContaining(label: string): Promise<boolean> {
+  const button = [...document.querySelectorAll("button")].find((node) => (node.textContent ?? "").includes(label));
+  if (!button) return false;
+  await act(async () => {
+    button.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  });
+  return true;
+}
+
 /** Type into the first input holding `value`, the way a browser would. */
 export async function typeInto(value: string, next: string): Promise<boolean> {
   const input = [...document.querySelectorAll("input")].find((node) => node.value === value) as HTMLInputElement | undefined;

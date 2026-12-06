@@ -1,3 +1,5 @@
+import { PAGE_TEXT } from "./content/pages";
+
 export type Lang = "en" | "am";
 
 export const CONTACT = {
@@ -619,6 +621,8 @@ const en = {
     showMore: "Show more",
     close: "Close",
   },
+  // The copy of every inner page, editable from the dashboard.
+  pages: PAGE_TEXT.en,
 };
 
 const am: typeof en = {
@@ -1170,6 +1174,7 @@ const am: typeof en = {
     showMore: "ተጨማሪ አሳይ",
     close: "ዝጋ",
   },
+  pages: PAGE_TEXT.am,
 };
 
 export const dict: Record<Lang, typeof en> = { en, am };

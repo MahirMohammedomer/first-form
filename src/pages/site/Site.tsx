@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { applySeo, notFoundSeo, seoFor } from "../../lib/seo";
+import { useSite } from "../../lib/useSite";
 import { useRouter } from "../../lib/router";
 import { Navbar } from "../../components/Navbar";
 import { Footer } from "../../components/Footer";
@@ -14,10 +15,11 @@ import { AboutPage, ContactPage, FaqPage, PricingPage } from "./SimplePages";
 /** Head tags for the current route — one place, one source. */
 function Seo() {
   const { route } = useRouter();
+  const { t } = useSite();
 
   useEffect(() => {
-    applySeo(route ? seoFor(route) : notFoundSeo("en"));
-  }, [route]);
+    applySeo(route ? seoFor(route, t.pages) : notFoundSeo("en"));
+  }, [route, t]);
 
   return null;
 }

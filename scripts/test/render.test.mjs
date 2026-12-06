@@ -79,7 +79,7 @@ await build({
   logLevel: "warning",
 });
 
-const { mount, clickButton, clickLink, typeIntoTextarea, ADMIN_PATH, isAdminLoginPath, isAdminPath } = await import(
+const { mount, clickButton, clickButtonContaining, clickLink, typeIntoTextarea, ADMIN_PATH, isAdminLoginPath, isAdminPath } = await import(
   `file://${outfile}?t=${Date.now()}`
 );
 
@@ -202,7 +202,7 @@ function expectAbsent(html, text, name) {
   rolldesk.unmount();
 
   for (const [path, text] of [
-    ["/pricing", "Clear prices."],
+    ["/pricing", "Edited pricing page title"],
     ["/about", "A small studio"],
     ["/faq", "The questions we get"],
     ["/contact", "Ask for your prototype."],
@@ -223,6 +223,37 @@ function expectAbsent(html, text, name) {
   check("nav link navigates client-side", navigated && window.location.pathname === "/services/cms", window.location.pathname);
   expectText(nav.html(), "CMS development: a website you can change yourself", "the routed page renders after navigation");
   nav.unmount();
+}
+
+/* ---------------------------------------------------- editable inner pages */
+{
+  const pricing = await mount("/pricing", "en");
+  expectText(pricing.html(), "Edited pricing page title", "the pricing page reads its copy from the document");
+  pricing.unmount();
+
+  const cmsPage = await mount("/services/cms", "en");
+  expectText(cmsPage.html(), "Edited service intro in the dashboard", "a service page reads its intro from the document");
+  cmsPage.unmount();
+
+  const amPricing = await mount("/am/pricing", "am");
+  expectAbsent(amPricing.html(), "Edited pricing page title", "the Amharic pricing page keeps its own copy");
+  amPricing.unmount();
+
+  const admin = await mount(ADMIN_PATH, "en");
+  check("the text tab opens for pages", await clickButton("Text"));
+  let html = admin.html();
+  expectText(html, "Pages", "the dashboard lists the inner pages as a section");
+  check("the pages section opens", await clickButtonContaining("Pages"));
+  html = admin.html();
+  expectText(html, "Case study · Rolldesk", "every page is reachable from the page picker");
+  expectText(html, "Service · School management", "the service pages are in the picker");
+  expectText(html, "Service · Mobile apps", "the mobile app page is in the picker");
+  check("a page can be opened", await clickButton("Case study · Rolldesk"));
+  html = admin.html();
+  expectText(html, "/work/rolldesk", "the open page shows its own URL");
+  expectText(html, "Eyebrow", "the open page shows its own fields");
+  expectText(html, "Check-out in three taps", "the case study cards are editable field by field");
+  admin.unmount();
 }
 
 /* ------------------------------------------------------- hidden admin path */

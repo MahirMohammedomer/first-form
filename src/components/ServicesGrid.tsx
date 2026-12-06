@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useSite } from "../lib/useSite";
 import { Link } from "../lib/router";
 import { SERVICES } from "../content/services";
+import { serviceText } from "../content/pages";
 import { SERVICE_IDS, withLang, type ServiceId } from "../lib/routes";
 import { cn } from "../utils/cn";
 import { ArrowRight, Award, Calendar, Cart, Globe, Pen, Settings, Smartphone } from "./Icons";
@@ -26,14 +27,14 @@ export function ServiceIcon({ id, className }: { id: ServiceId; className?: stri
 
 /** The five services, as cards that link to their own page. */
 export function ServicesGrid({ compact = false, exclude }: { compact?: boolean; exclude?: ServiceId }) {
-  const { lang } = useSite();
+  const { lang, t } = useSite();
   const list = useMemo(() => SERVICE_IDS.filter((id) => id !== exclude), [exclude]);
 
   return (
     <ul className={cn("grid gap-4", compact ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-3")}>
       {list.map((id, index) => {
-        const copy = SERVICES[lang][id];
-        const Icon = ICONS[copy.icon];
+        const copy = serviceText(t.pages, id);
+        const Icon = ICONS[SERVICES[lang][id].icon];
         return (
           <Reveal as="li" key={id} delay={Math.min(index, 4) * 60} className="h-full">
             <Link
@@ -59,7 +60,7 @@ export function ServicesGrid({ compact = false, exclude }: { compact?: boolean; 
 
 /** A compact row of links to the other services — good for internal linking. */
 export function RelatedServices({ current }: { current: ServiceId }) {
-  const { lang } = useSite();
+  const { lang, t } = useSite();
   const copy = SERVICES[lang][current];
 
   return (
@@ -75,8 +76,8 @@ export function RelatedServices({ current }: { current: ServiceId }) {
               className="group flex items-center justify-between gap-3 rounded-2xl bg-[#f6f5f0] px-5 py-4 transition-colors hover:bg-[#f1efe8]"
             >
               <span className="min-w-0">
-                <span className="block truncate text-[14.5px] font-semibold text-ink-950">{SERVICES[lang][id].name}</span>
-                <span className="mt-0.5 block truncate text-[12.5px] text-ink-500">{SERVICES[lang][id].summary}</span>
+                <span className="block truncate text-[14.5px] font-semibold text-ink-950">{serviceText(t.pages, id).name}</span>
+                <span className="mt-0.5 block truncate text-[12.5px] text-ink-500">{serviceText(t.pages, id).summary}</span>
               </span>
               <ArrowRight width={16} height={16} className="shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5" />
             </Link>
