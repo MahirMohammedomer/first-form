@@ -2,16 +2,16 @@
   <title>Firstform</title>
   <defs>
     <linearGradient id="ff-tile-field" x1="0" y1="0" x2="0.45" y2="1">
-      <stop stop-color="#1c1c22" />
-      <stop offset="1" stop-color="#0a0a0c" />
+      <stop stop-color="#141f38" />
+      <stop offset="1" stop-color="#0d1526" />
     </linearGradient>
     <linearGradient id="ff-tile-upper" x1="0" y1="0" x2="0.9" y2="1">
-      <stop stop-color="#a8e6ff" />
-      <stop offset="1" stop-color="#3da5f5" />
+      <stop stop-color="#ffb25c" />
+      <stop offset="1" stop-color="#f4662d" />
     </linearGradient>
     <linearGradient id="ff-tile-lower" x1="0.75" y1="0" x2="0.15" y2="1">
-      <stop stop-color="#5cb8ff" />
-      <stop offset="1" stop-color="#2f6bff" />
+      <stop stop-color="#f4662d" />
+      <stop offset="1" stop-color="#c2410c" />
     </linearGradient>
   </defs>
   <!-- App / apple-touch tile: opaque field with the monogram inside the

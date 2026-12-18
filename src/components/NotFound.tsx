@@ -11,13 +11,13 @@ export function NotFound() {
   const copy = t.notFound;
 
   return (
-    <div className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-white">
+    <div className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-cream">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 opacity-70"
         style={{
           background:
-            "radial-gradient(60% 50% at 50% 0%, rgba(219,230,255,0.55), transparent 70%), radial-gradient(50% 40% at 10% 100%, rgba(255,226,190,0.45), transparent 70%)",
+            "radial-gradient(60% 50% at 50% -5%, rgba(205,213,241,0.7), transparent 70%), radial-gradient(50% 42% at 8% 100%, rgba(255,226,190,0.6), transparent 70%)",
         }}
       />
 
@@ -34,7 +34,7 @@ export function NotFound() {
             to={withLang("/", lang)}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink-950 px-5 text-sm font-semibold text-white transition-colors hover:bg-ink-800"
           >
-            <Sparkle width={14} height={14} style={{ color: "#fcd34d" }} />
+            <Sparkle width={14} height={14} style={{ color: "#ffb25c" }} />
             {copy.home}
             <ArrowRight width={15} height={15} />
           </Link>

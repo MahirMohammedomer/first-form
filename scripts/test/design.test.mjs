@@ -91,7 +91,7 @@ check(
 /* --------------------------------------------- hero animation is gated */
 const hero = readFileSync("src/components/Hero.tsx", "utf8");
 check("hero entrance waits one frame before playing", /hero-ready/.test(hero) && /requestAnimationFrame/.test(hero));
-check("hero illustration is the compressed webp", /hero-devices\.webp/.test(hero));
+check("stock hero art is recognised so the built-in sky scene wins", /hero-devices\.webp/.test(hero));
 
 /* --------------------------------------- feature art needs no image files */
 const art = readFileSync("src/components/FeatureArt.tsx", "utf8");

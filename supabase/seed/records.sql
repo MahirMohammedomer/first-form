@@ -120,21 +120,66 @@ values ('00000000-0000-4000-8000-000000000007', 'Do you work outside Addis Ababa
 on conflict (id) do nothing;
 
 insert into public.site_config (id, config)
-values (1, '{"contact":{"phoneDisplay":"0953 850 002","phoneIntl":"+251953850002","whatsapp":"https://wa.me/251953850002","telegram":"https://t.me/mahir_7219","telegramHandle":"@mahir_7219"},"offer":{"enabled":true},"reviews":{"enabled":true},"sections":{"showcase":true,"features":true,"process":true,"trust":true,"reviews":true,"pricing":true,"compare":true,"why":true,"faq":true,"prototype":true,"cta":true},"seo":{"canonical":"https://firstform.et/","ogImage":"/hero-devices.png"}}'::jsonb)
+values (1, '{"contact":{"phoneDisplay":"0953 850 002","phoneIntl":"+251953850002","whatsapp":"https://wa.me/251953850002","telegram":"https://t.me/mahir_7219","telegramHandle":"@mahir_7219"},"offer":{"enabled":true},"reviews":{"enabled":true},"sections":{"showcase":true,"features":true,"process":true,"trust":true,"reviews":true,"pricing":true,"compare":true,"why":true,"faq":true,"prototype":true,"cta":true},"seo":{"canonical":"https://firstform.et/","ogImage":"/og-image.png"}}'::jsonb)
 on conflict (id) do update set config = excluded.config
 where public.site_config.config = '{}'::jsonb;
 
 insert into public.site_images (key, url, alt_en, alt_am)
-values ('hero', '/hero-devices.png', 'A business website designed by Firstform, shown on a desktop monitor, laptop, tablet and phone', 'በፈርስትፎርም የተነደፈ የንግድ ድረ-ገጽ በሞኒተር፣ ላፕቶፕ፣ ታብሌትና ስልክ ላይ')
+values ('hero', '', 'A business website designed by Firstform, shown on a desktop monitor, laptop, tablet and phone', 'በፈርስትፎርም የተነደፈ የንግድ ድረ-ገጽ በሞኒተር፣ ላፕቶፕ፣ ታብሌትና ስልክ ላይ')
 on conflict (key) do nothing;
 insert into public.site_images (key, url, alt_en, alt_am)
-values ('footer', '/footer-watercolor.jpg', '', '')
+values ('footer', '', '', '')
 on conflict (key) do nothing;
 insert into public.site_images (key, url, alt_en, alt_am)
 values ('logo', '', 'Firstform logo', 'የፈርስትፎርም አርማ')
 on conflict (key) do nothing;
 insert into public.site_images (key, url, alt_en, alt_am)
-values ('favicon', '/icon.svg', '', '')
+values ('favicon', '/favicon.svg', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('feature-1', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('feature-2', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('feature-3', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('feature-4', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('feature-5', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('feature-6', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('feature-7', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('feature-8', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('page-business-websites', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('page-ecommerce-websites', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('page-booking-systems', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('page-custom-software', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('page-cms', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('page-school-management-system', '', '', '')
+on conflict (key) do nothing;
+insert into public.site_images (key, url, alt_en, alt_am)
+values ('page-rolldesk', '', '', '')
 on conflict (key) do nothing;
 
 commit;

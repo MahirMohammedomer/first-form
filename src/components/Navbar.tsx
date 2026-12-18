@@ -15,8 +15,8 @@ import { ArrowRight } from "./Icons";
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   const { t, images, lang } = useSite();
-  const first = light ? "#50c8ff" : "#0750ef"; // "First" wordmark — brand blue
-  const form = light ? "#ffffff" : "#080d1b"; // "Form" wordmark — navy (white on dark)
+  const first = light ? "#ffa25c" : "#e04e1a"; // "First" wordmark — sunset ember
+  const form = light ? "#ffffff" : "#101a30"; // "Form" wordmark — night navy (white on dark)
   const custom = images.logo?.url?.trim();
 
   return (
@@ -37,12 +37,12 @@ export function Logo({ className, light }: { className?: string; light?: boolean
         <title>{t.images.logoAlt}</title>
         <defs>
           <linearGradient id="ff-logo-upper" x1="0" y1="0" x2="0.9" y2="1">
-            <stop stopColor="#50c8ff" />
-            <stop offset="1" stopColor="#0878ed" />
+            <stop stopColor="#ffb25c" />
+            <stop offset="1" stopColor="#f4662d" />
           </linearGradient>
           <linearGradient id="ff-logo-lower" x1="0.75" y1="0" x2="0.15" y2="1">
-            <stop stopColor="#0878ff" />
-            <stop offset="1" stopColor="#1511d8" />
+            <stop stopColor="#f4662d" />
+            <stop offset="1" stopColor="#c2410c" />
           </linearGradient>
         </defs>
         {/* Two sweeping ribbons form the monogram */}
@@ -265,7 +265,7 @@ export function Navbar() {
                           ))}
                           <Link
                             to={withLang("/services", lang)}
-                            className="col-span-2 mt-1 inline-flex items-center justify-between rounded-2xl bg-[#f6f5f0] px-3 py-2.5 text-[13px] font-medium text-ink-900"
+                            className="col-span-2 mt-1 inline-flex items-center justify-between rounded-2xl bg-cream-100 px-3 py-2.5 text-[13px] font-medium text-ink-900"
                           >
                             {lang === "am" ? "ሁሉንም አገልግሎቶች" : "All services"}
                             <ArrowRight width={14} height={14} />

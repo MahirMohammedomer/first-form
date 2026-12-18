@@ -95,7 +95,7 @@ export function PrototypeForm() {
   }
 
   return (
-    <section id="prototype" className="scroll-mt-32 py-20 sm:py-28">
+    <section id="prototype" className="section-line scroll-mt-32 bg-cream py-20 sm:py-28">
       <div className="container-x">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16">
           <div>
@@ -147,14 +147,14 @@ export function PrototypeForm() {
               </div>
             ) : (
               <form
-                className="relative rounded-[28px] border border-ink-900/8 bg-white p-5 shadow-lift sm:p-8"
+                className="relative rounded-[28px] border border-ink-900/8 bg-paper p-5 shadow-lift sm:p-8"
                 onSubmit={handleSubmit}
               >
                 <div
                   ref={glowRef}
                   className="pointer-events-none absolute inset-0"
                   aria-hidden
-                  style={{ background: "radial-gradient(34% 44% at 100% 0%, rgba(219,230,255,0.75), transparent 70%)" }}
+                  style={{ background: "radial-gradient(36% 46% at 100% 0%, rgba(251,220,190,0.8), transparent 70%)" }}
                 />
                 <p className="relative mb-4 text-[12px] leading-relaxed text-ink-400">{f.requiredHint}</p>
 

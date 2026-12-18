@@ -85,7 +85,7 @@ const config = {
   offer: { enabled: true },
   reviews: { enabled: true },
   sections: Object.fromEntries(cms.SECTION_KEYS.map((key) => [key, true])),
-  seo: { canonical: "https://firstform.et/", ogImage: "/hero-devices.png" },
+  seo: { canonical: "https://firstform.et/", ogImage: "/og-image.png" },
 };
 
 const configSql = `insert into public.site_config (id, config)

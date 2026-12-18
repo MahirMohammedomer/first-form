@@ -44,14 +44,14 @@ function OfferStrip() {
 
   return (
     <Reveal dir="scale" className="mt-12 sm:mt-14">
-      <div className="relative overflow-hidden rounded-[28px] bg-ink-950 p-6 text-white shadow-lift sm:p-8 lg:p-10">
+      <div className="relative overflow-hidden rounded-[28px] bg-night p-6 text-white shadow-band sm:p-8 lg:p-10">
         <div
           ref={glowRef}
           className="pointer-events-none absolute inset-0"
           aria-hidden
           style={{
             background:
-              "radial-gradient(38% 60% at 100% 0%, rgba(251,191,36,0.20), transparent 70%), radial-gradient(36% 54% at 0% 100%, rgba(59,108,246,0.22), transparent 70%)",
+              "radial-gradient(40% 62% at 100% 0%, rgba(251,146,60,0.28), transparent 70%), radial-gradient(38% 54% at 0% 100%, rgba(244,102,45,0.22), transparent 70%)",
           }}
         />
 
@@ -153,7 +153,7 @@ export function Pricing() {
   if (!plans.length) return null;
 
   return (
-    <section id="pricing" className="relative scroll-mt-32 bg-gradient-to-b from-white via-ink-50/80 to-white py-20 sm:py-28">
+    <section id="pricing" className="relative scroll-mt-32 section-line bg-cream py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader
@@ -195,7 +195,7 @@ export function Pricing() {
                   className={cn(
                     "relative flex h-full flex-col rounded-[28px] p-7 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:p-8",
                     popular
-                      ? "bg-ink-950 text-white shadow-lift ring-1 ring-ink-950 hover:-translate-y-1.5"
+                      ? "bg-night text-white shadow-band ring-1 ring-night hover:-translate-y-1.5"
                       : "border border-ink-900/8 bg-white text-ink-950 shadow-soft hover:-translate-y-1.5 hover:shadow-lift",
                   )}
                 >

@@ -149,12 +149,14 @@ export const DEFAULT_CONFIG: SiteConfig = {
   offer: { enabled: true },
   reviews: { enabled: true },
   sections: Object.fromEntries(SECTION_KEYS.map((k) => [k, true])),
-  seo: { canonical: "https://firstform.et/", ogImage: "/hero-devices.png" },
+  seo: { canonical: "https://firstform.et/", ogImage: "/og-image.png" },
 };
 
 export const DEFAULT_IMAGES: SiteImage[] = [
-  { key: "hero", url: "/hero-devices.webp", alt_en: dict.en.images.heroAlt, alt_am: dict.am.images.heroAlt },
-  { key: "footer", url: "/footer-watercolor.webp", alt_en: "", alt_am: "" },
+  // Empty = the artwork built into the redesigned site (the sky band and the
+  // night-navy footer). Anything the owner uploads replaces it.
+  { key: "hero", url: "", alt_en: dict.en.images.heroAlt, alt_am: dict.am.images.heroAlt },
+  { key: "footer", url: "", alt_en: "", alt_am: "" },
   { key: "logo", url: "", alt_en: dict.en.images.logoAlt, alt_am: dict.am.images.logoAlt },
   { key: "favicon", url: "/favicon.svg", alt_en: "", alt_am: "" },
   ...FEATURE_SLOTS.map((slot) => ({ key: slot.key, url: "", alt_en: "", alt_am: "", kind: "image" as const })),
@@ -163,8 +165,8 @@ export const DEFAULT_IMAGES: SiteImage[] = [
 
 /** Rows the site editor offers for the logo slot, so the owner knows the sizes. */
 export const IMAGE_HINTS: Record<string, string> = {
-  hero: "Hero image. PNG or WebP with a transparent background works best (≈2880×1920).",
-  footer: "Footer artwork, used as a soft background wash (JPG, ≈2000×1200).",
+  hero: "Leave empty for the built-in sky-band hero. Upload a PNG or WebP to replace it (≈2880×1920).",
+  footer: "Leave empty for the built-in night-sky footer. Upload a wide JPG to wash behind it (≈2000×900).",
   logo: "Optional. When empty the built-in Firstform mark is used. Upload a wide SVG or PNG.",
   favicon: "Browser tab icon (SVG or 256×256 PNG).",
 };

@@ -155,7 +155,7 @@ export function Showcase() {
   const mid = (visible.length - 1) / 2;
 
   return (
-    <section id="work" className="group/work relative scroll-mt-32 bg-gradient-to-b from-white via-ink-50/70 to-white py-20 sm:py-28">
+    <section id="work" className="group/work section-line relative scroll-mt-32 bg-cream py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={t.showcase.eyebrow} title={t.showcase.title} subtitle={t.showcase.subtitle} />

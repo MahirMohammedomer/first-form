@@ -106,7 +106,7 @@ function Ecommerce() {
         <span className="text-[13px] font-semibold tracking-[-0.02em] tabular-nums text-ink-950">8,300 ETB</span>
       </div>
 
-      <div className="mt-[7px] rounded-[6px] bg-[#2f56d6] py-[6px] text-center text-[9px] font-medium text-white">
+      <div className="mt-[7px] rounded-[6px] bg-[#e04e1a] py-[6px] text-center text-[9px] font-medium text-white">
         Pay with Telebirr
       </div>
     </Screen>
@@ -180,7 +180,7 @@ function Software() {
           <span
             key={i}
             style={{ height: `${height}%` }}
-            className={cn("flex-1 rounded-[2px]", i === 4 ? "bg-[#2f56d6]" : "bg-[#e9e2d2]")}
+            className={cn("flex-1 rounded-[2px]", i === 4 ? "bg-[#e04e1a]" : "bg-[#e9e2d2]")}
           />
         ))}
       </div>

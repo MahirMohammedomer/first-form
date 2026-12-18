@@ -212,12 +212,12 @@ export function Features() {
         <div
           ref={orbA}
           className="absolute -top-24 -left-32 h-[420px] w-[420px] rounded-full opacity-70 blur-3xl"
-          style={{ background: "radial-gradient(circle, rgba(186,212,255,0.55), transparent 68%)" }}
+          style={{ background: "radial-gradient(circle, rgba(197,205,245,0.6), transparent 68%)" }}
         />
         <div
           ref={orbB}
           className="absolute -right-24 bottom-0 h-[460px] w-[460px] rounded-full opacity-60 blur-3xl"
-          style={{ background: "radial-gradient(circle, rgba(255,214,164,0.55), transparent 68%)" }}
+          style={{ background: "radial-gradient(circle, rgba(255,205,150,0.6), transparent 68%)" }}
         />
         <div ref={ghost} className="absolute inset-x-0 top-[38%] flex justify-center">
           <span className="text-[clamp(4.5rem,17vw,15rem)] leading-none font-semibold tracking-[-0.06em] whitespace-nowrap text-ink-950/[0.035] select-none">

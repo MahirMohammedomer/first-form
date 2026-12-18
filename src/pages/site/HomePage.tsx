@@ -30,42 +30,46 @@ export function HomePage() {
       <Hero />
       <Proof />
 
+      {/* HOW IT WORKS — the four steps, right after the proof strip */}
+      {on("process") && <Process />}
+
       {on("showcase") && <Showcase />}
 
       {/* Services — the front door to the five inner pages */}
-      <section id="services" className="container-x py-16 sm:py-20">
-        <Reveal className="flex flex-wrap items-end justify-between gap-5">
-          <div className="max-w-2xl">
-            <Eyebrow>{lang === "am" ? "አገልግሎቶች" : "What we build"}</Eyebrow>
-            <h2 className="mt-4 text-balance text-[2rem] leading-[1.08] font-semibold tracking-tight text-ink-950 sm:text-[2.75rem]">
-              {lang === "am" ? "አምስት ነገሮች፣ በአንድ ቦታ።" : "Five things, built properly."}
-            </h2>
-            <p className="mt-4 text-[16px] leading-relaxed text-ink-500">
-              {lang === "am"
-                ? "ድረ-ገጽ፣ ብጁ ሶፍትዌር፣ CMS፣ የትምህርት ቤት አስተዳደርና የሞባይል አፖች — ለኢትዮጵያ ንግዶች በአማርኛና በእንግሊዝኛ።"
-                : "Websites, custom software, CMS dashboards, school management systems and mobile apps — for Ethiopian businesses, in Amharic and English."}
-            </p>
-          </div>
-          <Link
-            to={withLang("/services", lang)}
-            className="inline-flex items-center gap-1.5 text-[14px] font-medium text-ink-800 hover:text-accent-600"
-          >
-            {lang === "am" ? "ሁሉንም አገልግሎቶች" : "All services"}
-            <ArrowRight width={15} height={15} />
-          </Link>
-        </Reveal>
+      <section id="services" className="section-line scroll-mt-32 bg-cream py-16 sm:py-20">
+        <div className="container-x">
+          <Reveal className="flex flex-wrap items-end justify-between gap-5">
+            <div className="max-w-2xl">
+              <Eyebrow>{lang === "am" ? "አገልግሎቶች" : "What we build"}</Eyebrow>
+              <h2 className="mt-4 text-balance text-[2rem] leading-[1.06] font-semibold tracking-tightest text-ink-950 sm:text-[2.75rem]">
+                {lang === "am" ? "አምስት ነገሮች፣ በአንድ ቦታ።" : "Five things, built properly."}
+              </h2>
+              <p className="mt-4 text-[16px] leading-relaxed text-ink-500">
+                {lang === "am"
+                  ? "ድረ-ገጽ፣ ብጁ ሶፍትዌር፣ CMS፣ የትምህርት ቤት አስተዳደርና የሞባይል አፖች — ለኢትዮጵያ ንግዶች በአማርኛና በእንግሊዝኛ።"
+                  : "Websites, custom software, CMS dashboards, school management systems and mobile apps — for Ethiopian businesses, in Amharic and English."}
+              </p>
+            </div>
+            <Link
+              to={withLang("/services", lang)}
+              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-ink-800 hover:text-accent-700"
+            >
+              {lang === "am" ? "ሁሉንም አገልግሎቶች" : "All services"}
+              <ArrowRight width={15} height={15} />
+            </Link>
+          </Reveal>
 
-        <div className="mt-8">
-          <ServicesGrid />
+          <div className="mt-8">
+            <ServicesGrid />
+          </div>
         </div>
       </section>
 
       {on("features") && <Features />}
-      {on("process") && <Process />}
-      {on("trust") && <Trust />}
-      {on("reviews") && <Reviews />}
       {on("pricing") && <Pricing />}
       {on("compare") && <Compare />}
+      {on("trust") && <Trust />}
+      {on("reviews") && <Reviews />}
       {on("why") && <Why />}
       {on("faq") && <FAQ />}
       {on("prototype") && <PrototypeForm />}

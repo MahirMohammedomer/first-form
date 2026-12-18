@@ -47,7 +47,7 @@ export function ServicePage({ route }: { route: Route }) {
         <h2 className="sr-only">{lang === "am" ? "የሚያገኙት" : "What you get"}</h2>
         <ul className="grid gap-4 sm:grid-cols-3">
           {copy.cards.map((item, index) => (
-            <Reveal as="li" key={item.title} delay={index * 70} className="h-full rounded-[24px] bg-[#f6f5f0] p-6">
+            <Reveal as="li" key={item.title} delay={index * 70} className="h-full rounded-[24px] border border-ink-900/8 bg-paper p-6 shadow-soft">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-ink-900 shadow-soft">
                 <ServiceIcon id={id} />
               </span>

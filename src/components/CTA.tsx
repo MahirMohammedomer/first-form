@@ -1,57 +1,69 @@
 import { useSite } from "../lib/useSite";
 import { Reveal } from "./Reveal";
-import { Button, Eyebrow, TelegramButton, WhatsAppButton } from "./ui";
-import { PhoneIcon } from "./Icons";
-import { useParallax } from "../lib/parallax";
+import { DropletHalo } from "./Droplet";
+import { PhoneIcon, Sparkle, TelegramIcon, WhatsAppIcon, Check } from "./Icons";
 
+/**
+ * The closing band — the Freefall "Your Mac, by voice. Free." moment,
+ * pointed at a WhatsApp chat instead of a download. A dusk sky, the droplet
+ * emblem, one headline, then three ways to reach us.
+ */
 export function CTA() {
-  const { t, contact, tel } = useSite();
-  const glowRef = useParallax<HTMLDivElement>(26);
+  const { t, contact, wa, tg, tel } = useSite();
 
   return (
-    <section id="contact" className="scroll-mt-32 px-4 py-6 sm:px-6 sm:py-10">
+    <section id="contact" className="scroll-mt-32 bg-cream px-3 pb-6 sm:px-6 sm:pb-10">
       <Reveal dir="scale">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-ink-950 px-6 py-20 text-center text-white sm:rounded-[40px] sm:px-12 sm:py-28">
-          <div ref={glowRef} className="pointer-events-none absolute inset-0" aria-hidden>
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(46% 52% at 50% -14%, rgba(59,108,246,0.30), transparent 72%), radial-gradient(34% 40% at 4% 108%, rgba(52,211,153,0.16), transparent 72%), radial-gradient(30% 36% at 98% 96%, rgba(252,211,77,0.14), transparent 72%)",
-              }}
-            />
-            <div
-              className="absolute inset-0 opacity-[0.22]"
-              style={{
-                backgroundImage:
-                  "linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px)",
-                backgroundSize: "56px 56px",
-                maskImage: "radial-gradient(ellipse 60% 60% at 50% 50%, #000 20%, transparent 100%)",
-                WebkitMaskImage: "radial-gradient(ellipse 60% 60% at 50% 50%, #000 20%, transparent 100%)",
-              }}
-            />
-          </div>
+        <div className="sky-dusk relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-white/25 px-6 py-16 text-center shadow-band sm:rounded-[2.5rem] sm:px-12 sm:py-24">
+          {/* extra scrim so white type stays honest on the bright horizon */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{ background: "radial-gradient(90% 65% at 50% 38%, rgba(19,10,30,0.42), rgba(19,10,30,0.08) 70%, transparent 100%)" }}
+          />
 
-          <div className="relative mx-auto max-w-3xl">
-            <Eyebrow light className="justify-center">
+          <div className="relative flex flex-col items-center">
+            <DropletHalo icon={<Check width={26} height={26} className="text-emerald-400" />} />
+
+            <p className="mt-6 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-[#ffd9b0]">
+              <Sparkle width={12} height={12} />
               {t.cta.eyebrow}
-            </Eyebrow>
-            <h2 className="mt-5 text-balance text-[2.5rem] font-semibold leading-[1.04] tracking-tightest sm:text-6xl">{t.cta.title}</h2>
-            <p className="mx-auto mt-6 max-w-xl text-balance text-lg text-white/60 sm:text-xl">{t.cta.subtitle}</p>
+            </p>
+            <h2 className="mt-4 max-w-3xl text-balance text-[2.5rem] leading-[1.02] font-semibold tracking-tightest text-white drop-shadow-[0_2px_18px_rgb(19_10_30/0.35)] sm:text-6xl lg:text-[4.5rem]">
+              {t.cta.title}
+            </h2>
+            <p className="mx-auto mt-5 max-w-xl text-balance text-[16px] leading-snug font-medium text-white/85 sm:text-xl">
+              {t.cta.subtitle}
+            </p>
 
-            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <WhatsAppButton size="lg" className="w-full sm:w-auto">
+            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <a
+                href={wa()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-13 w-full items-center justify-center gap-2.5 rounded-full bg-white px-7 text-base font-semibold text-ink-950 shadow-lift transition-all duration-300 hover:bg-ink-100 active:scale-[0.98] sm:w-auto"
+              >
+                <WhatsAppIcon width={19} height={19} className="text-[#1fbf5b]" />
                 {t.cta.whatsapp}
-              </WhatsAppButton>
-              <TelegramButton size="lg" className="w-full sm:w-auto">
+              </a>
+              <a
+                href={tg()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-13 w-full items-center justify-center gap-2.5 rounded-full border border-white/35 bg-white/12 px-7 text-base font-semibold text-white backdrop-blur-md transition-all duration-300 hover:border-white/55 hover:bg-white/18 active:scale-[0.98] sm:w-auto"
+              >
+                <TelegramIcon width={18} height={18} className="text-[#7ed0ff]" />
                 {t.cta.telegram}
-              </TelegramButton>
-              <Button variant="white" size="lg" href={tel} className="w-full sm:w-auto">
+              </a>
+              <a
+                href={tel}
+                className="inline-flex h-13 w-full items-center justify-center gap-2.5 rounded-full border border-white/35 bg-white/12 px-7 text-base font-semibold text-white backdrop-blur-md transition-all duration-300 hover:border-white/55 hover:bg-white/18 active:scale-[0.98] sm:w-auto"
+              >
                 <PhoneIcon width={17} height={17} />
                 {contact.phoneDisplay}
-              </Button>
+              </a>
             </div>
-            <p className="mt-6 text-[13px] text-white/40">{t.cta.micro}</p>
+            <p className="mt-6 text-[12.5px] font-medium text-white/65">{t.cta.micro}</p>
           </div>
         </div>
       </Reveal>

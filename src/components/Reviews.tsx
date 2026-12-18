@@ -102,7 +102,7 @@ export function Reviews() {
   }
 
   return (
-    <section id="reviews" className="scroll-mt-32 py-20 sm:py-28">
+    <section id="reviews" className="section-line scroll-mt-32 bg-cream py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={r.eyebrow} title={r.title} subtitle={r.subtitle} />
@@ -143,7 +143,7 @@ export function Reviews() {
                   <Stars value={item.rating} />
                   <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-ink-700">“{item.body}”</blockquote>
                   <footer className="mt-5 flex items-center gap-3 border-t border-ink-900/8 pt-4">
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-ink-950 text-[13px] font-semibold text-white">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-[#ffb25c] via-accent-500 to-accent-700 text-[13px] font-semibold text-white shadow-sm">
                       {item.name.trim().charAt(0).toUpperCase()}
                     </span>
                     <div className="min-w-0">

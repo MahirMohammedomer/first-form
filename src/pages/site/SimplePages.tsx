@@ -68,7 +68,7 @@ export function AboutPage() {
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
-        <Reveal dir="up" className="rounded-[26px] bg-[#f6f5f0] p-6 sm:p-8">
+        <Reveal dir="up" className="rounded-[26px] border border-ink-900/8 bg-paper p-6 shadow-soft sm:p-8">
           <h2 className="text-[13px] font-semibold tracking-[0.16em] text-ink-400 uppercase">{copy.heading}</h2>
           <dl className="mt-5 space-y-4 text-[14px]">
             {(copy.facts ?? []).map((fact) => (
@@ -80,7 +80,7 @@ export function AboutPage() {
           </dl>
           <Link
             to={withLang("/work", lang)}
-            className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-900 hover:text-accent-600"
+            className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-900 hover:text-accent-700"
           >
             {copy.badge}
             <ArrowRight width={14} height={14} />
@@ -145,7 +145,7 @@ export function ContactPage() {
             { icon: <MapPin width={16} height={16} />, label: am ? "ስፍራ" : "Where", value: am ? "አዲስ አበባ" : "Addis Ababa", href: null, external: false },
           ].map((item) => (
             <li key={item.label}>
-              <div className="flex h-full items-start gap-3 rounded-2xl bg-[#f6f5f0] p-5">
+              <div className="flex h-full items-start gap-3 rounded-2xl border border-ink-900/8 bg-paper p-5 shadow-soft">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-ink-900 shadow-soft">{item.icon}</span>
                 <span className="min-w-0">
                   <span className="block text-[11px] font-semibold tracking-[0.14em] text-ink-400 uppercase">{item.label}</span>
@@ -153,7 +153,7 @@ export function ContactPage() {
                     <a
                       href={item.href}
                       {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="mt-0.5 block truncate text-[14px] font-medium text-ink-950 hover:text-accent-600"
+                      className="mt-0.5 block truncate text-[14px] font-medium text-ink-950 hover:text-accent-700"
                     >
                       {item.value}
                     </a>
@@ -177,7 +177,7 @@ export function ContactPage() {
         <h2 className="text-[1.6rem] font-semibold tracking-tight text-ink-950">{copy.heading}</h2>
         <ol className="mt-5 grid gap-3 sm:grid-cols-3">
           {(copy.items ?? []).map((step, index) => (
-            <li key={step} className="rounded-2xl bg-[#f6f5f0] p-5">
+            <li key={step} className="rounded-2xl border border-ink-900/8 bg-paper p-5 shadow-soft">
               <span className="text-[12px] font-semibold text-ink-400">0{index + 1}</span>
               <p className="mt-1.5 text-[14.5px] font-medium text-ink-900">{step}</p>
             </li>

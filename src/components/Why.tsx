@@ -6,19 +6,19 @@ import { cn } from "../utils/cn";
 
 const icons = [Clock, Shield, Award, Plane, Search, TrendingUp];
 const tones = [
-  "from-accent-50 to-white text-accent-600",
-  "from-emerald-50 to-white text-emerald-600",
-  "from-amber-50 to-white text-amber-600",
-  "from-sky-50 to-white text-sky-600",
-  "from-rose-50 to-white text-rose-600",
-  "from-violet-50 to-white text-violet-600",
+  "from-[#fde4cd] to-white text-accent-600",
+  "from-[#e2f1e7] to-white text-emerald-700",
+  "from-[#f9ecd0] to-white text-amber-700",
+  "from-[#e0e8fb] to-white text-[#46589e]",
+  "from-[#fbe2da] to-white text-rose-600",
+  "from-[#ece5f8] to-white text-violet-700",
 ];
 
 export function Why() {
   const { t } = useLang();
 
   return (
-    <section id="why" className="scroll-mt-32 py-20 sm:py-28">
+    <section id="why" className="section-line scroll-mt-32 bg-cream py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={t.why.eyebrow} title={t.why.title} subtitle={t.why.subtitle} />
@@ -29,7 +29,7 @@ export function Why() {
             const Icon = icons[i];
             return (
               <Reveal as="li" key={r.title} delay={(i % 3) * 100}>
-                <article className="card-lift group relative h-full overflow-hidden rounded-[24px] border border-ink-900/8 bg-white p-7">
+                <article className="card-lift group relative h-full overflow-hidden rounded-[24px] border border-ink-900/8 bg-paper p-7 shadow-soft hover:shadow-lift">
                   <div
                     className={cn(
                       "pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-gradient-to-br opacity-0 transition-opacity duration-700 group-hover:opacity-100",

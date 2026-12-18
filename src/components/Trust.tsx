@@ -1,76 +1,86 @@
 import { useSite } from "../lib/useSite";
 import { Reveal } from "./Reveal";
-import { Button, SectionHeader } from "./ui";
-import { Eye, Link, User, Tag, WhatsAppIcon, TelegramIcon, Shield, Check } from "./Icons";
+import { Eyebrow } from "./ui";
+import { Eye, Link, User, Tag, TelegramIcon, Shield, Check, ArrowRight } from "./Icons";
 
 const icons = [Eye, Link, User, Tag, Shield, Check];
 
+/**
+ * The "WHO IT'S FOR" moment, rebuilt for the studio: one big warm gradient
+ * band that carries the whole argument — no review theatre, just things you
+ * can check. Every point is a frosted tile on the gradient.
+ */
 export function Trust() {
-  const { t, contact, wa, tg } = useSite();
+  const { t, tg } = useSite();
 
   return (
-    <section id="trust" className="scroll-mt-32 py-20 sm:py-28">
-      <div className="container-x">
-        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div className="lg:sticky lg:top-32 lg:self-start">
-            <Reveal dir="left">
-              <SectionHeader align="left" eyebrow={t.trust.eyebrow} title={t.trust.title} subtitle={t.trust.subtitle} />
-            </Reveal>
+    <section
+      id="trust"
+      className="relative scroll-mt-32 overflow-hidden"
+      style={{
+        background:
+          "linear-gradient(180deg, #9aa8de 0%, #b3aede 22%, #cfb4d4 44%, #eec1ac 66%, #f9dcc0 82%, #faf8f0 100%)",
+      }}
+    >
+      {/* soft cloud glows drifting behind the tiles */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-24 right-[-8%] h-[420px] w-[420px] rounded-full opacity-60 blur-3xl"
+        style={{ background: "radial-gradient(circle, rgba(255,236,205,0.9), transparent 68%)" }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-[38%] left-[-10%] h-[460px] w-[460px] rounded-full opacity-50 blur-3xl"
+        style={{ background: "radial-gradient(circle, rgba(255,255,255,0.75), transparent 70%)" }}
+      />
 
-            <Reveal dir="left" delay={150} className="mt-10">
-              <figure className="relative overflow-hidden rounded-[28px] border border-ink-900/8 bg-gradient-to-br from-ink-50 to-white p-7 sm:p-9">
-                <span className="pointer-events-none absolute -top-6 -right-2 text-[140px] leading-none font-serif text-ink-900/[0.05] select-none" aria-hidden>
-                  “
-                </span>
-                <figcaption className="text-[12px] font-semibold uppercase tracking-[0.18em] text-accent-600">{t.trust.quoteLabel}</figcaption>
-                <blockquote className="mt-4 text-[17px] leading-relaxed text-ink-800 sm:text-lg">{t.trust.quote}</blockquote>
-                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-ink-900/8 pt-6">
-                  <a
-                    href={wa()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-ink-900 ring-1 ring-ink-200 transition hover:ring-[#25d366]"
-                  >
-                    <WhatsAppIcon width={15} height={15} className="text-[#25d366]" /> {contact.phoneDisplay}
-                  </a>
-                  <a
-                    href={tg()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-ink-900 ring-1 ring-ink-200 transition hover:ring-[#2aabee]"
-                  >
-                    <TelegramIcon width={15} height={15} className="text-[#2aabee]" /> {contact.telegramHandle}
-                  </a>
-                </div>
-              </figure>
-            </Reveal>
-          </div>
+      <div className="container-x relative py-16 text-center sm:py-24">
+        <Reveal>
+          <Eyebrow className="justify-center">{t.trust.eyebrow}</Eyebrow>
+          <h2 className="mx-auto mt-5 max-w-4xl text-balance text-[2.3rem] leading-[1.02] font-semibold tracking-tightest text-ink-950 sm:text-6xl lg:text-[4.2rem]">
+            {t.trust.title}
+          </h2>
+          <p className="mx-auto mt-5 max-w-2xl text-balance text-[16px] leading-snug font-medium text-ink-800/90 sm:text-[19px]">
+            {t.trust.subtitle}
+          </p>
+        </Reveal>
 
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {t.trust.points.map((p, i) => {
-              const Icon = icons[i];
-              return (
-                <Reveal as="li" key={p.title} delay={i * 90} dir="right">
-                  <article className="card-lift group h-full rounded-[24px] border border-ink-900/8 bg-white p-6 sm:p-7">
-                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-50 text-accent-600 transition-all duration-500 group-hover:bg-accent-500 group-hover:text-white">
-                      <Icon width={20} height={20} />
-                    </span>
-                    <h3 className="mt-6 text-[17px] font-semibold tracking-tight text-ink-950">{p.title}</h3>
-                    <p className="mt-2.5 text-[15px] leading-relaxed text-ink-500">{p.desc}</p>
-                  </article>
-                </Reveal>
-              );
-            })}
-            <Reveal as="li" delay={400} dir="right" className="sm:col-span-2">
-              <div className="flex flex-col items-start justify-between gap-4 rounded-[24px] bg-ink-950 p-6 text-white sm:flex-row sm:items-center sm:p-7">
-                <p className="text-[15px] text-white/70">{t.trust.ctaLine}</p>
-                <Button variant="white" size="md" href={tg()} target="_blank" rel="noopener noreferrer" arrow className="shrink-0">
-                  {t.trust.cta}
-                </Button>
-              </div>
-            </Reveal>
-          </ul>
-        </div>
+        <ul className="mx-auto mt-12 grid max-w-6xl gap-3 text-left sm:grid-cols-2 sm:gap-4 lg:mt-14 lg:grid-cols-3">
+          {t.trust.points.map((p, i) => {
+            const Icon = icons[i % icons.length];
+            return (
+              <Reveal as="li" key={p.title} delay={i * 70}>
+                <article className="group h-full rounded-[24px] border border-white/60 bg-white/70 p-5 shadow-soft backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:bg-white/85 hover:shadow-lift sm:p-6">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-night text-[#ffcf9e] transition-transform duration-500 group-hover:scale-110">
+                    <Icon width={20} height={20} />
+                  </span>
+                  <h3 className="mt-4 text-[16.5px] leading-snug font-semibold tracking-tight text-ink-950 sm:text-[17.5px]">{p.title}</h3>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-ink-600">{p.desc}</p>
+                </article>
+              </Reveal>
+            );
+          })}
+        </ul>
+
+        <Reveal delay={200} className="mx-auto mt-12 max-w-3xl sm:mt-14">
+          <figure className="rounded-[28px] border border-white/60 bg-night/85 px-6 py-8 shadow-band backdrop-blur-md sm:px-12 sm:py-10">
+            <figcaption className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#ffb27a]">{t.trust.quoteLabel}</figcaption>
+            <blockquote className="font-accent mt-4 text-[19px] leading-snug text-[#fdeedd] sm:text-[24px]">{t.trust.quote}</blockquote>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={tg()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-arrow inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-ink-950 transition-all hover:bg-ink-100"
+              >
+                <TelegramIcon width={17} height={17} className="text-[#2aabee]" />
+                {t.trust.cta}
+                <ArrowRight width={16} height={16} />
+              </a>
+              <p className="max-w-xs text-left text-[12px] leading-snug text-white/55">{t.trust.ctaLine}</p>
+            </div>
+          </figure>
+        </Reveal>
       </div>
     </section>
   );

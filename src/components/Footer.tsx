@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { useSite } from "../lib/useSite";
-import { useParallax } from "../lib/parallax";
 import { LangToggle, Logo } from "./Navbar";
 import { Link } from "../lib/router";
 import { withLang } from "../lib/routes";
 import { SERVICE_IDS } from "../lib/routes";
 import { serviceText } from "../content/pages";
-import { ArrowRight, MapPin, PhoneIcon, Sparkle, TelegramIcon, WhatsAppIcon } from "./Icons";
+import { ArrowRight, MapPin, PhoneIcon, Sparkle, TelegramIcon, WhatsAppIcon, Globe } from "./Icons";
 
 type FooterItem = {
   label: string;
@@ -15,12 +14,15 @@ type FooterItem = {
   icon?: ReactNode;
 };
 
+/* Stock artwork shipped in the repo — the redesign treats it as "no custom art". */
+const STOCK_ART = new Set(["", "/footer-watercolor.webp"]);
+
 function FooterColumn({ title, items }: { title: string; items: FooterItem[] }) {
   const className =
-    "inline-flex max-w-full items-center gap-2 text-[14px] font-semibold text-ink-950 transition-colors hover:text-accent-600";
+    "inline-flex max-w-full items-center gap-2 text-[14px] font-medium text-white/72 transition-colors duration-300 hover:text-white";
   return (
     <nav aria-label={title} className="min-w-0">
-      <p className="text-[11px] font-bold tracking-[0.18em] text-ink-500 uppercase">{title}</p>
+      <p className="text-[11px] font-bold tracking-[0.22em] text-[#ffb27a] uppercase">{title}</p>
       <ul className="mt-4 grid list-none gap-2.5 p-0">
         {items.map((item) => (
           <li key={`${item.href}-${item.label}`}>
@@ -47,10 +49,23 @@ function FooterColumn({ title, items }: { title: string; items: FooterItem[] }) 
   );
 }
 
+function ChipButton({ href, label, external, children }: { href: string; label: string; external?: boolean; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      aria-label={label}
+      title={label}
+      className="grid h-11 w-11 place-items-center rounded-xl border border-white/12 bg-white/[0.06] text-white/80 transition-all duration-300 hover:border-white/25 hover:bg-white/[0.12] hover:text-white"
+    >
+      {children}
+    </a>
+  );
+}
+
 export function Footer() {
   const { t, lang, contact, wa, tg, tel, images } = useSite();
-  const artRef = useParallax<HTMLDivElement>(34);
-  const wordmarkRef = useParallax<HTMLParagraphElement>(14);
 
   const am = lang === "am";
   const serviceItems: FooterItem[] = SERVICE_IDS.map((id) => ({
@@ -59,14 +74,12 @@ export function Footer() {
   }));
   serviceItems.push({ href: withLang("/services", lang), label: am ? "ሁሉም አገልግሎቶች" : "All services" });
 
-  const topLinks: FooterItem[] = [
+  const exploreItems: FooterItem[] = [
     { href: withLang("/", lang), label: am ? "መግቢያ" : "Home" },
-    { href: withLang("/services", lang), label: t.nav.services },
     { href: withLang("/work", lang), label: t.nav.work },
     { href: withLang("/work/rolldesk", lang), label: "Rolldesk" },
     { href: withLang("/pricing", lang), label: t.nav.pricing },
     { href: withLang("/about", lang), label: am ? "ስለ እኛ" : "About" },
-    { href: withLang("/faq", lang), label: t.nav.faq },
     { href: withLang("/contact", lang), label: t.nav.contact },
   ];
 
@@ -75,18 +88,18 @@ export function Footer() {
       href: wa(),
       label: t.footer.whatsapp,
       external: true,
-      icon: <WhatsAppIcon width={14} height={14} style={{ color: "#25d366" }} />,
+      icon: <WhatsAppIcon width={15} height={15} style={{ color: "#4ade80" }} />,
     },
     {
       href: tg(),
       label: t.footer.telegram,
       external: true,
-      icon: <TelegramIcon width={14} height={14} style={{ color: "#2aabee" }} />,
+      icon: <TelegramIcon width={15} height={15} style={{ color: "#6ccbf5" }} />,
     },
     {
       href: tel,
       label: contact.phoneDisplay,
-      icon: <PhoneIcon width={14} height={14} style={{ color: "#2f56d6" }} />,
+      icon: <PhoneIcon width={15} height={15} style={{ color: "#ffb27a" }} />,
     },
   ];
 
@@ -94,133 +107,107 @@ export function Footer() {
     {
       href: withLang("/contact", lang),
       label: t.footer.location,
-      icon: <MapPin width={14} height={14} style={{ color: "#2f56d6" }} />,
+      icon: <MapPin width={15} height={15} style={{ color: "#ffb27a" }} />,
     },
     {
-      href: withLang("/contact", lang),
-      label: t.footer.cta,
-      icon: <Sparkle width={14} height={14} style={{ color: "#d97706" }} />,
+      href: withLang("/faq", lang),
+      label: t.nav.faq,
+      icon: <Sparkle width={15} height={15} style={{ color: "#ffd9a0" }} />,
     },
   ];
 
+  const customArt = images.footer?.url?.trim() || "";
+  const footerArt = STOCK_ART.has(customArt) ? "" : customArt;
+
   return (
-    <footer className="relative isolate overflow-hidden bg-[#f8f7f1] text-ink-900">
-      {/*
-        Warm light behind the upper half only. It lives in its own wrapper that
-        stops at the top of the watercolour band, and the mask fades it to
-        nothing before that edge — so there is no boundary for the eye to catch.
-      */}
-      <div className="relative">
+    <footer className="relative bg-cream px-3 pb-4 sm:px-5 sm:pb-6">
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-white/10 bg-night text-white shadow-band sm:rounded-[2.5rem]">
+        {/* ambient light: a sunset ember melting into the navy, plus an owner-uploaded wash if any */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(75% 62% at 0% 58%, rgba(255, 216, 172, 0.5), transparent 70%), radial-gradient(60% 55% at 100% 12%, rgba(219, 230, 255, 0.5), transparent 70%)",
-            maskImage: "linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%)",
-            WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%)",
+              "radial-gradient(85% 55% at 12% -10%, rgba(244,102,45,0.32), transparent 60%), radial-gradient(70% 50% at 105% 8%, rgba(180,120,90,0.22), transparent 62%), radial-gradient(120% 90% at 50% 130%, rgba(64,42,94,0.5), transparent 55%)",
           }}
         />
-
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-16 sm:px-8 sm:pt-20 lg:px-12">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <Logo className="max-w-[150px]" />
-            <LangToggle compact />
-          </div>
-
-          <nav
-            aria-label={t.a11y.footerNav}
-            className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5"
-          >
-            {topLinks.map((link) => (
-              <Link
-                key={`${link.href}-${link.label}`}
-                to={link.href}
-                className="text-[13px] font-semibold text-ink-600 transition-colors hover:text-ink-950"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="mt-14 flex flex-col items-center text-center">
-            <p className="text-[11px] font-bold tracking-[0.2em] text-accent-600 uppercase">{t.footer.eyebrow}</p>
-            <p className="mt-3 max-w-[680px] text-[clamp(1.6rem,4vw,2.15rem)] leading-[1.15] font-semibold tracking-tight text-balance text-ink-950">
-              {t.footer.headline}
-            </p>
-            <p className="mt-3 max-w-[560px] text-[14px] leading-relaxed text-ink-600">{t.footer.tagline}</p>
-            <Link
-              to={withLang("/contact", lang)}
-              className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink-950 px-5 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-ink-800"
-            >
-              <Sparkle width={15} height={15} style={{ color: "#fcd34d" }} />
-              {t.footer.cta}
-              <ArrowRight width={15} height={15} />
-            </Link>
-          </div>
-
-          <div className="grid gap-9 pt-16 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-            <FooterColumn title={am ? "አገልግሎቶች" : "Services"} items={serviceItems} />
-            <FooterColumn title={t.footer.explore} items={topLinks.slice(1, 5)} />
-            <FooterColumn title={t.footer.connect} items={connectItems} />
-            <FooterColumn title={t.footer.contact} items={contactItems} />
-          </div>
-        </div>
-      </div>
-
-      {/* Watercolour band.
-          The artwork is scaled up and drifts inside a fixed frame; both ends are
-          covered by opaque gradients in the footer's own colour, so no edge of
-          the picture can ever show up as a line. */}
-      <div className="relative mt-12 h-[clamp(220px,26vw,320px)] overflow-hidden bg-[#f8f7f1]">
-        <div ref={artRef} aria-hidden className="absolute inset-0 scale-[1.08]">
+        {footerArt && (
           <img
-            src={images.footer?.url || "/footer-watercolor.webp"}
+            src={footerArt}
             alt=""
-            className="h-full w-full object-cover object-bottom"
-            style={{
-              maskImage: "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%)",
-              WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%)",
-            }}
+            aria-hidden
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
+            loading="lazy"
+            decoding="async"
             draggable={false}
-            onError={(e) => {
-              const img = e.currentTarget;
-              if (!img.dataset.fallback) {
-                img.dataset.fallback = "1";
-                img.src = "/footer-watercolor.webp";
-              }
-            }}
           />
-        </div>
+        )}
 
-        {/* One continuous melt across the whole band: the picture has no edge to show. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(to bottom, #f8f7f1 0%, rgba(248,247,241,0.92) 11%, rgba(248,247,241,0.48) 29%, rgba(248,247,241,0.06) 46%, rgba(248,247,241,0.08) 60%, rgba(248,247,241,0.52) 81%, rgba(248,247,241,0.93) 94%, #f8f7f1 100%)",
-          }}
-        />
+        <div className="relative px-6 pt-12 sm:px-10 sm:pt-16 lg:px-14">
+          <div className="grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-10 xl:gap-16">
+            {/* headline + mark */}
+            <div>
+              <h2 className="max-w-[15ch] text-balance text-[2.35rem] leading-[0.98] font-semibold tracking-tightest text-white sm:text-6xl">
+                {t.footer.headline}
+              </h2>
+              <div className="mt-8 flex items-center gap-4">
+                <Logo light className="max-w-[170px]" />
+              </div>
+              <p className="mt-5 max-w-sm text-[14px] leading-relaxed text-white/55">{t.footer.tagline}</p>
+              <Link
+                to={withLang("/contact", lang)}
+                className="btn-arrow mt-7 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-ink-950 transition-colors hover:bg-ink-100"
+              >
+                <Sparkle width={15} height={15} className="text-accent-600" />
+                {t.footer.cta}
+                <ArrowRight width={15} height={15} />
+              </Link>
+            </div>
 
-        <p
-          ref={wordmarkRef}
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[clamp(3rem,11.5vw,10rem)] leading-[0.8] font-semibold tracking-[-0.045em] text-ink-950/85 select-none sm:bottom-3"
-        >
-          {t.footer.wordmark}
-        </p>
-      </div>
+            {/* link columns */}
+            <div className="grid grid-cols-2 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 xl:gap-8">
+              <FooterColumn title={am ? "አገልግሎቶች" : "Services"} items={serviceItems} />
+              <FooterColumn title={t.footer.explore} items={exploreItems} />
+              <FooterColumn title={t.footer.connect} items={connectItems} />
+              <FooterColumn title={t.footer.contact} items={contactItems} />
+            </div>
+          </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-6 pt-2 sm:px-8 lg:px-12">
-        <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:gap-6 sm:text-left">
-          <p className="text-[11px] font-semibold text-ink-600">{t.footer.rights}</p>
-          <p className="inline-flex items-center gap-2 text-[11px] font-semibold text-ink-600">
-            <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-ink-950 text-white">
-              <Sparkle width={10} height={10} style={{ color: "#fcd34d" }} />
-            </span>
-            {t.footer.made}
-          </p>
+          {/* meta row */}
+          <div className="mt-12 flex flex-col gap-6 border-t border-white/10 pt-7 sm:mt-14 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-white/45">{am ? "ያግኙን" : "Get Firstform"}</p>
+              <div className="mt-3 flex items-center gap-2.5">
+                <ChipButton href={wa()} label={t.footer.whatsapp} external>
+                  <WhatsAppIcon width={19} height={19} style={{ color: "#4ade80" }} />
+                </ChipButton>
+                <ChipButton href={tg()} label={t.footer.telegram} external>
+                  <TelegramIcon width={19} height={19} style={{ color: "#6ccbf5" }} />
+                </ChipButton>
+                <ChipButton href={withLang("/work", lang)} label={t.nav.work}>
+                  <Globe width={19} height={19} />
+                </ChipButton>
+              </div>
+            </div>
+
+            <div className="lg:text-right">
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-white/45">{am ? "ቋንቋ" : "Language"}</p>
+              <div className="mt-3 flex lg:justify-end">
+                <LangToggle light compact />
+              </div>
+            </div>
+          </div>
+
+          {/* legal row */}
+          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 py-6 text-center sm:flex-row sm:text-left">
+            <p className="text-[11px] font-medium text-white/45">{t.footer.rights}</p>
+            <p className="inline-flex items-center gap-2 text-[11px] font-semibold text-white/55">
+              <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-[#ffb25c] to-accent-600 text-white">
+                <Sparkle width={10} height={10} />
+              </span>
+              {t.footer.made}
+            </p>
+          </div>
         </div>
       </div>
     </footer>

@@ -84,8 +84,8 @@ export function CaseRolldeskPage() {
         <ul className="grid gap-5 sm:grid-cols-3">
           {copy.screens.map((screen, index) => (
             <Reveal as="li" key={screen.title} delay={index * 80}>
-              <div className="rounded-[26px] bg-[#f6f5f0] p-4">
-                <div className="relative aspect-[9/17] overflow-hidden rounded-[20px] bg-gradient-to-b from-[#162a63] via-[#1d2f66] to-ink-950 p-3">
+              <div className="rounded-[26px] border border-ink-900/8 bg-paper p-4 shadow-soft">
+                <div className="relative aspect-[9/17] overflow-hidden rounded-[20px] bg-gradient-to-b from-[#141f38] via-[#1d2a47] to-night p-3">
                   <div className="mx-auto mt-1 h-1 w-10 rounded-full bg-white/25" />
                   <div className="mt-3 rounded-2xl bg-white p-3">
                     <p className="text-[9px] font-semibold tracking-[0.14em] text-ink-400 uppercase">
@@ -158,7 +158,7 @@ export function CaseRolldeskPage() {
             </article>
           ))}
         </div>
-        <aside className="rounded-[26px] bg-[#f6f5f0] p-6">
+        <aside className="rounded-[26px] border border-ink-900/8 bg-paper p-6 shadow-soft">
           <h2 className="text-[11.5px] font-semibold tracking-[0.16em] text-ink-400 uppercase">
             {am ? "ቴክኖሎጂ" : "Stack"}
           </h2>

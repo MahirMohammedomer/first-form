@@ -56,7 +56,7 @@ export function ServicesPage() {
             <Reveal as="li" key={id}>
               <Link
                 to={withLang(`/services/${id}`, lang)}
-                className="group flex items-center justify-between gap-3 rounded-2xl bg-[#f6f5f0] px-5 py-4 hover:bg-[#f1efe8]"
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-ink-900/8 bg-paper px-5 py-4 shadow-soft hover:shadow-lift"
               >
                 <span className="text-[14.5px] font-semibold text-ink-950">{t.pages[`services/${id}` as `services/${ServiceId}`].name}</span>
                 <ArrowRight width={15} height={15} className="text-ink-400 transition-transform group-hover:translate-x-0.5" />

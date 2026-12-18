@@ -3,33 +3,49 @@
 @theme {
   --font-sans: "Inter", "Noto Sans Ethiopic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-ethiopic: "Noto Sans Ethiopic", "Inter", "Abyssinica SIL", "Kefa", "Nyala", system-ui, sans-serif;
+  /* Italic serif accent used for the occasional emphasis line — the Freefall voice. */
+  --font-accent: "Newsreader", "Georgia", serif;
 
-  --color-ink-950: #0a0a0b;
-  --color-ink-900: #141416;
-  --color-ink-800: #1f1f23;
-  --color-ink-700: #2e2e34;
-  --color-ink-600: #4b4b55;
-  --color-ink-500: #6b6b76;
-  --color-ink-400: #8a8a95;
-  --color-ink-300: #b4b4bd;
-  --color-ink-200: #dcdce2;
-  --color-ink-100: #ededf0;
-  --color-ink-50: #f6f6f8;
+  /* Warm paper tones */
+  --color-cream: #faf8f0;
+  --color-cream-100: #f3f0e3;
+  --color-paper: #fffdf8;
 
-  --color-accent-50: #eef4ff;
-  --color-accent-200: #c9d7fd;
-  --color-accent-100: #dbe6ff;
-  --color-accent-400: #5b8cff;
-  --color-accent-500: #3b6cf6;
-  --color-accent-700: #2340b4;
-  --color-accent-600: #2f56d6;
+  /* Deep navy "night" — footer + dark bands */
+  --color-night: #0d1526;
+  --color-night-800: #141f38;
+  --color-night-700: #1d2a47;
+  --color-night-600: #2a3a5e;
+
+  /* Navy-tinted ink scale (was near-black) */
+  --color-ink-950: #101a30;
+  --color-ink-900: #17223c;
+  --color-ink-800: #202d4a;
+  --color-ink-700: #31405e;
+  --color-ink-600: #47536f;
+  --color-ink-500: #5d6884;
+  --color-ink-400: #828ca6;
+  --color-ink-300: #a9b0c4;
+  --color-ink-200: #d5d4ce;
+  --color-ink-100: #e9e7dd;
+  --color-ink-50: #f4f2e9;
+
+  /* Sunset orange accent (was corporate blue) */
+  --color-accent-50: #fdf0e6;
+  --color-accent-100: #fbdcc9;
+  --color-accent-200: #f7bda0;
+  --color-accent-400: #fb8b4d;
+  --color-accent-500: #f4662d;
+  --color-accent-600: #e04e1a;
+  --color-accent-700: #c2410c;
 
   --color-wa: #25d366;
   --color-tg: #2aabee;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --shadow-soft: 0 2px 6px -4px rgb(10 10 11 / 0.06), 0 14px 34px -22px rgb(10 10 11 / 0.16);
-  --shadow-lift: 0 2px 4px rgb(10 10 11 / 0.04), 0 16px 40px -16px rgb(10 10 11 / 0.18), 0 48px 80px -40px rgb(10 10 11 / 0.22);
+  --shadow-soft: 0 1px 3px -2px rgb(16 26 48 / 0.08), 0 16px 38px -24px rgb(16 26 48 / 0.28);
+  --shadow-lift: 0 2px 6px rgb(16 26 48 / 0.06), 0 22px 48px -18px rgb(16 26 48 / 0.3), 0 64px 90px -48px rgb(16 26 48 / 0.34);
+  --shadow-band: 0 2px 10px rgb(16 26 48 / 0.08), 0 40px 80px -30px rgb(16 26 48 / 0.45);
 }
 
 html {
@@ -56,7 +72,7 @@ button {
 }
 
 body {
-  @apply bg-white text-ink-900 antialiased;
+  @apply bg-cream text-ink-900 antialiased;
   font-feature-settings: "cv11", "ss01", "ss03";
   overflow-x: clip;
 }
@@ -79,8 +95,8 @@ body {
 }
 
 ::selection {
-  background: var(--color-accent-100);
-  color: var(--color-ink-950);
+  background: var(--color-accent-200);
+  color: var(--color-night);
 }
 
 *:focus-visible {
@@ -97,12 +113,12 @@ body {
     @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
   }
   .glass {
-    background: rgb(255 255 255 / 0.82);
-    -webkit-backdrop-filter: saturate(170%) blur(12px);
-    backdrop-filter: saturate(170%) blur(12px);
+    background: rgb(250 248 240 / 0.82);
+    -webkit-backdrop-filter: saturate(170%) blur(14px);
+    backdrop-filter: saturate(170%) blur(14px);
   }
   .glass-dark {
-    background: rgb(20 20 22 / 0.72);
+    background: rgb(13 21 38 / 0.72);
     -webkit-backdrop-filter: saturate(150%) blur(12px);
     backdrop-filter: saturate(150%) blur(12px);
   }
@@ -112,11 +128,21 @@ body {
   .shadow-lift {
     box-shadow: var(--shadow-lift);
   }
+  .shadow-band {
+    box-shadow: var(--shadow-band);
+  }
   .text-balance {
     text-wrap: balance;
   }
+  .font-accent {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 480;
+    letter-spacing: -0.01em;
+  }
+  /* Sunset ink: dark navy dissolving into ember — for a single accent word. */
   .text-gradient {
-    background: linear-gradient(100deg, #0a0a0b 0%, #3b3b45 45%, #3b6cf6 100%);
+    background: linear-gradient(102deg, #f4662d 0%, #e04e1a 38%, #c2410c 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -127,8 +153,8 @@ body {
   }
   .grid-bg {
     background-image:
-      linear-gradient(to right, rgb(10 10 11 / 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(10 10 11 / 0.045) 1px, transparent 1px);
+      linear-gradient(to right, rgb(16 26 48 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(16 26 48 / 0.05) 1px, transparent 1px);
     background-size: 56px 56px;
     -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 100%);
     mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 100%);
@@ -138,6 +164,50 @@ body {
   }
   .no-scrollbar {
     scrollbar-width: none;
+  }
+
+  /* ---------- Freefall-style sky bands ---------- */
+  .sky {
+    background-color: #cdd3ec;
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0) 55%, rgb(255 244 226 / 0.35) 100%), url("/art/sky-sunset.webp");
+    background-size: cover;
+    background-position: center;
+  }
+  .sky-dusk {
+    background-color: #3a1f33;
+    background-image: linear-gradient(to bottom, rgb(21 12 34 / 0.28) 0%, rgb(21 12 34 / 0) 34%, rgb(255 226 178 / 0.22) 100%), url("/art/sky-dusk.webp");
+    background-size: cover;
+    background-position: center 30%;
+  }
+
+  /* A hairline rule with a dot at each corner — the seam between sections. */
+  .section-line {
+    position: relative;
+    border-top: 1px solid rgb(16 26 48 / 0.09);
+  }
+  .section-line::before,
+  .section-line::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: var(--color-ink-950);
+    opacity: 0.85;
+  }
+  .section-line::before {
+    left: 10px;
+  }
+  .section-line::after {
+    right: 10px;
+  }
+
+  /* Warm white card with a hairline border and a whisper of warmth. */
+  .tile {
+    background: var(--color-paper);
+    border: 1px solid rgb(16 26 48 / 0.08);
+    box-shadow: var(--shadow-soft);
   }
 }
 
@@ -234,6 +304,19 @@ body {
   animation: float 6s ease-in-out infinite;
 }
 
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(-4deg);
+  }
+}
+.bob {
+  animation: bob 5.5s ease-in-out infinite;
+}
+
 @keyframes marquee {
   from {
     transform: translate3d(0, 0, 0);
@@ -272,9 +355,24 @@ body {
   }
 }
 .shimmer {
-  background: linear-gradient(90deg, #f0f0f3 0%, #fafafb 50%, #f0f0f3 100%);
+  background: linear-gradient(90deg, #efede2 0%, #faf8f0 50%, #efede2 100%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
+}
+
+/* Rings around the droplet emblem — an expanding halo, one breath behind the next. */
+@keyframes halo {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+.halo {
+  animation: halo 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
 }
 
 /* ---------- Parallax ---------- */
@@ -287,7 +385,7 @@ body {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: #f2ebda;
+  background: #f2ecdd;
 }
 
 /* ---------- Feature mini-UI ----------
@@ -338,6 +436,8 @@ body {
 
 [data-perf="lite"] .ping-soft,
 [data-perf="lite"] .float,
+[data-perf="lite"] .bob,
+[data-perf="lite"] .halo,
 [data-perf="lite"] .shimmer,
 [data-perf="lite"] .drift {
   animation: none !important;
@@ -350,10 +450,10 @@ body {
   backdrop-filter: none !important;
 }
 [data-perf="lite"] .glass {
-  background: rgb(255 255 255 / 0.97);
+  background: rgb(250 248 240 / 0.97);
 }
 [data-perf="lite"] .glass-dark {
-  background: rgb(20 20 22 / 0.97);
+  background: rgb(13 21 38 / 0.97);
 }
 
 /* Low-power devices keep a gentler version of the same drift: cheap to
@@ -392,9 +492,9 @@ body {
   opacity: 0;
   transition: opacity 0.5s ease;
   background: radial-gradient(
-    500px circle at var(--mx, 50%) var(--my, 50%),
-    rgb(59 108 246 / 0.12),
-    transparent 40%
+    520px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(244 102 45 / 0.14),
+    transparent 42%
   );
 }
 .spotlight:hover::before {

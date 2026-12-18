@@ -39,9 +39,9 @@ export function ServicesGrid({ compact = false, exclude }: { compact?: boolean; 
           <Reveal as="li" key={id} delay={Math.min(index, 4) * 60} className="h-full">
             <Link
               to={withLang(`/services/${id}`, lang)}
-              className="group flex h-full flex-col rounded-[26px] bg-[#f6f5f0] p-6 transition-colors duration-300 hover:bg-[#f1efe8]"
+              className="group flex h-full flex-col rounded-[26px] border border-ink-900/8 bg-paper p-6 shadow-soft transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift"
             >
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-ink-900 shadow-soft transition-colors duration-300 group-hover:bg-ink-950 group-hover:text-white">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-50 text-accent-600 ring-1 ring-accent-100 transition-all duration-500 group-hover:bg-night group-hover:text-white group-hover:ring-night">
                 <Icon width={19} height={19} />
               </span>
               <h3 className="mt-5 text-[18.5px] leading-snug font-semibold tracking-tight text-ink-950">{copy.name}</h3>
@@ -73,7 +73,7 @@ export function RelatedServices({ current }: { current: ServiceId }) {
           <li key={id}>
             <Link
               to={withLang(`/services/${id}`, lang)}
-              className="group flex items-center justify-between gap-3 rounded-2xl bg-[#f6f5f0] px-5 py-4 transition-colors hover:bg-[#f1efe8]"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-ink-900/8 bg-paper px-5 py-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift"
             >
               <span className="min-w-0">
                 <span className="block truncate text-[14.5px] font-semibold text-ink-950">{serviceText(t.pages, id).name}</span>

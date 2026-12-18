@@ -83,7 +83,7 @@ export function ProjectCards({ limit = 6, exclude }: { limit?: number; exclude?:
 
         return (
           <Reveal as="li" key={project.id} delay={Math.min(index, 4) * 60} className="h-full">
-            <article className="group flex h-full flex-col overflow-hidden rounded-[26px] bg-[#f6f5f0]">
+            <article className="group flex h-full flex-col overflow-hidden rounded-[26px] border border-ink-900/8 bg-paper shadow-soft">
               <a
                 href={project.url}
                 target="_blank"
@@ -156,7 +156,7 @@ export function CaseStudyCard({ className }: { className?: string }) {
             <ArrowUpRight width={14} height={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </span>
         </div>
-        <div aria-hidden className="relative min-h-[190px] overflow-hidden bg-gradient-to-br from-[#1b2d6b] to-ink-950">
+        <div aria-hidden className="relative min-h-[190px] overflow-hidden bg-gradient-to-br from-[#16223c] to-night">
           <div className="absolute inset-0 grid place-items-center p-6">
             <div className="w-[132px] rounded-[22px] bg-white/95 p-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)]">
               <div className="rounded-[16px] bg-white p-2">

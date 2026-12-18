@@ -67,13 +67,13 @@ export function PageHero({
   const uploaded = art ? images[`page-${art}`]?.url?.trim() ? images[`page-${art}`] : undefined : undefined;
 
   return (
-    <section aria-labelledby="page-title" className="relative isolate overflow-hidden pt-28 pb-12 sm:pt-36 sm:pb-16">
+    <section aria-labelledby="page-title" className="section-line relative isolate overflow-hidden bg-cream pt-28 pb-12 sm:pt-36 sm:pb-16">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(60% 55% at 8% 0%, rgba(219,230,255,0.75), transparent 65%), radial-gradient(45% 50% at 92% 12%, rgba(255,224,180,0.55), transparent 70%)",
+            "radial-gradient(58% 55% at 6% -5%, rgba(203,211,240,0.85), transparent 65%), radial-gradient(46% 52% at 94% 10%, rgba(255,224,186,0.75), transparent 70%)",
         }}
       />
       <div className="container-x">
@@ -156,7 +156,7 @@ export function FaqList({ items }: { items: Array<{ q: string; a: string }> }) {
   return (
     <dl className="grid gap-3 sm:grid-cols-2">
       {items.map((item) => (
-        <div key={item.q} className="rounded-[22px] bg-[#f6f5f0] p-5">
+        <div key={item.q} className="rounded-[22px] border border-ink-900/8 bg-paper p-5 shadow-soft">
           <dt className="text-[15px] leading-snug font-semibold text-ink-950">{item.q}</dt>
           <dd className="mt-2 text-[14px] leading-relaxed text-ink-600">{item.a}</dd>
         </div>
@@ -170,13 +170,13 @@ export function CtaBand({ title, body }: { title: string; body: string }) {
   const { t, lang } = useSite();
   return (
     <section className="container-x py-16 sm:py-20">
-      <Reveal className="relative overflow-hidden rounded-[32px] bg-ink-950 px-6 py-12 text-center sm:px-12 sm:py-16">
+      <Reveal className="relative overflow-hidden rounded-[32px] border border-white/15 bg-night px-6 py-12 text-center shadow-band sm:px-12 sm:py-16">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(50% 70% at 15% 0%, rgba(56,120,255,0.4), transparent 70%), radial-gradient(45% 65% at 85% 100%, rgba(255,196,110,0.28), transparent 70%)",
+              "radial-gradient(52% 72% at 12% -5%, rgba(244,102,45,0.42), transparent 68%), radial-gradient(48% 68% at 88% 105%, rgba(255,196,110,0.3), transparent 70%), radial-gradient(120% 90% at 50% 140%, rgba(64,42,94,0.45), transparent 55%)",
           }}
         />
         <div className="relative mx-auto max-w-2xl">

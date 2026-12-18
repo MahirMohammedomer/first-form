@@ -143,7 +143,8 @@ function expectAbsent(html, text, name) {
   check("hero entrance flips its class on mount", html.includes("hero-ready"));
   check("footer band is not mask-cut", !html.includes("footer-art"));
   check("parallax layers mount", html.includes("ff-parallax"));
-  check("footer artwork band renders", html.includes("footer-watercolor.webp"));
+  check("night-navy footer band renders", html.includes("bg-night"));
+  check("footer keeps the owner-upload wash hook", !html.includes("footer-watercolor.webp"));
   expectText(html, "Firstform", "footer wordmark renders");
 
   // structural sanity

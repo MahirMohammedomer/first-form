@@ -26,7 +26,7 @@ export function Compare() {
   const swipe = lang === "am" ? "ለማነጻጸር ወደ ጎን ያንሸራትቱ" : "Swipe to compare";
 
   return (
-    <section id="compare" className="scroll-mt-32 py-20 sm:py-28">
+    <section id="compare" className="section-line scroll-mt-32 bg-cream py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
           <SectionHeader eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} />
@@ -53,7 +53,7 @@ export function Compare() {
                         scope="col"
                         className={cn(
                           "px-4 py-5 text-center text-[12px] font-semibold tracking-[0.1em] uppercase",
-                          i === 0 ? "bg-ink-950 text-white" : "text-ink-500",
+                          i === 0 ? "bg-night text-white" : "text-ink-500",
                         )}
                       >
                         {col}
@@ -76,7 +76,7 @@ export function Compare() {
                           className={cn(
                             "px-4 py-4 text-center",
                             vi === 0
-                              ? "border-t border-white/10 bg-ink-950"
+                              ? "border-t border-night-700 bg-night"
                               : "border-t border-ink-100 bg-white",
                           )}
                         >
