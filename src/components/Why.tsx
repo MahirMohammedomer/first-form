@@ -9,7 +9,7 @@ const tones = [
   "from-[#fde4cd] to-white text-accent-600",
   "from-[#e2f1e7] to-white text-emerald-700",
   "from-[#f9ecd0] to-white text-amber-700",
-  "from-[#e0e8fb] to-white text-[#46589e]",
+  "from-[#efe7e0] to-white text-[#7d5a41]",
   "from-[#fbe2da] to-white text-rose-600",
   "from-[#ece5f8] to-white text-violet-700",
 ];

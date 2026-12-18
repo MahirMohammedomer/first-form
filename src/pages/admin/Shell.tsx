@@ -137,7 +137,7 @@ export function StudioShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#f4f5f7] text-ink-950">
+    <div className="min-h-screen bg-[#f7f4ee] text-ink-950">
       <div className="mx-auto flex w-full max-w-[1500px] flex-col lg:flex-row">
         {/* ------------------------------------------------ desktop sidebar */}
         <aside className="sticky top-0 z-30 hidden h-screen w-[264px] shrink-0 flex-col px-3 py-6 lg:flex xl:w-[280px]">
@@ -215,7 +215,7 @@ export function StudioShell({
         {/* ----------------------------------------------------- main column */}
         <div className="min-w-0 flex-1 pb-16 lg:pb-10">
           {/* mobile header */}
-          <div className="sticky top-0 z-30 bg-[#f4f5f7]/92 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
+          <div className="sticky top-0 z-30 bg-[#f7f4ee]/92 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
             <div className="flex items-center gap-2 px-4 pt-3 pb-2">
               <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-ink-950 text-[11px] font-bold text-white">FF</span>
               <div className="min-w-0">
@@ -257,7 +257,7 @@ export function StudioShell({
               })}
               </nav>
               {/* the chips scroll sideways on a phone; this fade says so */}
-              <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#f4f5f7] to-transparent" />
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#f7f4ee] to-transparent" />
             </div>
           </div>
 

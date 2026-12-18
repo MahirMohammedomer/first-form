@@ -96,9 +96,9 @@ function HillArt({ variant, accent }: { variant: 0 | 1 | 2 | 3; accent: [string,
 }
 
 const STEP_ART: { variant: 0 | 1 | 2 | 3; accent: [string, string, string] }[] = [
-  { variant: 0, accent: ["#d7defc", "#f2e4f4", "#c3cdf5"] },
+  { variant: 0, accent: ["#e8dcf0", "#f4e6dd", "#d2c6e8"] },
   { variant: 1, accent: ["#e3d9f8", "#f6e6da", "#cfc2ef"] },
-  { variant: 2, accent: ["#dce6fd", "#f8ded0", "#bfd0f0"] },
+  { variant: 2, accent: ["#e2d9ef", "#f8dfd2", "#cbbfe2"] },
   { variant: 3, accent: ["#f6dfe4", "#fbe3c6", "#efc9b8"] },
 ];
 

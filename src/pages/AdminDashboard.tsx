@@ -40,7 +40,7 @@ export function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#f4f5f7] text-[14px] text-ink-500">Checking your session…</div>
+      <div className="grid min-h-screen place-items-center bg-[#f7f4ee] text-[14px] text-ink-500">Checking your session…</div>
     );
   }
 
@@ -48,7 +48,7 @@ export function AdminDashboard() {
 
   if (!isAdmin) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#f4f5f7] px-5">
+      <div className="grid min-h-screen place-items-center bg-[#f7f4ee] px-5">
         <div className="w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-[0_24px_60px_-40px_rgba(16,24,40,0.5)] ring-1 ring-ink-900/5">
           <h1 className="text-[20px] font-semibold text-ink-950">This account cannot edit the site</h1>
           <p className="mt-2 text-[14px] leading-relaxed text-ink-600">

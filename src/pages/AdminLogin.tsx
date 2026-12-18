@@ -34,7 +34,7 @@ export function AdminLogin() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f4f5f7] px-4 py-10 sm:px-6">
+    <div className="flex min-h-screen items-center justify-center bg-[#f7f4ee] px-4 py-10 sm:px-6">
       <div className="w-full max-w-[420px]">
         <div className="rounded-[28px] bg-white p-7 shadow-[0_30px_90px_-45px_rgba(16,24,40,0.5)] ring-1 ring-ink-900/5 sm:p-8">
           <div className="mb-7 flex items-center gap-2.5">
