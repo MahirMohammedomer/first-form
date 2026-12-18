@@ -25,7 +25,7 @@ const variants: Record<Variant, string> = {
   white: "bg-white text-ink-950 hover:bg-ink-100 shadow-[0_10px_28px_-14px_rgba(255,255,255,0.5)]",
   // Warm ember pill for the moments that deserve heat.
   sunset:
-    "bg-gradient-to-b from-[#fb8b4d] via-accent-500 to-accent-600 text-white hover:brightness-105 shadow-[0_1px_0_rgba(255,255,255,0.35)_inset,0_12px_30px_-10px_rgba(224,78,26,0.65)]",
+    "bg-gradient-to-b from-[#5b8ffb] via-accent-500 to-accent-600 text-white hover:brightness-105 shadow-[0_1px_0_rgba(255,255,255,0.35)_inset,0_12px_30px_-10px_rgba(224,78,26,0.65)]",
 };
 
 const sizes: Record<Size, string> = {

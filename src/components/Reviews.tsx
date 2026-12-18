@@ -143,7 +143,7 @@ export function Reviews() {
                   <Stars value={item.rating} />
                   <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-ink-700">“{item.body}”</blockquote>
                   <footer className="mt-5 flex items-center gap-3 border-t border-ink-900/8 pt-4">
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-[#ffb25c] via-accent-500 to-accent-700 text-[13px] font-semibold text-white shadow-sm">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-[#9cc0ff] via-accent-500 to-accent-700 text-[13px] font-semibold text-white shadow-sm">
                       {item.name.trim().charAt(0).toUpperCase()}
                     </span>
                     <div className="min-w-0">

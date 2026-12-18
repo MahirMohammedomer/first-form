@@ -31,13 +31,14 @@
   --color-ink-50: #f4f2e9;
 
   /* Sunset orange accent (was corporate blue) */
-  --color-accent-50: #fdf0e6;
-  --color-accent-100: #fbdcc9;
-  --color-accent-200: #f7bda0;
-  --color-accent-400: #fb8b4d;
-  --color-accent-500: #f4662d;
-  --color-accent-600: #e04e1a;
-  --color-accent-700: #c2410c;
+  --color-accent-50: #eef3ff;
+  --color-accent-100: #dbe7ff;
+  --color-accent-200: #b9d0ff;
+  --color-accent-300: #8ab0ff;
+  --color-accent-400: #5b8ffb;
+  --color-accent-500: #2f6bff;
+  --color-accent-600: #1f56e0;
+  --color-accent-700: #1743c4;
 
   --color-wa: #25d366;
   --color-tg: #2aabee;
@@ -45,7 +46,7 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-soft: 0 1px 3px -2px rgb(16 26 48 / 0.08), 0 16px 38px -24px rgb(16 26 48 / 0.28);
   --shadow-lift: 0 2px 6px rgb(16 26 48 / 0.06), 0 22px 48px -18px rgb(16 26 48 / 0.3), 0 64px 90px -48px rgb(16 26 48 / 0.34);
-  --shadow-band: 0 2px 10px rgb(16 26 48 / 0.08), 0 40px 80px -30px rgb(16 26 48 / 0.45);
+  --shadow-band: 0 2px 10px rgb(16 26 48 / 0.1), 0 40px 80px -30px rgb(16 26 48 / 0.45);
 }
 
 html {
@@ -142,7 +143,7 @@ body {
   }
   /* Sunset ink: dark navy dissolving into ember — for a single accent word. */
   .text-gradient {
-    background: linear-gradient(102deg, #f4662d 0%, #e04e1a 38%, #c2410c 100%);
+    background: linear-gradient(102deg, #6ea0ff 0%, #2f6bff 45%, #1743c4 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

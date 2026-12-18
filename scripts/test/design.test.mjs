@@ -106,11 +106,11 @@ check("feature art ships no raster assets", !/\.(webp|png|jpg)/.test(art));
 
 /* ------------------------------------------------- transparent tab icon */
 const favicon = readFileSync("public/favicon.svg", "utf8");
-check("tab icon has no background tile", !/<rect/i.test(favicon) && !/#ffffff/i.test(favicon));
-check("tab icon is the brand monogram", /viewBox="2 3 64 64"/.test(favicon));
+check("tab icon is a full-bleed royal gradient tile (legible on light and dark themes)", /<rect/i.test(favicon) && /#2f6bff/.test(favicon));
+check("tab icon carries the blade-F glyph in white", /M18\.5 15h27\.6/.test(favicon) && /fill="#ffffff"/.test(favicon));
 
 const html = readFileSync("index.html", "utf8");
-check("head points at the transparent icon", /rel="icon" href="\/favicon\.svg"/.test(html));
+check("head points at the app icon", /rel="icon" href="\/favicon\.svg"/.test(html));
 check("apple-touch icon is an opaque png", /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/.test(html));
 check("no white-box icon left in the tab", !/rel="icon" href="\/icon\.svg"/.test(html));
 check("fonts do not block the first paint", /fonts\.googleapis[\s\S]{0,400}media="print"/.test(html));
@@ -134,8 +134,8 @@ check("the artwork bleed is wider than the drift", /inset-\[-14%\]/.test(feature
 const pricing = readFileSync("src/components/Pricing.tsx", "utf8");
 const compare = readFileSync("src/components/Compare.tsx", "utf8");
 check(
-  "pricing plans swipe sideways on phones",
-  /-mx-5 flex snap-x snap-mandatory[\s\S]{0,200}sm:grid sm:grid-cols-2/.test(pricing),
+  "pricing plans stack full-width on phones (no clipped swipe rail)",
+  /grid grid-cols-1 gap-9 pt-3/.test(pricing) && !/snap-x snap-mandatory/.test(pricing),
 );
 check("comparison is one table that scrolls sideways, not stacked cards", /min-w-\[600px\]/.test(compare) && /overflow-x-auto/.test(compare));
 check("the comparison keeps our column pinned while it scrolls", /sticky left-0/.test(compare));
@@ -159,7 +159,7 @@ const ui = readFileSync("src/pages/admin/ui.tsx", "utf8");
 check("the dashboard column can break a long word instead of widening the page", /\[overflow-wrap:anywhere\]/.test(shell));
 check("the phone header respects the notch", /safe-area-inset-top/.test(shell));
 check("the publish dialog cannot grow past the screen", /max-h-\[calc\(100dvh/.test(shell));
-check("the section rail fades where it scrolls away", /from-\[#f4f5f7\]/.test(shell));
+check("the section rail fades where it scrolls away", /from-\[#f7f4ee\]/.test(shell));
 check("toasts wrap on a narrow screen", /max-w-\[calc\(100vw/.test(shell));
 check("cards are allowed to shrink inside a grid", /min-w-0 rounded-\[20px\]/.test(ui));
 check("the AI import pane is mounted with the other panes", /ImportPane/.test(dashboard) && /visited.includes\("import"\)/.test(dashboard));

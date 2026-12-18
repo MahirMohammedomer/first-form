@@ -154,7 +154,7 @@ export function PrototypeForm() {
                   ref={glowRef}
                   className="pointer-events-none absolute inset-0"
                   aria-hidden
-                  style={{ background: "radial-gradient(36% 46% at 100% 0%, rgba(251,220,190,0.8), transparent 70%)" }}
+                  style={{ background: "radial-gradient(36% 46% at 100% 0%, rgba(190,212,255,0.8), transparent 70%)" }}
                 />
                 <p className="relative mb-4 text-[12px] leading-relaxed text-ink-400">{f.requiredHint}</p>
 

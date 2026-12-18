@@ -116,7 +116,7 @@ const scenes = [
     return (
       <Screen>
         <div className={cn("flex items-center gap-[5px] rounded-full border bg-white px-[7px] py-[5px]", hair)}>
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#e04e1a" strokeWidth="2.6" aria-hidden>
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#1f56e0" strokeWidth="2.6" aria-hidden>
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.6-3.6" />
           </svg>
@@ -132,7 +132,7 @@ const scenes = [
             <Pill tone="green">Open</Pill>
           </div>
 
-          <p className="mt-[4px] text-[11px] leading-tight font-medium text-[#c2410c]">Attikem Furniture · Addis Ababa</p>
+          <p className="mt-[4px] text-[11px] leading-tight font-medium text-[#1743c4]">Attikem Furniture · Addis Ababa</p>
           <p className="mt-[2px] truncate text-[9px] text-[#3d6b4c]">attikem-furniture.et</p>
 
           <div className="mt-[4px] flex items-center gap-[4px]">
@@ -187,7 +187,7 @@ const scenes = [
                 cy="22"
                 r="18"
                 fill="none"
-                stroke="#e04e1a"
+                stroke="#1f56e0"
                 strokeWidth="4"
                 strokeLinecap="round"
                 pathLength={100}
@@ -222,7 +222,7 @@ const scenes = [
         <Head label="Setup" tag="Handled" tone="green" />
 
         <div className={cn("flex items-center gap-[5px] rounded-[8px] border bg-[#f9f6ee] px-[7px] py-[6px]", hair)}>
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#e04e1a" strokeWidth="2" aria-hidden>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1f56e0" strokeWidth="2" aria-hidden>
             <circle cx="12" cy="12" r="9" />
             <path d="M3 12h18M12 3c3 3.6 3 14.4 0 18M12 3c-3 3.6-3 14.4 0 18" />
           </svg>

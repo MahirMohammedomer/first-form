@@ -87,7 +87,7 @@ const en = {
     title2: "Online.",
     title3: "In 3 days.",
     subtitle:
-      "Firstform builds fast, modern websites for businesses in Ethiopia. You see a free prototype of your own site before you pay a single birr.",
+      "Firstform builds fast, modern websites that turn visitors into paying customers — for businesses across Ethiopia. See your free prototype before you pay a single birr.",
     whatsapp: "Chat on WhatsApp",
     telegram: "Message on Telegram",
     call: "Call",
@@ -642,7 +642,7 @@ const am: typeof en = {
     title2: "ኦንላይን።",
     title3: "በ3 ቀናት።",
     subtitle:
-      "ፈርስትፎርም በኢትዮጵያ ለሚገኙ ንግዶች ፈጣንና ዘመናዊ ድረ-ገጾችን ይሠራል። አንድ ብር ከመክፈልዎ በፊት የራስዎን ድረ-ገጽ ናሙና በነጻ ይመልከቱ።",
+      "ፈርስትፎርም በኢትዮጵያ ለሚገኙ ንግዶች ጎብኝዎችን ወደ ከፋይ ደንበኞች የሚቀይሩ ፈጣንና ዘመናዊ ድረ-ገጾችን ይሠራል። አንድ ብር ከመክፈልዎ በፊት የራስዎን ድረ-ገጽ ናሙና በነጻ ይመልከቱ።",
     whatsapp: "በዋትስአፕ ያግኙን",
     telegram: "በቴሌግራም ይላኩን",
     call: "ይደውሉ",

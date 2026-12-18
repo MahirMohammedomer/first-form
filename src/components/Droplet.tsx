@@ -11,14 +11,14 @@ export function DropletMark({ className, title }: { className?: string; title?: 
       {title ? <title>{title}</title> : null}
       <defs>
         <linearGradient id="ff-drop-body" x1="0.15" y1="0.1" x2="0.85" y2="1">
-          <stop offset="0" stopColor="#ff9a4d" />
-          <stop offset="0.45" stopColor="#f4662d" />
-          <stop offset="1" stopColor="#c2410c" />
+          <stop offset="0" stopColor="#8ab0ff" />
+          <stop offset="0.45" stopColor="#2f6bff" />
+          <stop offset="1" stopColor="#1743c4" />
         </linearGradient>
         <radialGradient id="ff-drop-gloss" cx="0.38" cy="0.34" r="0.5">
-          <stop offset="0" stopColor="#ffd9b8" stopOpacity="0.95" />
-          <stop offset="0.55" stopColor="#ffd9b8" stopOpacity="0.18" />
-          <stop offset="1" stopColor="#ffd9b8" stopOpacity="0" />
+          <stop offset="0" stopColor="#dbe9ff" stopOpacity="0.95" />
+          <stop offset="0.55" stopColor="#dbe9ff" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#dbe9ff" stopOpacity="0" />
         </radialGradient>
       </defs>
       <path

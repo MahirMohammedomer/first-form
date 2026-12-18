@@ -24,35 +24,44 @@ const text = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" 
       <stop offset="1" stop-color="#182544"/>
     </linearGradient>
     <radialGradient id="emberGlow" cx="0.6" cy="0.1" r="0.6">
-      <stop stop-color="#f4662d" stop-opacity="0.3"/>
-      <stop offset="1" stop-color="#f4662d" stop-opacity="0"/>
+      <stop stop-color="#2f6bff" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#2f6bff" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="1200" height="630" fill="url(#nightField)"/>
   <rect width="1200" height="630" fill="url(#emberGlow)"/>
   <g transform="translate(76 84)">
-    <text x="0" y="64" font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="6" fill="#fb8b4d">FIRSTFORM</text>
+    <text x="0" y="64" font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="6" fill="#8ab0ff">FIRSTFORM</text>
     <text x="0" y="196" font-family="Inter, Helvetica, Arial, sans-serif" font-size="74" font-weight="700" letter-spacing="-3.5" fill="#ffffff">Your business.</text>
     <text x="0" y="288" font-family="Inter, Helvetica, Arial, sans-serif" font-size="74" font-weight="700" letter-spacing="-3.5" fill="#ffffff">Online.</text>
-    <text x="0" y="380" font-family="Inter, Helvetica, Arial, sans-serif" font-size="74" font-weight="700" letter-spacing="-3.5" fill="#fb8b4d">In 3 days.</text>
+    <text x="0" y="380" font-family="Inter, Helvetica, Arial, sans-serif" font-size="74" font-weight="700" letter-spacing="-3.5" fill="#6ea0ff">In 3 days.</text>
     <text x="0" y="452" font-family="Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#aab4cf">Websites, software and apps for</text>
     <text x="0" y="484" font-family="Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#aab4cf">Ethiopian businesses · Amharic + English</text>
-    <text x="0" y="540" font-family="Inter, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="0.5" fill="#ffffff">firstform.pro.et</text>
+    <text x="0" y="532" font-family="Inter, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="0.5" fill="#ffffff">firstform.pro.et</text>
   </g>
 </svg>`;
 
 const feather = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="630"><defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#141f38" stop-opacity="0.9"/><stop offset="0.55" stop-color="#141f38" stop-opacity="0.35"/><stop offset="1" stop-color="#141f38" stop-opacity="0"/></linearGradient></defs><rect width="240" height="630" fill="url(#f)"/></svg>`;
 
-const droplet = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="165" viewBox="0 0 120 132">
+const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="emberDrop" x1="0.15" y1="0.1" x2="0.85" y2="1">
-      <stop offset="0" stop-color="#ff9a4d"/>
-      <stop offset="0.45" stop-color="#f4662d"/>
-      <stop offset="1" stop-color="#c2410c"/>
+    <linearGradient id="ogTile" x1="0.12" y1="0.04" x2="0.9" y2="0.96">
+      <stop offset="0" stop-color="#3d7bff"/>
+      <stop offset="0.45" stop-color="#2f6bff"/>
+      <stop offset="1" stop-color="#1743c4"/>
+    </linearGradient>
+    <linearGradient id="ogSheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="0.18" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <path fill="url(#emberDrop)" d="M60 6C74.5 30.2 96 54.4 96 82a36 36 0 0 1-72 0C24 54.4 45.5 30.2 60 6Z"/>
-  <ellipse cx="47" cy="72" rx="10.5" ry="16" fill="#fff" opacity="0.42" transform="rotate(-14 47 72)"/>
+  <rect width="64" height="64" rx="14" fill="url(#ogTile)"/>
+  <rect width="64" height="64" rx="14" fill="url(#ogSheen)"/>
+  <g fill="#ffffff">
+    <path d="M18.5 15h27.6a2.6 2.6 0 0 1 1.9 4.4l-6.2 6.4a2.6 2.6 0 0 1-1.9 1H18.5a2.6 2.6 0 0 1-2.6-2.6V17.6a2.6 2.6 0 0 1 2.6-2.6z"/>
+    <path d="M18.5 31h21.5a2.6 2.6 0 0 1 1.9 4.4l-6.2 6.4a2.6 2.6 0 0 1-1.9 1H18.5a2.6 2.6 0 0 1-2.6-2.6v-6.6a2.6 2.6 0 0 1 2.6-2.6z"/>
+    <rect x="15.9" y="15" width="9.2" height="36.8" rx="3.2"/>
+  </g>
 </svg>`;
 
 await sharp({
@@ -62,7 +71,7 @@ await sharp({
     { input: Buffer.from(text), left: 0, top: 0 },
     { input: skyPane, left: 730, top: 0 },
     { input: Buffer.from(feather), left: 730, top: 0 },
-    { input: Buffer.from(droplet), left: 975, top: 385 },
+    { input: Buffer.from(mark), left: 985, top: 385 },
   ])
   .png({ compressionLevel: 9 })
   .toFile(resolve(root, "public/og-image.png"));

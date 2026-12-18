@@ -51,7 +51,7 @@ export function Trust() {
             return (
               <Reveal as="li" key={p.title} delay={i * 70}>
                 <article className="group h-full rounded-[24px] border border-white/60 bg-white/70 p-5 shadow-soft backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:bg-white/85 hover:shadow-lift sm:p-6">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-night text-[#ffcf9e] transition-transform duration-500 group-hover:scale-110">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-night text-accent-300 transition-transform duration-500 group-hover:scale-110">
                     <Icon width={20} height={20} />
                   </span>
                   <h3 className="mt-4 text-[16.5px] leading-snug font-semibold tracking-tight text-ink-950 sm:text-[17.5px]">{p.title}</h3>
@@ -64,8 +64,8 @@ export function Trust() {
 
         <Reveal delay={200} className="mx-auto mt-12 max-w-3xl sm:mt-14">
           <figure className="rounded-[28px] border border-white/60 bg-night/85 px-6 py-8 shadow-band backdrop-blur-md sm:px-12 sm:py-10">
-            <figcaption className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#ffb27a]">{t.trust.quoteLabel}</figcaption>
-            <blockquote className="font-accent mt-4 text-[19px] leading-snug text-[#fdeedd] sm:text-[24px]">{t.trust.quote}</blockquote>
+            <figcaption className="text-[11px] font-bold uppercase tracking-[0.24em] text-accent-300">{t.trust.quoteLabel}</figcaption>
+            <blockquote className="font-accent mt-4 text-[19px] leading-snug text-[#eef2ff] sm:text-[24px]">{t.trust.quote}</blockquote>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <a
                 href={tg()}

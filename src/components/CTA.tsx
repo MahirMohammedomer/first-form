@@ -25,7 +25,7 @@ export function CTA() {
           <div className="relative flex flex-col items-center">
             <DropletHalo icon={<Check width={26} height={26} className="text-emerald-400" />} />
 
-            <p className="mt-6 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-[#ffd9b0]">
+            <p className="mt-6 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-accent-200">
               <Sparkle width={12} height={12} />
               {t.cta.eyebrow}
             </p>

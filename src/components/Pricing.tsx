@@ -6,7 +6,7 @@ import { fill, holidayGreeting, holidayName } from "../lib/links";
 import { fmtETB, localized, localizedList } from "../lib/cms";
 import { Reveal } from "./Reveal";
 import { Button, SectionHeader } from "./ui";
-import { ArrowRight, Check, Sparkle, Gift, Copy, WhatsAppIcon, TelegramIcon, Shield } from "./Icons";
+import { Check, Sparkle, Gift, Copy, WhatsAppIcon, TelegramIcon, Shield } from "./Icons";
 import { CountdownBoxes } from "./Countdown";
 import { cn } from "../utils/cn";
 
@@ -51,7 +51,7 @@ function OfferStrip() {
           aria-hidden
           style={{
             background:
-              "radial-gradient(40% 62% at 100% 0%, rgba(251,146,60,0.28), transparent 70%), radial-gradient(38% 54% at 0% 100%, rgba(244,102,45,0.22), transparent 70%)",
+              "radial-gradient(40% 62% at 100% 0%, rgba(91,143,251,0.28), transparent 70%), radial-gradient(38% 54% at 0% 100%, rgba(47,107,255,0.22), transparent 70%)",
           }}
         />
 
@@ -169,12 +169,11 @@ export function Pricing() {
 
         <OfferStrip />
 
-        {/* Phones: the three plans sit side by side and swipe. From `sm` up the
-            same list becomes the familiar grid. */}
+        {/* Phones: the plans stack full-width (the swipe rail clipped the
+            featured badge). From `sm` up, the familiar grid. */}
         <div
           className={cn(
-            "no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-5 pt-2 pb-2",
-            "sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:items-stretch",
+            "grid grid-cols-1 gap-9 pt-3 sm:grid-cols-2 sm:gap-5 sm:pt-0 lg:grid-cols-3 lg:items-stretch",
             offer ? "mt-6 sm:mt-8" : "mt-10 sm:mt-16",
           )}
         >
@@ -189,7 +188,7 @@ export function Pricing() {
                 key={plan.id}
                 delay={i * 110}
                 dir="scale"
-                className="h-full w-[84vw] max-w-[340px] shrink-0 snap-start sm:w-auto sm:max-w-none sm:last:odd:col-span-2 lg:last:odd:col-span-1"
+                className="h-full sm:last:odd:col-span-2 lg:last:odd:col-span-1"
               >
                 <article
                   className={cn(
@@ -288,11 +287,6 @@ export function Pricing() {
             );
           })}
         </div>
-
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px] text-ink-400 sm:hidden">
-          <ArrowRight width={13} height={13} />
-          {lang === "am" ? "ሁሉንም እቅዶች ለማየት ወደ ጎን ያንሸራትቱ" : "Swipe to see all three plans"}
-        </p>
 
         <Reveal delay={300}>
           <p className="mx-auto mt-8 max-w-2xl text-center text-[13px] leading-relaxed text-ink-400">{t.pricing.note}</p>

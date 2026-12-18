@@ -176,7 +176,7 @@ export function CtaBand({ title, body }: { title: string; body: string }) {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(52% 72% at 12% -5%, rgba(244,102,45,0.42), transparent 68%), radial-gradient(48% 68% at 88% 105%, rgba(255,196,110,0.3), transparent 70%), radial-gradient(120% 90% at 50% 140%, rgba(64,42,94,0.45), transparent 55%)",
+              "radial-gradient(52% 72% at 12% -5%, rgba(47,107,255,0.42), transparent 68%), radial-gradient(48% 68% at 88% 105%, rgba(166,196,255,0.3), transparent 70%), radial-gradient(120% 90% at 50% 140%, rgba(64,42,94,0.45), transparent 55%)",
           }}
         />
         <div className="relative mx-auto max-w-2xl">

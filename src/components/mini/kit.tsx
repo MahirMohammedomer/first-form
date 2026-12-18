@@ -27,7 +27,7 @@ export const pillTones = {
   sand: "bg-[#f2ede0] text-[#7d7767]",
   green: "bg-[#e7f1e5] text-[#3d6b4c]",
   amber: "bg-[#fbf0d8] text-[#8b6420]",
-  blue: "bg-[#fbe3c6] text-[#c2410c]",
+  blue: "bg-[#e3ebff] text-[#1743c4]",
 } as const;
 
 export type PillTone = keyof typeof pillTones;

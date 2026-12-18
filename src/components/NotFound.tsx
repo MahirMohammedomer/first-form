@@ -34,7 +34,7 @@ export function NotFound() {
             to={withLang("/", lang)}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink-950 px-5 text-sm font-semibold text-white transition-colors hover:bg-ink-800"
           >
-            <Sparkle width={14} height={14} style={{ color: "#ffb25c" }} />
+            <Sparkle width={14} height={14} style={{ color: "#9cc0ff" }} />
             {copy.home}
             <ArrowRight width={15} height={15} />
           </Link>
