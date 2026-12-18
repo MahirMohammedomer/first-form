@@ -60,7 +60,7 @@ export function HomePage() {
           </Reveal>
 
           <div className="mt-8">
-            <ServicesGrid />
+            <ServicesGrid limit={5} />
           </div>
         </div>
       </section>

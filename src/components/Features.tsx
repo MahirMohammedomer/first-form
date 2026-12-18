@@ -51,10 +51,21 @@ const CARD_DRIFT = [0, 24, -16, 30, -24, 16, -30, 20];
 const MEDIA_DRIFT = [8, -10, 12, -8, 10, -12, 8, -10];
 
 /**
+ * Built-in clay scenes for the slots that have them (generated, one palette,
+ * same family as the service tiles). An upload from the dashboard still wins;
+ * slots without a scene fall back to the code drawings in FeatureArt.
+ */
+const SCENES: Record<number, string> = {
+  0: "/art/features/design-made-for-you.webp",
+  1: "/art/features/phones-first.webp",
+  2: "/art/features/one-tap-chat.webp",
+};
+
+/**
  * Card artwork: an upload from the dashboard (image or video) wins; otherwise
- * the built-in code drawing for that slot is shown. The artwork drifts in the
- * opposite direction to its card, at roughly a third of the speed — the classic
- * two-layer parallax, without a scroll library.
+ * the built-in clay scene or code drawing for that slot is shown. The artwork
+ * drifts in the opposite direction to its card, at roughly a third of the
+ * speed — the classic two-layer parallax, without a scroll library.
  */
 function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage; Icon: Slot["Icon"] }) {
   const uploaded = media?.url?.trim();
@@ -85,6 +96,15 @@ function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage
               decoding="async"
             />
           )
+        ) : SCENES[index] ? (
+          <img
+            src={SCENES[index]}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="h-full w-full object-cover object-[50%_40%] transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
+          />
         ) : (
           <FeatureArt index={index} />
         )}
@@ -101,6 +121,7 @@ function FeatureCard({
   index,
   title,
   desc,
+  tag,
   label,
   href,
   external,
@@ -110,6 +131,7 @@ function FeatureCard({
   index: number;
   title: string;
   desc: string;
+  tag: string;
   label: string;
   href: string;
   external?: boolean;
@@ -129,11 +151,15 @@ function FeatureCard({
       <div ref={drift} className="h-full">
         <article
           data-feature-card
-          className="group flex h-full flex-col rounded-[26px] bg-[#f8f4eb] p-2.5 transition-[transform,background-color] duration-500 ease-out hover:-translate-y-1 hover:bg-[#f3eee1] motion-reduce:transform-none"
+          className="dot-grid group flex h-full flex-col rounded-[26px] border border-ink-900/8 bg-[#faf6ec] p-2.5 transition-[transform,background-color] duration-500 ease-out hover:-translate-y-1 hover:bg-[#f4efe1] motion-reduce:transform-none"
         >
           <FeatureMedia index={index} media={media} Icon={Icon} />
 
           <div className="flex flex-1 flex-col px-3 pt-4 pb-2.5">
+            <span className="mb-2 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-ink-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
+              {String(index + 1).padStart(2, "0")} · {tag}
+            </span>
             <h3 className="text-[17px] leading-snug font-semibold tracking-tight text-balance text-ink-950">{title}</h3>
             <p className="mt-2 text-[14.5px] leading-relaxed text-ink-500">{desc}</p>
 
@@ -212,7 +238,7 @@ export function Features() {
         <div
           ref={orbA}
           className="absolute -top-24 -left-32 h-[420px] w-[420px] rounded-full opacity-70 blur-3xl"
-          style={{ background: "radial-gradient(circle, rgba(197,205,245,0.6), transparent 68%)" }}
+          style={{ background: "radial-gradient(circle, rgba(158,190,255,0.55), transparent 68%)" }}
         />
         <div
           ref={orbB}
@@ -251,6 +277,7 @@ export function Features() {
                 index={i}
                 title={f.title}
                 desc={f.desc}
+                tag={t.features.eyebrow}
                 label={label}
                 href={href}
                 external={slot.external}

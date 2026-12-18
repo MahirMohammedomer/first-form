@@ -241,10 +241,14 @@ export function Footer() {
           <p className="inline-flex items-center gap-2 text-[11px] font-semibold text-white/55">
             <span aria-hidden className="grid h-5 w-5 place-items-center overflow-hidden rounded-md">
               <svg viewBox="0 0 64 64" className="h-5 w-5">
+                <defs>
+                  <clipPath id="ff-foot-above"><rect width="64" height="40" /></clipPath>
+                </defs>
                 <rect width="64" height="64" rx="14" fill="#2f6bff" />
-                <path fill="#ffffff" d="M18.5 15h27.6a2.6 2.6 0 0 1 1.9 4.4l-6.2 6.4a2.6 2.6 0 0 1-1.9 1H18.5a2.6 2.6 0 0 1-2.6-2.6V17.6a2.6 2.6 0 0 1 2.6-2.6z" />
-                <path fill="#ffffff" d="M18.5 31h21.5a2.6 2.6 0 0 1 1.9 4.4l-6.2 6.4a2.6 2.6 0 0 1-1.9 1H18.5a2.6 2.6 0 0 1-2.6-2.6v-6.6a2.6 2.6 0 0 1 2.6-2.6z" />
-                <rect x="15.9" y="15" width="9.2" height="36.8" rx="3.2" fill="#ffffff" />
+                <circle cx="32" cy="38" r="11" fill="#ffffff" clipPath="url(#ff-foot-above)" />
+                <rect x="11" y="37.5" width="42" height="3.8" rx="1.9" fill="#ffffff" />
+                <rect x="17" y="45.5" width="30" height="3.8" rx="1.9" fill="#ffffff" opacity="0.78" />
+                <rect x="23.5" y="53" width="17" height="3.8" rx="1.9" fill="#ffffff" opacity="0.55" />
               </svg>
             </span>
             {t.footer.made}

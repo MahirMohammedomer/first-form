@@ -41,24 +41,21 @@ export function Logo({ className, light }: { className?: string; light?: boolean
               <stop offset="0.45" stopColor="#2f6bff" />
               <stop offset="1" stopColor="#1743c4" />
             </linearGradient>
-            <linearGradient id={`ff-sheen-${uid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#ffffff" stopOpacity="0.35" />
-              <stop offset="0.18" stopColor="#ffffff" stopOpacity="0" />
-            </linearGradient>
+            <clipPath id={`ff-above-${uid}`}>
+              <rect x="0" y="0" width="64" height="40" />
+            </clipPath>
             <linearGradient id={`ff-word-${uid}`} x1="0" y1="0" x2="1" y2="0">
               <stop offset="0" stopColor="#2f6bff" />
               <stop offset="1" stopColor="#1743c4" />
             </linearGradient>
           </defs>
-          {/* Mark: a bold blade-F on a royal gradient tile */}
+          {/* Mark: first light over the horizon — the sunrise Firstform ships */}
           <g transform="translate(2 3)">
             <rect width="66" height="66" rx="17" fill={`url(#ff-tile-${uid})`} />
-            <rect width="66" height="66" rx="17" fill={`url(#ff-sheen-${uid})`} />
-            <g transform="translate(1 1) scale(1.015)" fill="#ffffff">
-              <path d="M18.5 15h27.6a2.6 2.6 0 0 1 1.9 4.4l-6.2 6.4a2.6 2.6 0 0 1-1.9 1H18.5a2.6 2.6 0 0 1-2.6-2.6V17.6a2.6 2.6 0 0 1 2.6-2.6z" />
-              <path d="M18.5 31h21.5a2.6 2.6 0 0 1 1.9 4.4l-6.2 6.4a2.6 2.6 0 0 1-1.9 1H18.5a2.6 2.6 0 0 1-2.6-2.6v-6.6a2.6 2.6 0 0 1 2.6-2.6z" />
-              <rect x="15.9" y="15" width="9.2" height="36.8" rx="3.2" />
-            </g>
+            <circle cx="33" cy="36.5" r="11.2" fill="#ffffff" clipPath={`url(#ff-above-${uid})`} />
+            <rect x="11.5" y="35.7" width="43" height="3.7" rx="1.85" fill="#ffffff" />
+            <rect x="17.3" y="43.8" width="31.4" height="3.7" rx="1.85" fill="#ffffff" opacity="0.78" />
+            <rect x="24" y="51.7" width="18.2" height="3.7" rx="1.85" fill="#ffffff" opacity="0.55" />
           </g>
           {/* Wordmark: two tones, Inter tight caps */}
           <text x="84" y="46.5" fontFamily="Inter, 'Noto Sans Ethiopic', sans-serif" fontSize="33" fontWeight="800" letterSpacing="-1.1" fill={`url(#ff-word-${uid})`}>

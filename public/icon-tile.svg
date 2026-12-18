@@ -6,17 +6,11 @@
       <stop offset="0.45" stop-color="#2f6bff"/>
       <stop offset="1" stop-color="#1743c4"/>
     </linearGradient>
-    <linearGradient id="ff-sheen512" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
-      <stop offset="0.18" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
+    <clipPath id="ff-above512"><rect x="0" y="0" width="512" height="320"/></clipPath>
   </defs>
-  <!-- App / apple-touch tile: full-bleed field, mark inside the central 72%. -->
   <rect width="512" height="512" fill="url(#ff-tile512)"/>
-  <rect width="512" height="512" fill="url(#ff-sheen512)"/>
-  <g transform="translate(71.7 71.7) scale(5.77)" fill="#ffffff">
-    <path d="M18.5 15h27.6a2.6 2.6 0 0 1 1.9 4.4l-6.2 6.4a2.6 2.6 0 0 1-1.9 1H18.5a2.6 2.6 0 0 1-2.6-2.6V17.6a2.6 2.6 0 0 1 2.6-2.6z"/>
-    <path d="M18.5 31h21.5a2.6 2.6 0 0 1 1.9 4.4l-6.2 6.4a2.6 2.6 0 0 1-1.9 1H18.5a2.6 2.6 0 0 1-2.6-2.6v-6.6a2.6 2.6 0 0 1 2.6-2.6z"/>
-    <rect x="15.9" y="15" width="9.2" height="36.8" rx="3.2"/>
-  </g>
+  <circle cx="256" cy="304" r="88" fill="#ffffff" clip-path="url(#ff-above512)"/>
+  <rect x="88" y="300" width="336" height="29" rx="14.5" fill="#ffffff"/>
+  <rect x="136" y="364" width="240" height="29" rx="14.5" fill="#ffffff" opacity="0.78"/>
+  <rect x="188" y="424" width="136" height="29" rx="14.5" fill="#ffffff" opacity="0.55"/>
 </svg>

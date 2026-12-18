@@ -107,7 +107,7 @@ check("feature art ships no raster assets", !/\.(webp|png|jpg)/.test(art));
 /* ------------------------------------------------- transparent tab icon */
 const favicon = readFileSync("public/favicon.svg", "utf8");
 check("tab icon is a full-bleed royal gradient tile (legible on light and dark themes)", /<rect/i.test(favicon) && /#2f6bff/.test(favicon));
-check("tab icon carries the blade-F glyph in white", /M18\.5 15h27\.6/.test(favicon) && /fill="#ffffff"/.test(favicon));
+check("tab icon carries the sunrise-over-horizon glyph in white", /<circle[^>]*cy="38"[^>]*r="11"/.test(favicon) && /<rect[^>]*fill="#ffffff"/.test(favicon));
 
 const html = readFileSync("index.html", "utf8");
 check("head points at the app icon", /rel="icon" href="\/favicon\.svg"/.test(html));
@@ -134,8 +134,8 @@ check("the artwork bleed is wider than the drift", /inset-\[-14%\]/.test(feature
 const pricing = readFileSync("src/components/Pricing.tsx", "utf8");
 const compare = readFileSync("src/components/Compare.tsx", "utf8");
 check(
-  "pricing plans stack full-width on phones (no clipped swipe rail)",
-  /grid grid-cols-1 gap-9 pt-3/.test(pricing) && !/snap-x snap-mandatory/.test(pricing),
+  "pricing plans swipe sideways in a snap rail on phones",
+  /snap-x snap-mandatory/.test(pricing) && /w-\[84vw\] max-w-\[340px\]/.test(pricing),
 );
 check("comparison is one table that scrolls sideways, not stacked cards", /min-w-\[600px\]/.test(compare) && /overflow-x-auto/.test(compare));
 check("the comparison keeps our column pinned while it scrolls", /sticky left-0/.test(compare));

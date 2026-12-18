@@ -4,9 +4,8 @@ import { Link } from "../lib/router";
 import { withLang } from "../lib/routes";
 import { fill, holidayName } from "../lib/links";
 import { Sparkle } from "./Icons";
-import { DropletMark } from "./Droplet";
-import { HeroMock } from "./HeroMock";
-import { WhatsAppIcon, TelegramIcon } from "./Icons";
+import { HeroMock, GoogleG } from "./HeroMock";
+import { WhatsAppIcon, TelegramIcon, PhoneIcon } from "./Icons";
 import { useOffer } from "../context/OfferContext";
 import { CountdownInline } from "./Countdown";
 import { cn } from "../utils/cn";
@@ -31,6 +30,25 @@ export function Hero() {
     return () => window.cancelAnimationFrame(id);
   }, []);
 
+  // The headline's last word rotates through the proof channels — the way
+  // Meridian swaps its inline mark. Skipped entirely for reduced motion.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const id = window.setInterval(() => setTick((n) => n + 1), 2600);
+    return () => window.clearInterval(id);
+  }, []);
+  const rotate = t.hero.rotate;
+  const pair = rotate[tick % rotate.length];
+  const tile =
+    pair.icon === "google"
+      ? { bg: "#ffffff", node: <GoogleG className="h-[0.46em] w-[0.46em]" /> }
+      : pair.icon === "whatsapp"
+        ? { bg: "#25d366", node: <WhatsAppIcon className="h-[0.44em] w-[0.44em] text-white" /> }
+        : pair.icon === "telegram"
+          ? { bg: "#2aabee", node: <TelegramIcon className="h-[0.44em] w-[0.44em] text-white" /> }
+          : { bg: "#101a30", node: <PhoneIcon className="h-[0.44em] w-[0.44em] text-white" /> };
+
   return (
     <section id="top" className={cn("relative overflow-hidden bg-cream pt-[4.75rem] pb-10 sm:pt-24 sm:pb-14 lg:pt-28", entered && "hero-ready")}>
       <div className="container-x">
@@ -45,16 +63,6 @@ export function Hero() {
             backgroundPosition: "center 30%",
           }}
         >
-          {/* floating droplet — the quiet mascot of the page */}
-          <DropletMark
-            className="bob absolute top-[8.5%] right-[3.5%] z-10 hidden h-28 w-28 drop-shadow-[0_26px_28px_rgb(13_21_38/0.4)] lg:block xl:right-[5%] xl:h-36 xl:w-36"
-            title="Firstform droplet"
-          />
-          <DropletMark
-            className="bob absolute top-[26%] left-[3.5%] hidden h-16 w-16 opacity-90 drop-shadow-[0_16px_18px_rgb(13_21_38/0.35)] xl:block"
-            title="Firstform droplet"
-          />
-
           <p className="rise mx-auto inline-flex max-w-full items-center gap-2 rounded-full border border-white/70 bg-white/60 py-1.5 pr-4 pl-1.5 text-[12px] font-medium text-ink-900 shadow-soft backdrop-blur-md sm:text-[13px]" style={{ ["--d" as string]: "0ms" }}>
             {offer ? (
               <>
@@ -68,24 +76,40 @@ export function Hero() {
               </>
             ) : (
               <>
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-night">
-                  <DropletMark className="h-4 w-4" />
+                <span className="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full bg-night">
+                  <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden>
+                    <clipPath id="ff-hero-above"><rect width="64" height="40" /></clipPath>
+                    <rect width="64" height="64" rx="32" fill="#2f6bff" />
+                    <circle cx="32" cy="38" r="11" fill="#ffffff" clipPath="url(#ff-hero-above)" />
+                    <rect x="12" y="37.5" width="40" height="4" rx="2" fill="#ffffff" />
+                    <rect x="18" y="46" width="28" height="4" rx="2" fill="#ffffff" opacity="0.8" />
+                  </svg>
                 </span>
                 <span className="truncate">{t.hero.badge}</span>
               </>
             )}
           </p>
 
-          <h1 className="mx-auto mt-6 max-w-4xl text-balance text-[2.6rem] font-semibold leading-[1.0] tracking-tightest text-ink-950 sm:mt-7 sm:text-6xl lg:text-[5rem]">
-            <span className="rise inline-block" style={{ ["--d" as string]: "120ms" }}>
+          <h1 className="mx-auto mt-6 max-w-5xl text-[clamp(2.9rem,10.4vw,7.4rem)] leading-[0.98] font-extrabold tracking-[-0.045em] text-balance text-ink-950 sm:mt-7">
+            <span className="rise block" style={{ ["--d" as string]: "120ms" }}>
               {t.hero.title1}
-            </span>{" "}
-            <span className="rise inline-block" style={{ ["--d" as string]: "220ms" }}>
-              {t.hero.title2}
             </span>
-            <br />
-            <span className="rise text-gradient inline-block" style={{ ["--d" as string]: "320ms" }}>
-              {t.hero.title3}
+            <span className="rise block pb-[0.1em]" style={{ ["--d" as string]: "240ms" }}>
+              {t.hero.title2}{" "}
+              <span className="inline-block overflow-hidden align-baseline">
+                <span key={tick} className="word-swap inline-flex items-baseline gap-[0.1em] pb-[0.09em] -mb-[0.09em]">
+                  <span
+                    className="inline-flex h-[0.74em] w-[0.74em] translate-y-[0.09em] items-center justify-center rounded-[0.22em] shadow-[0_0.09em_0.24em_rgba(13,21,38,0.4),0_0_0_1px_rgba(13,21,38,0.1)]"
+                    style={{ backgroundColor: tile.bg }}
+                  >
+                    {tile.node}
+                  </span>
+                  <span className="whitespace-nowrap">
+                    {pair.word}
+                    {t.hero.dot}
+                  </span>
+                </span>
+              </span>
             </span>
           </h1>
 

@@ -6,16 +6,11 @@
       <stop offset="0.45" stop-color="#2f6bff"/>
       <stop offset="1" stop-color="#1743c4"/>
     </linearGradient>
-    <linearGradient id="ff-sheen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
-      <stop offset="0.18" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
+    <clipPath id="ff-above"><rect x="0" y="0" width="64" height="40"/></clipPath>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#ff-tile)"/>
-  <rect width="64" height="64" rx="14" fill="url(#ff-sheen)"/>
-  <g fill="#ffffff">
-    <path d="M18.5 15h27.6a2.6 2.6 0 0 1 1.9 4.4l-6.2 6.4a2.6 2.6 0 0 1-1.9 1H18.5a2.6 2.6 0 0 1-2.6-2.6V17.6a2.6 2.6 0 0 1 2.6-2.6z"/>
-    <path d="M18.5 31h21.5a2.6 2.6 0 0 1 1.9 4.4l-6.2 6.4a2.6 2.6 0 0 1-1.9 1H18.5a2.6 2.6 0 0 1-2.6-2.6v-6.6a2.6 2.6 0 0 1 2.6-2.6z"/>
-    <rect x="15.9" y="15" width="9.2" height="36.8" rx="3.2"/>
-  </g>
+  <circle cx="32" cy="38" r="11" fill="#ffffff" clip-path="url(#ff-above)"/>
+  <rect x="11" y="37.5" width="42" height="3.6" rx="1.8" fill="#ffffff"/>
+  <rect x="17" y="45.5" width="30" height="3.6" rx="1.8" fill="#ffffff" opacity="0.78"/>
+  <rect x="23.5" y="53" width="17" height="3.6" rx="1.8" fill="#ffffff" opacity="0.55"/>
 </svg>

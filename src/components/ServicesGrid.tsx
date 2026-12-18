@@ -25,31 +25,59 @@ export function ServiceIcon({ id, className }: { id: ServiceId; className?: stri
   return <Icon width={18} height={18} className={className} />;
 }
 
-/** The five services, as cards that link to their own page. */
-export function ServicesGrid({ compact = false, exclude }: { compact?: boolean; exclude?: ServiceId }) {
+/**
+ * The collage cards: warm dot-paper tiles with a matte clay scene on top and
+ * a numbered tag — the same family as the update-log pages of the reference
+ * sites. Scenes are generated artwork, tuned to one palette, on the same
+ * paper tone as the card so the whole tile reads as one object.
+ */
+export function ServicesGrid({ compact = false, exclude, limit }: { compact?: boolean; exclude?: ServiceId; limit?: number }) {
   const { lang, t } = useSite();
-  const list = useMemo(() => SERVICE_IDS.filter((id) => id !== exclude), [exclude]);
+  const list = useMemo(() => {
+    const base = SERVICE_IDS.filter((id) => id !== exclude);
+    return limit ? base.slice(0, limit) : base;
+  }, [exclude, limit]);
 
   return (
-    <ul className={cn("grid gap-4", compact ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-3")}>
+    <ul className={cn("grid gap-4 sm:gap-5", compact ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-3")}>
       {list.map((id, index) => {
         const copy = serviceText(t.pages, id);
-        const Icon = ICONS[SERVICES[lang][id].icon];
         return (
-          <Reveal as="li" key={id} delay={Math.min(index, 4) * 60} className="h-full">
+          <Reveal as="li" key={id} delay={Math.min(index, 4) * 70} className="h-full">
             <Link
               to={withLang(`/services/${id}`, lang)}
-              className="group flex h-full flex-col rounded-[26px] border border-ink-900/8 bg-paper p-6 shadow-soft transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift"
+              className="group flex h-full flex-col overflow-hidden rounded-[26px] border border-ink-900/8 bg-[#faf6ec] shadow-soft transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift"
             >
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-50 text-accent-600 ring-1 ring-accent-100 transition-all duration-500 group-hover:bg-night group-hover:text-white group-hover:ring-night">
-                <Icon width={19} height={19} />
-              </span>
-              <h3 className="mt-5 text-[18.5px] leading-snug font-semibold tracking-tight text-ink-950">{copy.name}</h3>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-ink-500">{copy.summary}</p>
-              <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[13.5px] font-medium text-ink-900">
-                {lang === "am" ? "ተጨማሪ ይመልከቱ" : "Explore"}
-                <ArrowRight width={14} height={14} className="transition-transform duration-300 group-hover:translate-x-0.5" />
-              </span>
+              {/* scene plate */}
+              <div className="dot-grid relative aspect-[5/4] overflow-hidden border-b border-ink-900/8 bg-[#f6f1e6]">
+                <img
+                  src={`/art/services/${id}.webp`}
+                  alt=""
+                  width={880}
+                  height={704}
+                  loading={index < 3 ? "eager" : "lazy"}
+                  decoding="async"
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full object-cover object-[50%_38%] transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
+                />
+                {/* numbered tag, centred on the seam — the update-log pill */}
+                <span className="absolute top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-ink-900/15 bg-[#fbf8ef]/85 py-1 pr-3.5 pl-2.5 backdrop-blur-sm">
+                  <span className="h-2 w-2 rounded-full bg-accent-500" />
+                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-ink-800">
+                    {lang === "am" ? "አገልግሎት" : "Service"} {String(index + 1).padStart(2, "0")}
+                  </span>
+                </span>
+              </div>
+
+              {/* copy plate */}
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <h3 className="text-[19px] leading-snug font-semibold tracking-tight text-ink-950">{copy.name}</h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-ink-500">{copy.summary}</p>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[13.5px] font-semibold text-ink-900">
+                  {lang === "am" ? "እንዴት እንደሚሰራ ይመልከቱ" : "See how it works"}
+                  <ArrowRight width={14} height={14} className="transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
+              </div>
             </Link>
           </Reveal>
         );

@@ -83,8 +83,15 @@ const en = {
   },
   hero: {
     badge: "Free prototype · Ready in 3 days",
-    title1: "Your business.",
-    title2: "Online.",
+    dot: ".",
+    rotate: [
+      { icon: "google", word: "clicks" },
+      { icon: "whatsapp", word: "orders" },
+      { icon: "phone", word: "calls" },
+      { icon: "telegram", word: "DMs" },
+    ],
+    title1: "We get you",
+    title2: "more",
     title3: "In 3 days.",
     subtitle:
       "Firstform builds fast, modern websites that turn visitors into paying customers — for businesses across Ethiopia. See your free prototype before you pay a single birr.",
@@ -638,8 +645,15 @@ const am: typeof en = {
   },
   hero: {
     badge: "ነጻ ናሙና · በ3 ቀናት ይደርሳል",
-    title1: "ንግድዎ።",
-    title2: "ኦንላይን።",
+    dot: "።",
+    rotate: [
+      { icon: "google", word: "ትራፊክ" },
+      { icon: "whatsapp", word: "ትዕዛዞች" },
+      { icon: "phone", word: "ጥሪዎች" },
+      { icon: "telegram", word: "መልእክቶች" },
+    ],
+    title1: "ለንግድዎ፣",
+    title2: "ተጨማሪ",
     title3: "በ3 ቀናት።",
     subtitle:
       "ፈርስትፎርም በኢትዮጵያ ለሚገኙ ንግዶች ጎብኝዎችን ወደ ከፋይ ደንበኞች የሚቀይሩ ፈጣንና ዘመናዊ ድረ-ገጾችን ይሠራል። አንድ ብር ከመክፈልዎ በፊት የራስዎን ድረ-ገጽ ናሙና በነጻ ይመልከቱ።",

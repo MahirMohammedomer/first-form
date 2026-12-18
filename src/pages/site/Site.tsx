@@ -3,6 +3,7 @@ import { applySeo, notFoundSeo, seoFor } from "../../lib/seo";
 import { useSite } from "../../lib/useSite";
 import { useRouter } from "../../lib/router";
 import { Navbar } from "../../components/Navbar";
+import { MotionChrome } from "../../components/MotionChrome";
 import { Footer } from "../../components/Footer";
 import { FloatingContact } from "../../components/FloatingContact";
 import { NotFound } from "../../components/NotFound";
@@ -55,6 +56,7 @@ function RouteBody() {
 export function Site() {
   return (
     <>
+      <MotionChrome />
       <Navbar />
       <main id="main">
         <RouteBody />

@@ -181,6 +181,12 @@ body {
     background-position: center 30%;
   }
 
+  /* Graph-paper dot grid — the collage-paper texture from the reference. */
+  .dot-grid {
+    background-image: radial-gradient(circle, rgb(16 26 48 / 0.14) 1.1px, transparent 1.2px);
+    background-size: 13px 13px;
+  }
+
   /* A hairline rule with a dot at each corner — the seam between sections. */
   .section-line {
     position: relative;
@@ -210,6 +216,51 @@ body {
     border: 1px solid rgb(16 26 48 / 0.08);
     box-shadow: var(--shadow-soft);
   }
+}
+
+/* First-load veil */
+@keyframes veil-bar {
+  from {
+    transform: translate3d(-110%, 0, 0);
+  }
+  to {
+    transform: translate3d(280%, 0, 0);
+  }
+}
+.veil-bar {
+  background: linear-gradient(90deg, transparent, #6ea0ff 30%, #cdd9ff 50%, #6ea0ff 70%, transparent);
+  animation: veil-bar 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes veil-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 22px rgba(47, 107, 255, 0.45));
+  }
+  50% {
+    transform: scale(1.07);
+    filter: drop-shadow(0 0 34px rgba(47, 107, 255, 0.7));
+  }
+}
+.veil-pulse {
+  animation: veil-pulse 1.1s ease-in-out infinite;
+}
+
+/* The hero headline cycles its proof (clicks/orders/calls/DMs). */
+@keyframes word-swap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.62em, 0) rotate(2.5deg);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    filter: blur(0);
+  }
+}
+.word-swap {
+  animation: word-swap 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ---------- Scroll reveal ---------- */
@@ -416,6 +467,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .veil-bar,
+  .veil-pulse,
+  .word-swap {
+    animation: none;
+  }
   .mu-ring,
   [data-art-live="false"] .mu-ring {
     transition: none;
@@ -435,6 +491,7 @@ body {
    (No `content-visibility` here: it made scroll-revealed sections paint late
    and clipped their own shadows and badges.) */
 
+[data-perf="lite"] .word-swap,
 [data-perf="lite"] .ping-soft,
 [data-perf="lite"] .float,
 [data-perf="lite"] .bob,
