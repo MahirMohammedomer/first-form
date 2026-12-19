@@ -40,6 +40,22 @@ export function Hero() {
     const id = window.setInterval(() => setTick((n) => n + 1), 2600);
     return () => window.clearInterval(id);
   }, []);
+  // Split a line into words and hand each one a staggered mask reveal.
+  const words = (text: string, base: number) =>
+    text
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word, i) => (
+        <span key={`${i}-${word}`}>
+          <span className="word-mask">
+            <span className="hero-word" style={{ ["--d" as string]: `${base + i * 72}ms` }}>
+              {word}
+            </span>
+          </span>{" "}
+        </span>
+      ));
+
   const rotate = t.hero.rotate;
   const pair = rotate[tick % rotate.length];
   const tile =
@@ -104,13 +120,15 @@ export function Hero() {
             )}
           </p>
 
-          <h1 className="mx-auto mt-6 max-w-5xl text-[clamp(2.9rem,10.4vw,7.4rem)] leading-[0.98] font-extrabold tracking-[-0.045em] text-balance text-ink-950 sm:mt-7">
-            <span className="rise block" style={{ ["--d" as string]: "120ms" }}>
-              {t.hero.title1}
-            </span>
-            <span className="rise block pb-[0.16em]" style={{ ["--d" as string]: "240ms" }}>
-              {t.hero.title2}{" "}
-              <span key={tick} className="token-morph inline-flex items-center gap-[0.13em] align-baseline whitespace-nowrap">
+          <h1
+            aria-label={`${t.hero.title1} ${t.hero.title2}`}
+            className="mx-auto mt-6 max-w-5xl text-[clamp(2.9rem,10.4vw,7.4rem)] leading-[0.98] font-extrabold tracking-[-0.045em] text-balance text-ink-950 sm:mt-7"
+          >
+            <span aria-hidden="true">
+              <span className="block">{words(t.hero.title1, 140)}</span>
+              <span className="block pb-[0.16em]">
+                {words(t.hero.title2, 360)}
+                <span key={tick} className="token-morph inline-flex items-center gap-[0.13em] align-baseline whitespace-nowrap">
                 <span
                   className="grid h-[0.78em] w-[0.78em] place-items-center rounded-[0.2em]"
                   style={{ backgroundColor: tile.bg }}
@@ -123,9 +141,10 @@ export function Hero() {
                 </span>
               </span>
             </span>
+            </span>
           </h1>
 
-          <p className="rise mx-auto mt-5 max-w-2xl text-balance text-[16px] leading-snug font-medium text-ink-800/90 sm:mt-6 sm:text-[19px]" style={{ ["--d" as string]: "420ms" }}>
+          <p className="rise-blur mx-auto mt-5 max-w-2xl text-balance text-[16px] leading-snug font-medium text-ink-800/90 sm:mt-6 sm:text-[19px]" style={{ ["--d" as string]: "560ms" }}>
             {t.hero.subtitle}
           </p>
 

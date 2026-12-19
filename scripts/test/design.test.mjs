@@ -106,13 +106,15 @@ check("feature art ships no raster assets", !/\.(webp|png|jpg)/.test(art));
 
 /* ------------------------------------------------- transparent tab icon */
 const favicon = readFileSync("public/favicon.svg", "utf8");
-check("tab icon has no background tile", !/<rect/i.test(favicon) && !/#ffffff/i.test(favicon));
-check("tab icon is the brand monogram", /viewBox="2 3 64 64"/.test(favicon));
+const icon = readFileSync("public/icon.svg", "utf8");
+check("tab icon and app icon are the same white tile", favicon === icon);
+check("the shared tile carries the brand gradients", /#50c8ff/.test(favicon) && /#1511d8/.test(favicon));
 
 const html = readFileSync("index.html", "utf8");
-check("head points at the transparent icon", /rel="icon" href="\/favicon\.svg"/.test(html));
+check("head points at the shared tile", /rel="icon" href="\/favicon\.svg"/.test(html));
 check("apple-touch icon is an opaque png", /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/.test(html));
-check("no white-box icon left in the tab", !/rel="icon" href="\/icon\.svg"/.test(html));
+check("safari mask-icon is a monochrome mask", /rel="mask-icon" href="\/mask-icon\.svg"/.test(html));
+check("no stray app-icon link left in the tab", !/rel="icon" href="\/icon\.svg"/.test(html));
 check("fonts do not block the first paint", /fonts\.googleapis[\s\S]{0,400}media="print"/.test(html));
 
 /* ------------------------------------------------------ load strategy */

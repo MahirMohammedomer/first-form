@@ -218,6 +218,42 @@ body {
   }
 }
 
+/* Masked word reveal for the hero headline — each word travels up from behind
+   an invisible lip, staggered, so the headline assembles itself. */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+  vertical-align: bottom;
+}
+.hero-word {
+  display: inline-block;
+  transform: translate3d(0, 118%, 0) rotate(2.5deg);
+  transition: transform 0.82s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--d, 0ms);
+}
+.hero-ready .hero-word {
+  transform: translate3d(0, 0, 0) rotate(0deg);
+}
+
+/* The subtitle arrives as a soft defocus pulling into place. */
+.rise-blur {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  filter: blur(10px);
+  transition:
+    opacity 1.05s var(--ease-out-expo),
+    transform 1.05s var(--ease-out-expo),
+    filter 1.05s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+.hero-ready .rise-blur {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
 /* The hero headline cycles its proof — clicks, orders, calls, DMs.
    The token travels in with a soft overshoot, like something snapping into place. */
 @keyframes token-morph {

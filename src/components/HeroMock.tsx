@@ -108,7 +108,7 @@ export function HeroMock() {
       {/* --------------- floating proof cards (hidden on small screens) */}
 
       {/* #1 on Google */}
-      <div className="absolute top-[17%] -right-1 z-10 hidden w-52 rounded-2xl bg-white p-3 text-left shadow-[0_2px_0_rgb(13_21_38/0.05),0_22px_44px_-18px_rgb(13_21_38/0.6)] ring-1 ring-black/10 transition-transform duration-500 hover:-translate-y-1 md:block xl:-right-9 xl:w-56">
+      <div style={{ animationDuration: "7.4s", animationDelay: "0.2s" }} className="float absolute top-[17%] -right-1 z-10 hidden w-52 rounded-2xl bg-white p-3 text-left shadow-[0_2px_0_rgb(13_21_38/0.05),0_22px_44px_-18px_rgb(13_21_38/0.6)] ring-1 ring-black/10 transition-transform duration-500 hover:-translate-y-1 md:block xl:-right-9 xl:w-56">
         <div className="flex items-center gap-2">
           <GoogleG className="h-5 w-5 shrink-0" />
           <div className="min-w-0">
@@ -126,7 +126,7 @@ export function HeroMock() {
       </div>
 
       {/* +240% orders with sparkline */}
-      <div className="absolute top-[38%] -left-1 z-10 hidden w-44 rounded-2xl border border-white/12 bg-night/92 p-3 text-left shadow-[0_24px_48px_-18px_rgb(13_21_38/0.8)] backdrop-blur-md md:block xl:-left-12 xl:w-48">
+      <div style={{ animationDuration: "8.8s", animationDelay: "1.2s" }} className="float absolute top-[38%] -left-1 z-10 hidden w-44 rounded-2xl border border-white/12 bg-night/92 p-3 text-left shadow-[0_24px_48px_-18px_rgb(13_21_38/0.8)] backdrop-blur-md md:block xl:-left-12 xl:w-48">
         <p className="text-[8px] font-bold uppercase tracking-[0.2em] text-white/45">Orders · 90 days</p>
         <p className="mt-0.5 text-[30px] leading-none font-extrabold tracking-tight text-white">
           +240<span className="text-accent-300">%</span>
@@ -136,7 +136,7 @@ export function HeroMock() {
       </div>
 
       {/* WhatsApp order ping */}
-      <div className="absolute bottom-[9%] right-[10%] z-10 hidden w-60 rotate-[1.2deg] rounded-2xl bg-white p-2.5 text-left shadow-[0_2px_0_rgb(13_21_38/0.05),0_22px_46px_-16px_rgb(13_21_38/0.65)] ring-1 ring-black/10 lg:block">
+      <div style={{ animationDuration: "6.6s", animationDelay: "2s" }} className="float absolute bottom-[9%] right-[10%] z-10 hidden w-60 rotate-[1.2deg] rounded-2xl bg-white p-2.5 text-left shadow-[0_2px_0_rgb(13_21_38/0.05),0_22px_46px_-16px_rgb(13_21_38/0.65)] ring-1 ring-black/10 lg:block">
         <div className="flex items-center gap-2.5">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#25d366]">
             <svg viewBox="0 0 16 16" className="h-4 w-4 text-white" fill="currentColor"><path d="M13.4 2.6A7.6 7.6 0 0 0 2.7 11L2 14l3.1-.8a7.6 7.6 0 1 0 8.3-10.6Zm-5.3 10a5.5 5.5 0 0 1-3.6-1.3l-.3-.2-1.9.5.5-1.8-.2-.3a5.5 5.5 0 1 1 5.5 3.1Z"/></svg>

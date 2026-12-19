@@ -36,10 +36,16 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
     <text x="0" y="430" font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" font-weight="600" fill="#6b7280">firstform.pro.et</text>
   </g>
 
-  <g transform="translate(905 400)" opacity="0.9">
-    <rect x="0" y="0" width="150" height="150" rx="38" fill="#080d1b"/>
-    <path d="M38 62 C40 44 48 34 62 33 C72 32 88 36 112 36 C109 45 104 51 95 52 L64 51 C58 51 57 54 56 58 C50 56 44 58 38 62 Z" fill="#50c8ff"/>
-    <path d="M38 78 C41 67 49 60 61 60 C72 60 86 63 101 63 C99 72 94 78 86 78 L65 77 C59 77 57 80 57 85 L57 89 C56 97 50 103 38 106 Z" fill="#ffffff"/>
+  <g transform="translate(905 400)" opacity="0.97">
+    <defs>
+      <linearGradient id="ogUpper" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#50c8ff"/><stop offset="1" stop-color="#0878ed"/></linearGradient>
+      <linearGradient id="ogLower" x1="0.75" y1="0" x2="0.15" y2="1"><stop stop-color="#0878ff"/><stop offset="1" stop-color="#1511d8"/></linearGradient>
+    </defs>
+    <rect x="0" y="0" width="150" height="150" rx="34" fill="#ffffff"/>
+    <g transform="translate(26 26) scale(1.36)">
+      <path fill="url(#ogUpper)" d="M5 29 C6 16 12 7 23 6 C30 5 43 8 64 8 C62 15 58 20 51 21 L24 20 C19 20 18 22 17 26 C12 25 8 27 5 29 Z"/>
+      <path fill="url(#ogLower)" d="M5 43 C7 34 14 28 23 28 C32 28 43 30 56 30 C54 38 50 43 43 43 L25 42 C20 42 18 44 18 48 L18 51 C17 58 12 63 5 65 Z"/>
+    </g>
   </g>
 </svg>`;
 
