@@ -98,8 +98,8 @@ export function Hero() {
               </>
             ) : (
               <>
-                <span className="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-ink-900/10">
-                  <svg viewBox="0 0 72 72" className="h-6 w-6" aria-hidden>
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-night">
+                  <svg viewBox="0 0 72 72" className="h-4 w-4" aria-hidden>
                     <defs>
                       <linearGradient id="ff-hero-badge-upper" x1="0" y1="0" x2="0.9" y2="1">
                         <stop stopColor="#50c8ff" />
@@ -110,7 +110,6 @@ export function Hero() {
                         <stop offset="1" stopColor="#1511d8" />
                       </linearGradient>
                     </defs>
-                    <rect width="72" height="72" rx="16" fill="#ffffff" />
                     <path fill="url(#ff-hero-badge-upper)" d="M5 29 C6 16 12 7 23 6 C30 5 43 8 64 8 C62 15 58 20 51 21 L24 20 C19 20 18 22 17 26 C12 25 8 27 5 29 Z" />
                     <path fill="url(#ff-hero-badge-lower)" d="M5 43 C7 34 14 28 23 28 C32 28 43 30 56 30 C54 38 50 43 43 43 L25 42 C20 42 18 44 18 48 L18 51 C17 58 12 63 5 65 Z" />
                   </svg>

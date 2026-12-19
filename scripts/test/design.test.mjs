@@ -107,8 +107,9 @@ check("feature art ships no raster assets", !/\.(webp|png|jpg)/.test(art));
 /* ------------------------------------------------- transparent tab icon */
 const favicon = readFileSync("public/favicon.svg", "utf8");
 const icon = readFileSync("public/icon.svg", "utf8");
-check("tab icon and app icon are the same white tile", favicon === icon);
-check("the shared tile carries the brand gradients", /#50c8ff/.test(favicon) && /#1511d8/.test(favicon));
+check("tab icon and app icon are the same transparent monogram", favicon === icon && !/<rect/.test(favicon));
+check("the shared mark carries the brand gradients", /#50c8ff/.test(favicon) && /#1511d8/.test(favicon));
+check("the opaque home-screen tile is deep navy, not white", /<rect[^>]*fill="url\(#ff-tile-sheen\)"/.test(readFileSync("public/icon-tile.svg", "utf8")));
 
 const html = readFileSync("index.html", "utf8");
 check("head points at the shared tile", /rel="icon" href="\/favicon\.svg"/.test(html));

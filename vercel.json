@@ -8,5 +8,88 @@
       "source": "/studio/:path*",
       "destination": "/index.html"
     }
+  ],
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/index",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/:path*",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/rolldesk",
+      "destination": "/work/rolldesk",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.firstform.pro.et"
+        }
+      ],
+      "destination": "https://firstform.pro.et/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "ethioweb.pro.et"
+        }
+      ],
+      "destination": "https://firstform.pro.et/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "firstformweb.vercel.app"
+        }
+      ],
+      "destination": "https://firstform.pro.et/:path*",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/studio/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }

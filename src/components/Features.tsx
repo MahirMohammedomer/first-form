@@ -58,6 +58,7 @@ const SCENES: Record<number, string> = {
  * speed — the classic two-layer parallax, without a scroll library.
  */
 function FeatureMedia({ index, media, tag }: { index: number; media?: SiteImage; tag: string }) {
+  const { t } = useSite();
   const uploaded = media?.url?.trim();
   const drift = useParallax<HTMLDivElement>(MEDIA_DRIFT[index % MEDIA_DRIFT.length]);
 
@@ -89,7 +90,7 @@ function FeatureMedia({ index, media, tag }: { index: number; media?: SiteImage;
         ) : (
           <img
             src={SCENES[index]}
-            alt=""
+            alt={t.features.items[index]?.title ?? ""}
             loading={index < 2 ? "eager" : "lazy"}
             decoding="async"
             draggable={false}

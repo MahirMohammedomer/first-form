@@ -251,7 +251,6 @@ export function Footer() {
                     <stop offset="1" stopColor="#1511d8" />
                   </linearGradient>
                 </defs>
-                <rect width="72" height="72" rx="16" fill="#ffffff" />
                 <path fill="url(#ff-foot-upper)" d="M5 29 C6 16 12 7 23 6 C30 5 43 8 64 8 C62 15 58 20 51 21 L24 20 C19 20 18 22 17 26 C12 25 8 27 5 29 Z" />
                 <path fill="url(#ff-foot-lower)" d="M5 43 C7 34 14 28 23 28 C32 28 43 30 56 30 C54 38 50 43 43 43 L25 42 C20 42 18 44 18 48 L18 51 C17 58 12 63 5 65 Z" />
               </svg>

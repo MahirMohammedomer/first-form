@@ -67,6 +67,7 @@ async function writePage(path, html) {
 /* ------------------------------------------------------------------ every route */
 let count = 0;
 const failures = [];
+const feedItems = [];
 for (const base of ROUTES) {
   for (const lang of LANGS) {
     const path = withLang(base, lang);
@@ -76,6 +77,10 @@ for (const base of ROUTES) {
       await writePage(path, html);
       if (!html.includes(title)) failures.push(`${path}: title missing after write`);
       count += 1;
+      if (lang === "en") {
+        const description = head.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
+        feedItems.push({ path, title: title.replace(/&amp;/g, "&"), description });
+      }
     } catch (error) {
       failures.push(`${path}: ${error.message}`);
     }
@@ -97,6 +102,8 @@ const alternates = (base) =>
   LANGS.map((lang) => `    <xhtml:link rel="alternate" hreflang="${lang === "am" ? "am" : "en"}" href="${SITE_URL}${withLang(base, lang)}"/>`).join("\n") +
   `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}${withLang(base, "en")}"/>`;
 
+const BUILD_DATE = new Date();
+const LASTMOD = BUILD_DATE.toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${ROUTES.flatMap((base) =>
@@ -104,6 +111,7 @@ ${ROUTES.flatMap((base) =>
     (lang) => `  <url>
     <loc>${SITE_URL}${withLang(base, lang)}</loc>
 ${alternates(base)}
+    <lastmod>${LASTMOD}</lastmod>
     <changefreq>${base === "/" ? "weekly" : "monthly"}</changefreq>
     <priority>${base === "/" ? "1.0" : base.startsWith("/services/") ? "0.8" : "0.7"}</priority>
   </url>`,
@@ -112,6 +120,37 @@ ${alternates(base)}
 </urlset>
 `;
 await writeFile(join(dist, "sitemap.xml"), sitemap);
+
+/* ------------------------------------------------------------------- RSS feed
+   Publishing velocity made visible: every prerendered English page is a feed
+   entry, so feed readers (and aggregators) see the site ship updates. */
+const xmlEscape = (value) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+const RSS_DATE = BUILD_DATE.toUTCString();
+const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Firstform — Websites, software and apps for Ethiopian businesses</title>
+    <link>${SITE_URL}/</link>
+    <atom:link rel="self" href="${SITE_URL}/rss.xml" type="application/rss+xml" />
+    <description>New and updated pages from the Firstform studio: services, work and answers for Ethiopian businesses.</description>
+    <language>en</language>
+    <lastBuildDate>${RSS_DATE}</lastBuildDate>
+${feedItems
+  .map(
+    (item) => `    <item>
+      <title>${xmlEscape(item.title)}</title>
+      <link>${SITE_URL}${item.path}</link>
+      <guid isPermaLink="true">${SITE_URL}${item.path}</guid>
+      <description>${xmlEscape(item.description)}</description>
+      <pubDate>${RSS_DATE}</pubDate>
+    </item>`,
+  )
+  .join("\n")}
+  </channel>
+</rss>
+`;
+await writeFile(join(dist, "rss.xml"), rss);
 
 const robots = `# Firstform — ${SITE_URL}
 User-agent: *

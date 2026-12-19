@@ -2,7 +2,8 @@ import { ROLDLESK } from "../content/caseStudy";
 import { SERVICES } from "../content/services";
 import type { PageDocs } from "../content/pages";
 import type { Lang } from "../i18n";
-import { withLang, type Route, type ServiceId } from "./routes";
+import { dict } from "../i18n";
+import { withLang, type Route, type ServiceId, SERVICE_IDS } from "./routes";
 
 /**
  * One source of truth for every page's head: titles, descriptions, canonical
@@ -65,6 +66,13 @@ export function organizationNode() {
     email: SITE.email,
     telephone: SITE.phone,
     sameAs: [SITE.telegram, SITE.whatsapp],
+    knowsAbout: [
+      "Web design",
+      "Custom software development",
+      "Mobile app development",
+      "Amharic-language websites",
+      "Digital presence for Ethiopian businesses",
+    ],
     contactPoint: [
       {
         "@type": "ContactPoint",
@@ -133,6 +141,48 @@ export function websiteNode(lang: Lang) {
   };
 }
 
+export function imageNode() {
+  return {
+    "@type": "ImageObject",
+    "@id": `${SITE.origin}/#og-image`,
+    url: `${SITE.origin}${SITE.ogImage}`,
+    width: 1200,
+    height: 630,
+    caption: "Firstform — Websites, software and apps for Ethiopian businesses",
+  };
+}
+
+export function webPageNode(lang: Lang, name: string, path: string, description: string) {
+  const url = `${SITE.origin}${withLang(path, lang)}`;
+  return {
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name,
+    description,
+    inLanguage: lang === "am" ? "am" : "en",
+    isPartOf: { "@id": `${SITE.origin}/#website` },
+    about: { "@id": `${SITE.origin}/#business` },
+    primaryImageOfPage: { "@id": `${SITE.origin}/#og-image` },
+  };
+}
+
+export function servicesItemListNode(lang: Lang) {
+  return {
+    "@type": "ItemList",
+    "@id": `${SITE.origin}${withLang("/services", lang)}#services`,
+    name: lang === "am" ? "የፈርስትፎርም አገልግሎቶች" : "Firstform services",
+    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    numberOfItems: SERVICE_IDS.length,
+    itemListElement: SERVICE_IDS.map((id, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: SERVICES[lang][id].name,
+      url: `${SITE.origin}${withLang(`/services/${id}`, lang)}`,
+    })),
+  };
+}
+
 export function breadcrumbNode(lang: Lang, trail: Array<{ name: string; path: string }>) {
   return {
     "@type": "BreadcrumbList",
@@ -168,6 +218,12 @@ export function serviceNode(lang: Lang, service: ServiceId) {
     provider: { "@id": `${SITE.origin}/#business` },
     areaServed: { "@type": "Country", name: "Ethiopia" },
     availableLanguage: ["en", "am"],
+    about: copy.keywords.slice(0, 5).map((keyword) => ({ "@type": "Thing", name: keyword })),
+    isRelatedTo: copy.related.map((id) => ({
+      "@type": "Service",
+      name: SERVICES[lang][id].name,
+      url: `${SITE.origin}${withLang(`/services/${id}`, lang)}`,
+    })),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: copy.name,
@@ -333,6 +389,7 @@ export function seoFor(route: Route, pages?: PageDocs): PageSeo {
           { name: lang === "am" ? "አገልግሎቶች" : "Services", path: "/services" },
           { name: copy.name, path: route.path },
         ]),
+        webPageNode(lang, copy.metaTitle, route.path, copy.metaDescription),
       ],
     };
   }
@@ -362,6 +419,7 @@ export function seoFor(route: Route, pages?: PageDocs): PageSeo {
           { name: lang === "am" ? "ሥራዎች" : "Work", path: "/work" },
           { name: "Rolldesk", path: route.path },
         ]),
+        webPageNode(lang, copy.metaTitle, route.path, copy.metaDescription),
       ],
     };
   }
@@ -374,7 +432,7 @@ export function seoFor(route: Route, pages?: PageDocs): PageSeo {
       path: "/",
       lang,
       keywords: copy.keywords,
-      jsonLd: [websiteNode(lang), businessNode(lang)],
+      jsonLd: [websiteNode(lang), businessNode(lang), webPageNode(lang, copy.title, "/", copy.description)],
     };
   }
 
@@ -388,18 +446,24 @@ export function seoFor(route: Route, pages?: PageDocs): PageSeo {
   };
   const label =
     route.key === "services" ? (lang === "am" ? "አገልግሎቶች" : "Services") : route.key === "work" ? (lang === "am" ? "ሥራዎች" : "Work") : "";
+  const jsonLd: unknown[] = [
+    breadcrumbNode(lang, [
+      { name: lang === "am" ? "መግቢያ" : "Home", path: "/" },
+      { name: label || copy.title.split(" — ")[0], path: route.path },
+    ]),
+  ];
+  // The services hub is the cluster's pillar: it lists every spoke.
+  if (route.key === "services") jsonLd.push(servicesItemListNode(lang));
+  // The FAQ page is a passage-optimization engine: short, self-contained answers.
+  if (route.key === "faq") jsonLd.push(faqNode(dict[lang].faq.items));
+  jsonLd.push(webPageNode(lang, copy.title, route.path, copy.description));
   return {
     title: copy.title,
     description: copy.description,
     path: route.path,
     lang,
     keywords: copy.keywords,
-    jsonLd: [
-      breadcrumbNode(lang, [
-        { name: lang === "am" ? "መግቢያ" : "Home", path: "/" },
-        { name: label || copy.title.split(" — ")[0], path: route.path },
-      ]),
-    ],
+    jsonLd,
   };
 }
 
@@ -445,17 +509,19 @@ export function seoTags(seo: PageSeo): TagSpec[] {
     { tag: "meta", attrs: { property: "og:image", content: image } },
     { tag: "meta", attrs: { property: "og:image:width", content: "1200" } },
     { tag: "meta", attrs: { property: "og:image:height", content: "630" } },
+    { tag: "meta", attrs: { property: "og:image:alt", content: "Firstform — Websites, software and apps for Ethiopian businesses" } },
     { tag: "meta", attrs: { property: "og:locale", content: seo.lang === "am" ? "am_ET" : "en_US" } },
     { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
     { tag: "meta", attrs: { name: "twitter:title", content: seo.title } },
     { tag: "meta", attrs: { name: "twitter:description", content: seo.description } },
     { tag: "meta", attrs: { name: "twitter:image", content: image } },
+    { tag: "meta", attrs: { name: "twitter:image:alt", content: "Firstform — Websites, software and apps for Ethiopian businesses" } },
   ];
   if (seo.keywords?.length) {
     tags.push({ tag: "meta", attrs: { name: "keywords", content: seo.keywords.join(", ") } });
   }
 
-  const graph = seo.noindex ? [] : [organizationNode(), ...(seo.jsonLd ?? [])];
+  const graph = seo.noindex ? [] : [organizationNode(), imageNode(), ...(seo.jsonLd ?? [])];
   if (graph.length) {
     tags.push({
       tag: "script",

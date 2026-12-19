@@ -52,7 +52,7 @@ export function ServicesGrid({ compact = false, exclude, limit }: { compact?: bo
               <div className="dot-grid relative aspect-[5/4] overflow-hidden border-b border-ink-900/8 bg-[#f6f1e6]">
                 <img
                   src={`/art/services/${id}.webp`}
-                  alt=""
+                  alt={lang === "am" ? `${copy.name} — የቅድመ እይታ ምስል` : `${copy.name} — preview artwork`}
                   width={880}
                   height={704}
                   loading={index < 3 ? "eager" : "lazy"}
