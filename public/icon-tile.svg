@@ -1,16 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Firstform">
   <title>Firstform</title>
   <defs>
-    <linearGradient id="ff-tile512" x1="0.12" y1="0.04" x2="0.9" y2="0.96">
-      <stop offset="0" stop-color="#3d7bff"/>
-      <stop offset="0.45" stop-color="#2f6bff"/>
-      <stop offset="1" stop-color="#1743c4"/>
+    <linearGradient id="ff-tile-field" x1="0" y1="0" x2="0.45" y2="1">
+      <stop stop-color="#1c1c22" />
+      <stop offset="1" stop-color="#0a0a0c" />
     </linearGradient>
-    <clipPath id="ff-above512"><rect x="0" y="0" width="512" height="320"/></clipPath>
+    <linearGradient id="ff-tile-upper" x1="0" y1="0" x2="0.9" y2="1">
+      <stop stop-color="#a8e6ff" />
+      <stop offset="1" stop-color="#3da5f5" />
+    </linearGradient>
+    <linearGradient id="ff-tile-lower" x1="0.75" y1="0" x2="0.15" y2="1">
+      <stop stop-color="#5cb8ff" />
+      <stop offset="1" stop-color="#2f6bff" />
+    </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#ff-tile512)"/>
-  <circle cx="256" cy="304" r="88" fill="#ffffff" clip-path="url(#ff-above512)"/>
-  <rect x="88" y="300" width="336" height="29" rx="14.5" fill="#ffffff"/>
-  <rect x="136" y="364" width="240" height="29" rx="14.5" fill="#ffffff" opacity="0.78"/>
-  <rect x="188" y="424" width="136" height="29" rx="14.5" fill="#ffffff" opacity="0.55"/>
+  <!-- App / apple-touch tile: opaque field with the monogram inside the
+       central 68%, so maskable cropping never clips it. -->
+  <rect width="512" height="512" fill="url(#ff-tile-field)" />
+  <g transform="translate(55.9 50.1) scale(5.8)">
+    <path fill="url(#ff-tile-upper)" d="M5 29 C6 16 12 7 23 6 C30 5 43 8 64 8 C62 15 58 20 51 21 L24 20 C19 20 18 22 17 26 C12 25 8 27 5 29 Z" />
+    <path fill="url(#ff-tile-lower)" d="M5 43 C7 34 14 28 23 28 C32 28 43 30 56 30 C54 38 50 43 43 43 L25 42 C20 42 18 44 18 48 L18 51 C17 58 12 63 5 65 Z" />
+  </g>
 </svg>

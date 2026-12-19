@@ -218,49 +218,29 @@ body {
   }
 }
 
-/* First-load veil */
-@keyframes veil-bar {
-  from {
-    transform: translate3d(-110%, 0, 0);
-  }
-  to {
-    transform: translate3d(280%, 0, 0);
-  }
-}
-.veil-bar {
-  background: linear-gradient(90deg, transparent, #6ea0ff 30%, #cdd9ff 50%, #6ea0ff 70%, transparent);
-  animation: veil-bar 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-@keyframes veil-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    filter: drop-shadow(0 0 22px rgba(47, 107, 255, 0.45));
-  }
-  50% {
-    transform: scale(1.07);
-    filter: drop-shadow(0 0 34px rgba(47, 107, 255, 0.7));
-  }
-}
-.veil-pulse {
-  animation: veil-pulse 1.1s ease-in-out infinite;
-}
-
-/* The hero headline cycles its proof (clicks/orders/calls/DMs). */
-@keyframes word-swap {
-  from {
+/* The hero headline cycles its proof — clicks, orders, calls, DMs.
+   The token travels in with a soft overshoot, like something snapping into place. */
+@keyframes token-morph {
+  0% {
     opacity: 0;
-    transform: translate3d(0, 0.62em, 0) rotate(2.5deg);
-    filter: blur(6px);
+    transform: translate3d(0, 0.45em, 0) scale(0.7) rotate(1.5deg);
+    filter: blur(10px);
   }
-  to {
+  55% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0deg);
+    filter: blur(0);
+  }
+  70% {
+    transform: translate3d(0, -0.03em, 0) scale(1.05) rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
     filter: blur(0);
   }
 }
-.word-swap {
-  animation: word-swap 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+.token-morph {
+  animation: token-morph 0.68s cubic-bezier(0.2, 1.25, 0.32, 1) both;
 }
 
 /* ---------- Scroll reveal ---------- */
@@ -467,9 +447,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .veil-bar,
-  .veil-pulse,
-  .word-swap {
+  .token-morph {
     animation: none;
   }
   .mu-ring,
@@ -491,7 +469,7 @@ body {
    (No `content-visibility` here: it made scroll-revealed sections paint late
    and clipped their own shadows and badges.) */
 
-[data-perf="lite"] .word-swap,
+[data-perf="lite"] .token-morph,
 [data-perf="lite"] .ping-soft,
 [data-perf="lite"] .float,
 [data-perf="lite"] .bob,

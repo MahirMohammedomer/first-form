@@ -5,6 +5,7 @@ import { withLang } from "../lib/routes";
 import { fill, holidayName } from "../lib/links";
 import { Sparkle } from "./Icons";
 import { HeroMock, GoogleG } from "./HeroMock";
+import { useParallax } from "../lib/parallax";
 import { WhatsAppIcon, TelegramIcon, PhoneIcon } from "./Icons";
 import { useOffer } from "../context/OfferContext";
 import { CountdownInline } from "./Countdown";
@@ -25,6 +26,7 @@ export function Hero() {
   // Entrance: nothing is visible on the very first paint, then one frame later
   // the flag flips and every `.rise` element transitions in with its own delay.
   const [entered, setEntered] = useState(false);
+  const sky = useParallax<HTMLDivElement>(52, "y");
   useEffect(() => {
     const id = window.requestAnimationFrame(() => setEntered(true));
     return () => window.cancelAnimationFrame(id);
@@ -54,15 +56,19 @@ export function Hero() {
       <div className="container-x">
         {/* ------------------------------------------------ sky band */}
         <div
-          className="relative overflow-hidden rounded-[2rem] border border-white/60 px-4 pt-10 text-center shadow-band sm:rounded-[2.5rem] sm:px-8 sm:pt-14 lg:pt-[4.5rem]"
-          style={{
-            backgroundColor: "#b9c3e4",
-            backgroundImage:
-              "linear-gradient(to bottom, rgba(255,255,255,0) 42%, rgba(255,244,226,0.38) 100%), url(/art/sky-sunset.webp)",
-            backgroundSize: "cover",
-            backgroundPosition: "center 30%",
-          }}
+          className="relative overflow-hidden rounded-[2rem] border border-white/60 bg-[#b9c3e4] px-4 pt-10 text-center shadow-band sm:rounded-[2.5rem] sm:px-8 sm:pt-14 lg:pt-[4.5rem]"
         >
+          {/* the sky itself drifts a little slower than the page — scroll parallax */}
+          <div
+            ref={sky}
+            aria-hidden
+            className="absolute inset-x-0 -inset-y-[10%] bg-cover bg-[50%_28%]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to bottom, rgba(255,255,255,0) 42%, rgba(255,244,226,0.38) 100%), url(/art/sky-sunset.webp)",
+            }}
+          />
+          <div className="relative">
           <p className="rise mx-auto inline-flex max-w-full items-center gap-2 rounded-full border border-white/70 bg-white/60 py-1.5 pr-4 pl-1.5 text-[12px] font-medium text-ink-900 shadow-soft backdrop-blur-md sm:text-[13px]" style={{ ["--d" as string]: "0ms" }}>
             {offer ? (
               <>
@@ -76,13 +82,21 @@ export function Hero() {
               </>
             ) : (
               <>
-                <span className="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full bg-night">
-                  <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden>
-                    <clipPath id="ff-hero-above"><rect width="64" height="40" /></clipPath>
-                    <rect width="64" height="64" rx="32" fill="#2f6bff" />
-                    <circle cx="32" cy="38" r="11" fill="#ffffff" clipPath="url(#ff-hero-above)" />
-                    <rect x="12" y="37.5" width="40" height="4" rx="2" fill="#ffffff" />
-                    <rect x="18" y="46" width="28" height="4" rx="2" fill="#ffffff" opacity="0.8" />
+                <span className="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-ink-900/10">
+                  <svg viewBox="0 0 72 72" className="h-6 w-6" aria-hidden>
+                    <defs>
+                      <linearGradient id="ff-hero-badge-upper" x1="0" y1="0" x2="0.9" y2="1">
+                        <stop stopColor="#50c8ff" />
+                        <stop offset="1" stopColor="#0878ed" />
+                      </linearGradient>
+                      <linearGradient id="ff-hero-badge-lower" x1="0.75" y1="0" x2="0.15" y2="1">
+                        <stop stopColor="#0878ff" />
+                        <stop offset="1" stopColor="#1511d8" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="72" height="72" rx="16" fill="#ffffff" />
+                    <path fill="url(#ff-hero-badge-upper)" d="M5 29 C6 16 12 7 23 6 C30 5 43 8 64 8 C62 15 58 20 51 21 L24 20 C19 20 18 22 17 26 C12 25 8 27 5 29 Z" />
+                    <path fill="url(#ff-hero-badge-lower)" d="M5 43 C7 34 14 28 23 28 C32 28 43 30 56 30 C54 38 50 43 43 43 L25 42 C20 42 18 44 18 48 L18 51 C17 58 12 63 5 65 Z" />
                   </svg>
                 </span>
                 <span className="truncate">{t.hero.badge}</span>
@@ -94,20 +108,18 @@ export function Hero() {
             <span className="rise block" style={{ ["--d" as string]: "120ms" }}>
               {t.hero.title1}
             </span>
-            <span className="rise block pb-[0.1em]" style={{ ["--d" as string]: "240ms" }}>
+            <span className="rise block pb-[0.16em]" style={{ ["--d" as string]: "240ms" }}>
               {t.hero.title2}{" "}
-              <span className="inline-block overflow-hidden align-baseline">
-                <span key={tick} className="word-swap inline-flex items-baseline gap-[0.1em] pb-[0.09em] -mb-[0.09em]">
-                  <span
-                    className="inline-flex h-[0.74em] w-[0.74em] translate-y-[0.09em] items-center justify-center rounded-[0.22em] shadow-[0_0.09em_0.24em_rgba(13,21,38,0.4),0_0_0_1px_rgba(13,21,38,0.1)]"
-                    style={{ backgroundColor: tile.bg }}
-                  >
-                    {tile.node}
-                  </span>
-                  <span className="whitespace-nowrap">
-                    {pair.word}
-                    {t.hero.dot}
-                  </span>
+              <span key={tick} className="token-morph inline-flex items-center gap-[0.13em] align-baseline whitespace-nowrap">
+                <span
+                  className="grid h-[0.78em] w-[0.78em] place-items-center rounded-[0.2em]"
+                  style={{ backgroundColor: tile.bg }}
+                >
+                  {tile.node}
+                </span>
+                <span>
+                  {pair.word}
+                  {t.hero.dot}
                 </span>
               </span>
             </span>
@@ -168,6 +180,7 @@ export function Hero() {
               ? "ይህ ምሳሌ ብቻ ነው። የእርስዎ ድረ-ገጽ ረቂቅ ከእርስዎ አጭር መልዕክት ይገነባል፣ በሊቭ ላይ ከመውጣቱ በፊት እርስዎ ያፀድቃሉ።"
               : "Example with made-up data. Your draft is built from your real brief — you approve before anything goes live."}
           </p>
+          </div>
         </div>
 
         {/* -------------------------------------------- stats strip */}

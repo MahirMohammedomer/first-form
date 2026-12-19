@@ -3,21 +3,7 @@ import { useLang } from "../context/LanguageContext";
 import { useSite } from "../lib/useSite";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./ui";
-import { FeatureArt } from "./FeatureArt";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Pen,
-  Smartphone,
-  MessageCircle,
-  Search,
-  Languages,
-  Zap,
-  Globe,
-  RefreshCw,
-} from "./Icons";
-import type { ComponentType } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "./Icons";
 import type { SiteImage } from "../lib/cms";
 import { cn } from "../utils/cn";
 import { useParallax } from "../lib/parallax";
@@ -25,21 +11,20 @@ import { Link } from "../lib/router";
 import { withLang } from "../lib/routes";
 
 type Slot = {
-  Icon: ComponentType<{ width?: number; height?: number; className?: string }>;
   href: string;
   external?: boolean;
 };
 
 /** The eight promises, in the order the copy lists them. */
 const slots: Slot[] = [
-  { Icon: Pen, href: "/contact" },
-  { Icon: Smartphone, href: "/work" },
-  { Icon: MessageCircle, href: "whatsapp", external: true },
-  { Icon: Search, href: "/services" },
-  { Icon: Languages, href: "/contact" },
-  { Icon: Zap, href: "/pricing" },
-  { Icon: Globe, href: "/pricing" },
-  { Icon: RefreshCw, href: "/contact" },
+  { href: "/contact" },
+  { href: "/work" },
+  { href: "whatsapp", external: true },
+  { href: "/services" },
+  { href: "/contact" },
+  { href: "/pricing" },
+  { href: "/pricing" },
+  { href: "/contact" },
 ];
 
 /**
@@ -51,14 +36,19 @@ const CARD_DRIFT = [0, 24, -16, 30, -24, 16, -30, 20];
 const MEDIA_DRIFT = [8, -10, 12, -8, 10, -12, 8, -10];
 
 /**
- * Built-in clay scenes for the slots that have them (generated, one palette,
- * same family as the service tiles). An upload from the dashboard still wins;
- * slots without a scene fall back to the code drawings in FeatureArt.
+ * Built-in editorial photographs for all eight slots — one warm grade, no
+ * text, consistent with the service tiles. An upload from the dashboard
+ * still wins over these.
  */
 const SCENES: Record<number, string> = {
   0: "/art/features/design-made-for-you.webp",
   1: "/art/features/phones-first.webp",
   2: "/art/features/one-tap-chat.webp",
+  3: "/art/features/found-on-google.webp",
+  4: "/art/features/amharic-english.webp",
+  5: "/art/features/fast-internet.webp",
+  6: "/art/features/easy-setup.webp",
+  7: "/art/features/easy-update.webp",
 };
 
 /**
@@ -67,12 +57,12 @@ const SCENES: Record<number, string> = {
  * drifts in the opposite direction to its card, at roughly a third of the
  * speed — the classic two-layer parallax, without a scroll library.
  */
-function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage; Icon: Slot["Icon"] }) {
+function FeatureMedia({ index, media, tag }: { index: number; media?: SiteImage; tag: string }) {
   const uploaded = media?.url?.trim();
   const drift = useParallax<HTMLDivElement>(MEDIA_DRIFT[index % MEDIA_DRIFT.length]);
 
   return (
-    <div className="media-frame relative aspect-[4/3] w-full rounded-[20px]">
+    <div className="media-frame relative aspect-[4/3] w-full overflow-hidden">
       {/* The bleed is bigger than the largest drift, so the drawing can never
           slide far enough to expose the frame's own edge. */}
       <div ref={drift} className="absolute inset-[-14%]">
@@ -96,22 +86,24 @@ function FeatureMedia({ index, media, Icon }: { index: number; media?: SiteImage
               decoding="async"
             />
           )
-        ) : SCENES[index] ? (
+        ) : (
           <img
             src={SCENES[index]}
             alt=""
-            loading="lazy"
+            loading={index < 2 ? "eager" : "lazy"}
             decoding="async"
             draggable={false}
-            className="h-full w-full object-cover object-[50%_40%] transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
+            className="h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
           />
-        ) : (
-          <FeatureArt index={index} />
         )}
       </div>
 
-      <span className="absolute top-3 left-3 grid h-9 w-9 place-items-center rounded-xl bg-white/80 text-ink-900 shadow-soft ring-1 ring-white/60 backdrop-blur transition-colors duration-500 group-hover:bg-ink-950 group-hover:text-white">
-        <Icon width={16} height={16} />
+      {/* numbered pill, centred on the seam — the update-log pill used by the reference */}
+      <span className="absolute top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-ink-900/10 bg-white/85 py-1 pr-3.5 pl-2.5 shadow-soft backdrop-blur-sm">
+        <span className="h-2 w-2 rounded-full bg-accent-500" />
+        <span className="text-[10px] font-bold uppercase tracking-[0.22em] whitespace-nowrap text-ink-800">
+          {tag} {String(index + 1).padStart(2, "0")}
+        </span>
       </span>
     </div>
   );
@@ -125,7 +117,6 @@ function FeatureCard({
   label,
   href,
   external,
-  Icon,
   media,
 }: {
   index: number;
@@ -135,7 +126,6 @@ function FeatureCard({
   label: string;
   href: string;
   external?: boolean;
-  Icon: Slot["Icon"];
   media?: SiteImage;
 }) {
   // The card itself is a parallax layer too: the row becomes a slow fan of
@@ -146,21 +136,17 @@ function FeatureCard({
     <Reveal
       as="li"
       delay={Math.min(index, 3) * 70}
-      className="w-[82vw] max-w-[340px] shrink-0 snap-start sm:w-[19rem] lg:w-[18rem]"
+      className="w-[82vw] max-w-[340px] shrink-0 snap-start sm:w-[300px] lg:w-[288px]"
     >
       <div ref={drift} className="h-full">
         <article
           data-feature-card
-          className="dot-grid group flex h-full flex-col rounded-[26px] border border-ink-900/8 bg-[#faf6ec] p-2.5 transition-[transform,background-color] duration-500 ease-out hover:-translate-y-1 hover:bg-[#f4efe1] motion-reduce:transform-none"
+          className="group flex h-full flex-col overflow-hidden rounded-[26px] border border-ink-900/8 bg-[#fdfcf8] shadow-soft transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-lift motion-reduce:transform-none"
         >
-          <FeatureMedia index={index} media={media} Icon={Icon} />
+          <FeatureMedia index={index} media={media} tag={tag} />
 
-          <div className="flex flex-1 flex-col px-3 pt-4 pb-2.5">
-            <span className="mb-2 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-ink-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
-              {String(index + 1).padStart(2, "0")} · {tag}
-            </span>
-            <h3 className="text-[17px] leading-snug font-semibold tracking-tight text-balance text-ink-950">{title}</h3>
+          <div className="flex flex-1 flex-col px-5 pt-4 pb-5 sm:px-6">
+            <h3 className="text-[17.5px] leading-snug font-semibold tracking-tight text-balance text-ink-950">{title}</h3>
             <p className="mt-2 text-[14.5px] leading-relaxed text-ink-500">{desc}</p>
 
             <div className="mt-auto pt-5">
@@ -281,7 +267,6 @@ export function Features() {
                 label={label}
                 href={href}
                 external={slot.external}
-                Icon={slot.Icon}
                 media={media}
               />
             );

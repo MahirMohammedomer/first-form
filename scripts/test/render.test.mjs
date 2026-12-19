@@ -136,7 +136,7 @@ function expectAbsent(html, text, name) {
   check("features run on a fading edge rail", (html.match(/edge-rail/g) ?? []).length >= 2);
   check("every feature card is in the rail", (html.match(/data-feature-card/g) ?? []).length === 8);
   check("features rail has next / prev controls", html.includes("More features") && html.includes("Previous features"));
-  check("bilingual scene renders", html.includes("yourbusiness.et") || html.includes("Aa"));
+  check("bilingual scene renders", html.includes("/art/features/amharic-english.webp"));
   expectText(html, "Start your design", "feature card action label renders");
   check("works row exposes hover arrows", html.includes("Next project") && html.includes("Previous project"));
   check("works row has no hard fade strips", !html.includes("bg-gradient-to-r from-ink-50/70"));

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "../utils/cn";
 import { useLang } from "../context/LanguageContext";
 import { useSite } from "../lib/useSite";
@@ -15,9 +15,9 @@ import { ArrowRight } from "./Icons";
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   const { t, images, lang } = useSite();
+  const first = light ? "#50c8ff" : "#0750ef"; // "First" wordmark — brand blue
+  const form = light ? "#ffffff" : "#080d1b"; // "Form" wordmark — navy (white on dark)
   const custom = images.logo?.url?.trim();
-  const formFill = light ? "#f4f6ff" : "#101a30";
-  const uid = useId().replace(/[:]/g, "");
 
   return (
     <Link to={withLang("/", lang)} className={cn("group inline-flex items-center", className)} aria-label={t.a11y.home}>
@@ -28,42 +28,37 @@ export function Logo({ className, light }: { className?: string; light?: boolean
           className="h-8 w-auto max-w-[190px] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03] sm:h-10"
         />
       ) : (
-        <svg
-          viewBox="0 0 244 72"
-          role="img"
-          aria-label={t.images.logoAlt}
-          className="h-8 w-auto transition-transform duration-500 ease-out group-hover:scale-[1.03] sm:h-10"
-        >
-          <title>{t.images.logoAlt}</title>
-          <defs>
-            <linearGradient id={`ff-tile-${uid}`} x1="0.12" y1="0.04" x2="0.9" y2="0.96">
-              <stop offset="0" stopColor="#3d7bff" />
-              <stop offset="0.45" stopColor="#2f6bff" />
-              <stop offset="1" stopColor="#1743c4" />
-            </linearGradient>
-            <clipPath id={`ff-above-${uid}`}>
-              <rect x="0" y="0" width="64" height="40" />
-            </clipPath>
-            <linearGradient id={`ff-word-${uid}`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#2f6bff" />
-              <stop offset="1" stopColor="#1743c4" />
-            </linearGradient>
-          </defs>
-          {/* Mark: first light over the horizon — the sunrise Firstform ships */}
-          <g transform="translate(2 3)">
-            <rect width="66" height="66" rx="17" fill={`url(#ff-tile-${uid})`} />
-            <circle cx="33" cy="36.5" r="11.2" fill="#ffffff" clipPath={`url(#ff-above-${uid})`} />
-            <rect x="11.5" y="35.7" width="43" height="3.7" rx="1.85" fill="#ffffff" />
-            <rect x="17.3" y="43.8" width="31.4" height="3.7" rx="1.85" fill="#ffffff" opacity="0.78" />
-            <rect x="24" y="51.7" width="18.2" height="3.7" rx="1.85" fill="#ffffff" opacity="0.55" />
-          </g>
-          {/* Wordmark: two tones, Inter tight caps */}
-          <text x="84" y="46.5" fontFamily="Inter, 'Noto Sans Ethiopic', sans-serif" fontSize="33" fontWeight="800" letterSpacing="-1.1" fill={`url(#ff-word-${uid})`}>
-            First<tspan fontWeight="500" fill={formFill}>
-              form
-            </tspan>
-          </text>
-        </svg>
+      <svg
+        viewBox="0 0 269.365 72"
+        role="img"
+        aria-label={t.images.logoAlt}
+        className="h-8 w-auto transition-transform duration-500 ease-out group-hover:scale-[1.03] sm:h-10"
+      >
+        <title>{t.images.logoAlt}</title>
+        <defs>
+          <linearGradient id="ff-logo-upper" x1="0" y1="0" x2="0.9" y2="1">
+            <stop stopColor="#50c8ff" />
+            <stop offset="1" stopColor="#0878ed" />
+          </linearGradient>
+          <linearGradient id="ff-logo-lower" x1="0.75" y1="0" x2="0.15" y2="1">
+            <stop stopColor="#0878ff" />
+            <stop offset="1" stopColor="#1511d8" />
+          </linearGradient>
+        </defs>
+        {/* Two sweeping ribbons form the monogram */}
+        <path fill="url(#ff-logo-upper)" d="M5 29 C6 16 12 7 23 6 C30 5 43 8 64 8 C62 15 58 20 51 21 L24 20 C19 20 18 22 17 26 C12 25 8 27 5 29 Z" />
+        <path fill="url(#ff-logo-lower)" d="M5 43 C7 34 14 28 23 28 C32 28 43 30 56 30 C54 38 50 43 43 43 L25 42 C20 42 18 44 18 48 L18 51 C17 58 12 63 5 65 Z" />
+        {/* Lettering (vector outlines) */}
+        <path fill={first} transform="translate(76.000 51) scale(0.01708984 -0.01708984)" d="M188 1493H1227V1202H573V924H1188V633H573V0H188Z" />
+        <path fill={first} transform="translate(99.459 51) scale(0.01708984 -0.01708984)" d="M172 1120H530V0H172ZM172 1556H530V1264H172Z" />
+        <path fill={first} transform="translate(111.006 51) scale(0.01708984 -0.01708984)" d="M1004 815Q957 837 910.5 847.5Q864 858 817 858Q679 858 604.5 769.5Q530 681 530 516V0H172V1120H530V936Q599 1046 688.5 1096.5Q778 1147 903 1147Q921 1147 942.0 1145.5Q963 1144 1003 1139Z" />
+        <path fill={first} transform="translate(127.817 51) scale(0.01708984 -0.01708984)" d="M1047 1085V813Q932 861 825.0 885.0Q718 909 623 909Q521 909 471.5 883.5Q422 858 422 805Q422 762 459.5 739.0Q497 716 594 705L657 696Q932 661 1027.0 581.0Q1122 501 1122 330Q1122 151 990.0 61.0Q858 -29 596 -29Q485 -29 366.5 -11.5Q248 6 123 41V313Q230 261 342.5 235.0Q455 209 571 209Q676 209 729.0 238.0Q782 267 782 324Q782 372 745.5 395.5Q709 419 600 432L537 440Q298 470 202.0 551.0Q106 632 106 797Q106 975 228.0 1061.0Q350 1147 602 1147Q701 1147 810.0 1132.0Q919 1117 1047 1085Z" />
+        <path fill={first} transform="translate(148.199 51) scale(0.01708984 -0.01708984)" d="M563 1438V1120H932V864H563V389Q563 311 594.0 283.5Q625 256 717 256H901V0H594Q382 0 293.5 88.5Q205 177 205 389V864H27V1120H205V1438Z" />
+        <path fill={form} transform="translate(164.480 51) scale(0.01708984 -0.01708984)" d="M188 1493H1227V1202H573V924H1188V633H573V0H188Z" />
+        <path fill={form} transform="translate(187.939 51) scale(0.01708984 -0.01708984)" d="M705 891Q586 891 523.5 805.5Q461 720 461 559Q461 398 523.5 312.5Q586 227 705 227Q822 227 884.0 312.5Q946 398 946 559Q946 720 884.0 805.5Q822 891 705 891ZM705 1147Q994 1147 1156.5 991.0Q1319 835 1319 559Q1319 283 1156.5 127.0Q994 -29 705 -29Q415 -29 251.5 127.0Q88 283 88 559Q88 835 251.5 991.0Q415 1147 705 1147Z" />
+        <path fill={form} transform="translate(211.534 51) scale(0.01708984 -0.01708984)" d="M1004 815Q957 837 910.5 847.5Q864 858 817 858Q679 858 604.5 769.5Q530 681 530 516V0H172V1120H530V936Q599 1046 688.5 1096.5Q778 1147 903 1147Q921 1147 942.0 1145.5Q963 1144 1003 1139Z" />
+        <path fill={form} transform="translate(228.345 51) scale(0.01708984 -0.01708984)" d="M1210 934Q1278 1038 1371.5 1092.5Q1465 1147 1577 1147Q1770 1147 1871.0 1028.0Q1972 909 1972 682V0H1612V584Q1613 597 1613.5 611.0Q1614 625 1614 651Q1614 770 1579.0 823.5Q1544 877 1466 877Q1364 877 1308.5 793.0Q1253 709 1251 550V0H891V584Q891 770 859.0 823.5Q827 877 745 877Q642 877 586.0 792.5Q530 708 530 551V0H170V1120H530V956Q596 1051 681.5 1099.0Q767 1147 870 1147Q986 1147 1075.0 1091.0Q1164 1035 1210 934Z" />
+      </svg>
       )}
     </Link>
   );

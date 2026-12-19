@@ -240,15 +240,20 @@ export function Footer() {
 
           <p className="inline-flex items-center gap-2 text-[11px] font-semibold text-white/55">
             <span aria-hidden className="grid h-5 w-5 place-items-center overflow-hidden rounded-md">
-              <svg viewBox="0 0 64 64" className="h-5 w-5">
+              <svg viewBox="0 0 72 72" className="h-5 w-5">
                 <defs>
-                  <clipPath id="ff-foot-above"><rect width="64" height="40" /></clipPath>
+                  <linearGradient id="ff-foot-upper" x1="0" y1="0" x2="0.9" y2="1">
+                    <stop stopColor="#50c8ff" />
+                    <stop offset="1" stopColor="#0878ed" />
+                  </linearGradient>
+                  <linearGradient id="ff-foot-lower" x1="0.75" y1="0" x2="0.15" y2="1">
+                    <stop stopColor="#0878ff" />
+                    <stop offset="1" stopColor="#1511d8" />
+                  </linearGradient>
                 </defs>
-                <rect width="64" height="64" rx="14" fill="#2f6bff" />
-                <circle cx="32" cy="38" r="11" fill="#ffffff" clipPath="url(#ff-foot-above)" />
-                <rect x="11" y="37.5" width="42" height="3.8" rx="1.9" fill="#ffffff" />
-                <rect x="17" y="45.5" width="30" height="3.8" rx="1.9" fill="#ffffff" opacity="0.78" />
-                <rect x="23.5" y="53" width="17" height="3.8" rx="1.9" fill="#ffffff" opacity="0.55" />
+                <rect width="72" height="72" rx="16" fill="#ffffff" />
+                <path fill="url(#ff-foot-upper)" d="M5 29 C6 16 12 7 23 6 C30 5 43 8 64 8 C62 15 58 20 51 21 L24 20 C19 20 18 22 17 26 C12 25 8 27 5 29 Z" />
+                <path fill="url(#ff-foot-lower)" d="M5 43 C7 34 14 28 23 28 C32 28 43 30 56 30 C54 38 50 43 43 43 L25 42 C20 42 18 44 18 48 L18 51 C17 58 12 63 5 65 Z" />
               </svg>
             </span>
             {t.footer.made}
